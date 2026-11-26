@@ -20,7 +20,7 @@ button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.6)}
 .hidden{display:none!important}
 
 /* ---------- auction overlay ---------- */
-#auction{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:rgba(6,12,24,.30)}
+#auction{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:rgba(6,12,24,.12)}
 .panel{background:var(--panel);border-radius:16px;padding:8px 10px;border:2px solid;display:flex;flex-direction:column;gap:6px;transition:box-shadow .25s,transform .25s;backdrop-filter:blur(3px)}
 .panel.red{border-color:var(--red)} .panel.blue{border-color:var(--blue)}
 .panel.red.turn{box-shadow:0 0 0 3px rgba(255,69,69,.35),0 0 26px rgba(255,69,69,.8)}
@@ -142,7 +142,6 @@ button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.6)}
       <div id="controls">
         <button id="bPass">PASS<small id="passSub">&nbsp;</small></button>
         <button id="b1" class="raise">+1<small id="b1s">bid 1</small></button>
-        <button id="b3" class="raise">+3<small id="b3s">bid 3</small></button>
       </div>
       <div id="timer"><i></i></div>
       <div id="hint"></div>
@@ -172,7 +171,8 @@ const CONFIG = {
   coinsPerRound: 20,
   cardsPerRound: 4,
   cardsPerPlayer: 2,
-  bidSteps: [1, 3],            // raise buttons
+  bidStep: 1,                  // every raise adds exactly this much (buttons: +1 and Pass)
+  specialCardsFromRound: 2,    // round 1 only offers unit cards
   humanTurnSeconds: 10,        // auto-pass when the timer runs out
   coinToMinion: 1,             // minions per unspent coin
 
@@ -225,7 +225,6 @@ const CONFIG = {
     noise: 0.25,               // ± random spread on its max bid
     denyWeight: 0.25,          // how much it values denying the card to the player
     reservePerCard: 2,         // coins kept for each further card it still needs this round
-    bigRaiseChance: 0.35,
     growthPerRound: 20,        // expected army value growth per round (for upgrade valuation)
     // value of one unit in "minion equivalents" (1 coin = 1 minion)
     unitValue: { minion: 1, knight: 3.5, dwarf: 1.8, assassin: 4, archer: 2.4, cannoneer: 8 }, // measured with AA.simulate
@@ -284,7 +283,7 @@ function placeArmy(st, p, side, popNew) {
       const x = (col - (inRow - 1) / 2) * sp + (hash(i, ti) - .5) * 0.1 + (row % 2 ? sp * 0.25 : 0) * (inRow === c ? 1 : 0);
       const y = side * (depth + row * rd + (hash(ti, i) - .5) * 0.08);
       const u = makeUnit(t, p, s, x, y, side);
-      if (popNew && i >= p.shown[t]) u.spawnT = -((i - p.shown[t]) % 12) * 0.03;
+      if (popNew && i >= p.shown[t]) { u.spawnT = -((i - p.shown[t]) % 12) * 0.03; u.fresh = true; }
       st.units.push(u);
     }
     depth += Math.ceil(n / c) * rd + 0.12;
@@ -558,7 +557,15 @@ function updateCamera(st, dt, snap) {
     minX = Math.min(minX, u.x); maxX = Math.max(maxX, u.x); minY = Math.min(minY, u.y); maxY = Math.max(maxY, u.y);
   }
   const battleMode = G && G.mode === 'battle';
-  const top = battleMode ? 62 : CH * 0.05, bot = battleMode ? CH - 16 : CH * 0.95;
+  let top = 62, bot = CH - 16;
+  if (!battleMode) {
+    top = CH * 0.05; bot = CH * 0.95;
+    if (G && G.mode === 'auction') { // fit armies between the two player panels so new spawns are visible
+      const ar = app.getBoundingClientRect();
+      top = $('#pRed').getBoundingClientRect().bottom - ar.top + 4;
+      bot = $('#pBlueWrap').getBoundingClientRect().top - ar.top - 4;
+    }
+  }
   const spanX = Math.max(5, maxX - minX + 1.6), projTop = minY * TILT - 0.95, projBot = maxY * TILT + 0.35;
   let S = Math.min(CW / spanX, (bot - top) / Math.max(3, projBot - projTop));
   S = clamp(S, CW / 40, CW / 7.5);
@@ -615,6 +622,14 @@ function drawScene(st) {
   shX = (rand() - .5) * st.shake; shY = (rand() - .5) * st.shake;
   const vis = st.units.filter(u => (u.alive || u.deadT < 0.45) && u.spawnT >= 0);
   // shadows + team rings + buff auras
+  for (const u of vis) if (u.fresh && u.spawnT < 0.6) { // spawn beam + ring for newly arrived units
+    const k = u.spawnT / 0.6, x = PX(u.x), y = PY(u.y), r = u.s.r * S * (1 + k * 1.6), c = u.team === 'blue' ? '120,180,255' : '255,120,110';
+    const g = ctx.createLinearGradient(0, y - S * 1.6, 0, y);
+    g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},${0.55 * (1 - k)})`);
+    ctx.fillStyle = g; ctx.fillRect(x - S * 0.22 * (1 - k * 0.5), y - S * 1.6, S * 0.44 * (1 - k * 0.5), S * 1.6);
+    ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.lineWidth = Math.max(1.5, S * 0.06);
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, 6.2832); ctx.stroke();
+  }
   for (const u of vis) {
     const x = PX(u.x), y = PY(u.y), r = u.s.r * S * (u.spawnT < 0.35 ? clamp(u.spawnT / 0.35, 0, 1) : 1);
     ctx.globalAlpha = u.alive ? 1 : 1 - u.deadT / 0.45;
@@ -760,8 +775,11 @@ function rebuildPreview(pop) {
 }
 
 /* ---------- cards ---------- */
+function cardPool(round) {
+  return CONFIG.cards.filter(c => (c.unit || round >= CONFIG.specialCardsFromRound) && (!c.minRound || round >= c.minRound));
+}
 function drawCards(round) {
-  const pool = CONFIG.cards.filter(c => !c.minRound || round >= c.minRound), tw = sum(pool.map(c => c.weight));
+  const pool = cardPool(round), tw = sum(pool.map(c => c.weight));
   return Array.from({ length: CONFIG.cardsPerRound }, () => { let r = rand() * tw; for (const c of pool) { r -= c.weight; if (r <= 0) return c; } return pool[0]; });
 }
 function cardEl(card) {
@@ -863,7 +881,7 @@ function cardValue(card, p) {
 // Average value of a random card for p — what you can expect to receive anyway if you lose this bid
 // (everyone ends the round with exactly cardsPerPlayer cards).
 function fallbackValue(p) {
-  const pool = CONFIG.cards.filter(c => !c.minRound || G.round >= c.minRound), tw = sum(pool.map(c => c.weight));
+  const pool = cardPool(G.round), tw = sum(pool.map(c => c.weight));
   return sum(pool.map(c => cardValue(c, p) * c.weight)) / tw;
 }
 function aiMaxBid(ai, card) {
@@ -878,17 +896,15 @@ function aiMaxBid(ai, card) {
 function aiDecide(ai, bid) {
   const max = G.aiMax;
   if (bid >= max || ai.coins <= bid) return { type: 'pass' };
-  let inc = (max - bid >= 5 && rand() < CONFIG.ai.bigRaiseChance) ? 3 : 1;
-  if (bid === 0) inc = 1 + Math.floor(rand() * Math.min(3, max));
-  return { type: 'raise', amount: Math.min(bid + inc, max, ai.coins) };
+  return { type: 'raise', amount: bid + CONFIG.bidStep };
 }
 
 /* ---------- human input ---------- */
 function setControls(on, bid) {
-  const p = G.blue, [s1, s2] = CONFIG.bidSteps;
-  $('#b1').firstChild.textContent = '+' + s1; $('#b3').firstChild.textContent = '+' + s2;
-  $('#b1s').textContent = `bid ${bid + s1}`; $('#b3s').textContent = `bid ${bid + s2}`;
-  $('#b1').disabled = !on || p.coins < bid + s1; $('#b3').disabled = !on || p.coins < bid + s2;
+  const p = G.blue, s1 = CONFIG.bidStep;
+  $('#b1').firstChild.textContent = '+' + s1;
+  $('#b1s').textContent = `bid ${bid + s1}`;
+  $('#b1').disabled = !on || p.coins < bid + s1;
   $('#bPass').disabled = !on;
   $('#passSub').textContent = on ? `Red gets it for ${bid}` : ' ';
   const t = $('#timer i'); t.style.transition = 'none'; t.style.width = on ? '100%' : '0';
@@ -904,8 +920,7 @@ function waitHuman(bid) {
   });
 }
 $('#bPass').onclick = () => humanResolve && humanResolve({ type: 'pass' });
-$('#b1').onclick = () => humanResolve && humanResolve({ type: 'raise', amount: G.bid + CONFIG.bidSteps[0] });
-$('#b3').onclick = () => humanResolve && humanResolve({ type: 'raise', amount: G.bid + CONFIG.bidSteps[1] });
+$('#b1').onclick = () => humanResolve && humanResolve({ type: 'raise', amount: G.bid + CONFIG.bidStep });
 $('#speed').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('#speed').textContent = `${speed > 1 ? '⏩' : '▶'} ${speed}x`; };
 
 /* ---------- phases ---------- */
@@ -927,7 +942,7 @@ async function biddingLoop(card, starter) {
       await wait(700);
       return { winner: other(turn), price: bid };
     }
-    bid = clamp(act.amount, bid + 1, turn.coins); leader = turn;
+    bid = Math.min(bid + CONFIG.bidStep, turn.coins); leader = turn;
     setBid(bid, leader); bubble(turn, `🪙 ${bid}`);
     turn = other(turn);
   }
@@ -962,9 +977,9 @@ async function auctionPhase() {
     winner.coins -= price; winner.won++; G.cardOwners[i] = winner.id;
     updateProgress(); updatePanels();
     await applyCard(card, winner);
+    $('#cardWrap').innerHTML = '';            // clear the center so the new units are seen landing
     rebuildPreview(true); updatePanels();
-    $('#cardWrap').innerHTML = '';
-    await wait(450);
+    await wait(1000);
   }
   // coins -> minions
   setTurn(null, 'UNSPENT COINS BECOME MINIONS!');
