@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Slash Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1430; --panel:#2a2148; --panel2:#352a5c; --ink:#fff7ea; --mute:#b7a9d9;
+  --gold:#ffcf3d; --blue:#2f7bff; --red:#ff3b3b; --dmg:#ff4757; --hp:#3e8bff; --en:#ffc928; --stab:#4fd1a5; --spd:#9b7bff;
+  --good:#3ddc84;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#0d0a18;color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
+#app{position:relative;width:100%;max-width:min(480px,calc(100dvh * 0.5625 + 40px));height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen{position:absolute;inset:0;display:none;pointer-events:none}
+.screen.on{display:block}
+.screen .ui{pointer-events:auto}
+.title{font-family:"Lilita One",Nunito,sans-serif;letter-spacing:.5px}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;font-weight:900}
+button:active{transform:translateY(2px) scale(.98)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.float{position:absolute;transform:translate(-50%,-50%);font-family:"Lilita One",Nunito,sans-serif;font-size:22px;white-space:nowrap;
+  text-shadow:0 2px 0 #1a1020,0 0 6px #1a1020,2px 0 0 #1a1020,-2px 0 0 #1a1020,0 -2px 0 #1a1020;animation:floatUp 1.1s ease-out forwards}
+.float.big{font-size:30px}
+.float.dmg{color:#fff;font-size:26px}
+.float.crit{color:var(--gold);font-size:30px}
+.float.label{font-size:17px;color:#fff}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}12%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}25%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+
+/* ---------------- HERO SCREEN ---------------- */
+#app.heroBg{background:radial-gradient(120% 60% at 50% 30%,#4a2f7a 0%,#24183f 55%,#140e26 100%)}
+#hero .wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-family:"Lilita One";font-size:26px;line-height:.9;color:#fff;text-shadow:0 3px 0 #7a2b2b,0 0 12px #ff6b3d88}
+.logo span{display:block;font-size:17px;color:var(--gold);text-shadow:0 2px 0 #7a4b00;letter-spacing:4px}
+.pill{display:flex;align-items:center;gap:6px;background:#0007;border:2px solid #ffffff22;border-radius:999px;padding:5px 12px 5px 6px;font-weight:900}
+.pill .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.coin-ic{background:radial-gradient(circle at 35% 35%,#fff3a8,#ffcf3d 45%,#c98a0a);box-shadow:inset 0 -2px 0 #9a6400;color:#7a4b00}
+.lvl{display:flex;align-items:center;gap:8px}
+.lvl .badge{width:38px;height:38px;border-radius:12px;background:linear-gradient(#5aa0ff,#2f5fd0);display:grid;place-items:center;font-family:"Lilita One";font-size:18px;box-shadow:0 3px 0 #1b3f9a;position:relative}
+.lvl .badge small{position:absolute;top:-6px;font-size:9px;background:#1b3f9a;border-radius:6px;padding:0 4px}
+.xpbar{width:90px;height:8px;background:#0008;border-radius:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#7ee0ff,#3e8bff);width:0}
+.xptxt{font-size:10px;color:var(--mute)}
+.stage{position:relative;flex:1 1 auto;min-height:200px;margin:6px 0}
+.power{position:absolute;left:50%;top:2px;transform:translateX(-50%);text-align:center;pointer-events:none}
+.power .lbl{font-size:11px;letter-spacing:2px;color:var(--mute);font-weight:900}
+.power b{display:block;font-family:"Lilita One";font-size:34px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #8a5a00,0 0 18px #ffcf3d66}
+.power b.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.slots{position:absolute;top:50px;display:flex;flex-direction:column;gap:8px}
+.slots.left{left:0}.slots.right{right:0}
+.slot{width:62px;height:62px;border-radius:16px;background:linear-gradient(#3b2f66,#2a2148);border:3px solid var(--rc,#b8c4cf);display:grid;place-items:center;position:relative;box-shadow:0 4px 0 #0006;font-size:28px;padding:0}
+.slot.sel{outline:3px solid #fff;outline-offset:2px}
+.slot .lv{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--rc,#b8c4cf);color:#1a1020;border-radius:8px;padding:1px 6px;font-weight:900;white-space:nowrap}
+.slot .nm{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:8.5px;background:#0009;border-radius:6px;padding:0 4px;color:#fff;white-space:nowrap;letter-spacing:.5px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:#0005;border-radius:12px;padding:5px 8px;border-left:4px solid var(--c)}
+.stat .k{font-size:10px;color:var(--mute);font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.stat .v{font-family:"Lilita One";font-size:19px;color:#fff;line-height:1.1}
+.stat .v.up{animation:pop .45s;color:var(--good)}
+.detail{background:linear-gradient(#352a5c,#2a2148);border-radius:16px;padding:10px;margin-top:8px;border:2px solid #ffffff14;min-height:118px}
+.drow{display:flex;align-items:center;gap:10px}
+.dicon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:#0005;border:3px solid var(--rc)}
+.dname{font-family:"Lilita One";font-size:19px;line-height:1}
+.drar{font-size:11px;font-weight:900;color:var(--rc)}
+.dstats{font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.dstats .nx{color:var(--good)}
+.upbtn{margin-left:auto;background:linear-gradient(#59e08f,#22a85f);box-shadow:0 4px 0 #15703f;border-radius:14px;padding:8px 12px;min-width:106px;text-align:center;line-height:1.05}
+.upbtn small{display:block;font-size:12px}
+.upbtn.no{background:linear-gradient(#6b6280,#4b4362);box-shadow:0 4px 0 #2b2540;color:#d8d0ee}
+.upbtn.max{background:#4b4362;box-shadow:none}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wpick{display:flex;gap:6px;margin-top:8px}
+.wcard{flex:1;background:#0005;border-radius:12px;padding:6px;border:2px solid transparent;text-align:left;font-size:11px}
+.wcard.on{border-color:var(--gold);background:#ffcf3d22}
+.wcard .wn{font-family:"Lilita One";font-size:14px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:2px 5px;align-items:center;margin-top:3px;font-size:9px;color:var(--mute)}
+.bar5{display:flex;gap:2px}.bar5 i{width:7px;height:6px;border-radius:2px;background:#ffffff22}.bar5 i.f{background:var(--gold)}
+.bottomrow{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.diff{display:flex;flex-direction:column;background:#0006;border-radius:14px;padding:3px;gap:3px}
+.diff button{background:transparent;border-radius:10px;padding:3px 9px;font-size:11px;color:var(--mute)}
+.diff button.on{background:var(--panel2);color:#fff}
+.play{flex:1;font-family:"Lilita One";font-size:34px;letter-spacing:1px;border-radius:20px;background:linear-gradient(#ffd75e,#ff9a1f);color:#5a2a00;box-shadow:0 6px 0 #b45f00,0 0 30px #ff9a1f55;text-shadow:0 2px 0 #ffe9a0;animation:breathe 2s infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.tiny{font-size:10px;color:var(--mute);text-align:center;margin-top:6px}
+.tiny a{color:var(--mute)}
+
+/* ---------------- BATTLE HUD ---------------- */
+.hudtop{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 8px 0;display:flex;align-items:flex-start;gap:6px;z-index:5}
+.card{flex:1;min-width:0;background:linear-gradient(#000a,#0006);border-radius:14px;padding:6px 7px;border:2px solid transparent;transition:border-color .2s,box-shadow .2s}
+.card.active{border-color:#fff;box-shadow:0 0 16px var(--tc)}
+.card.p{--tc:var(--blue)}.card.e{--tc:var(--red)}
+.cname{display:flex;align-items:center;gap:5px;font-weight:900;font-size:12px}
+.card.e .cname{flex-direction:row-reverse}
+.av{width:20px;height:20px;border-radius:7px;background:var(--tc);display:grid;place-items:center;font-size:11px;box-shadow:0 2px 0 #0007}
+.hpbar{position:relative;height:14px;background:#0009;border-radius:8px;overflow:hidden;margin-top:4px;border:1.5px solid #ffffff30}
+.hpbar i{position:absolute;inset:0;width:100%;background:linear-gradient(#7ee08c,#2fb85a);transition:width .15s}
+.card.e .hpbar i{left:auto;right:0}
+.hpbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;text-shadow:0 1px 0 #000}
+.enbar{height:6px;background:#0009;border-radius:4px;overflow:hidden;margin-top:3px}
+.enbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe58a,#ffb300);width:0;transition:width .2s}
+.card.e .enbar i{margin-left:auto}
+.enbar.full i{animation:glow .5s infinite alternate}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+.chips{display:flex;gap:3px;margin-top:4px}
+.card.e .chips{flex-direction:row-reverse}
+.chip{flex:1;background:#0007;border-radius:7px;padding:1px 3px;font-size:10px;font-weight:900;text-align:center;white-space:nowrap;border-bottom:2px solid var(--c);overflow:hidden}
+.chip em{font-style:normal;color:var(--good)}
+.chip.pulse{animation:chippulse .5s}
+@keyframes chippulse{0%{transform:scale(1);background:var(--c)}100%{transform:scale(1);background:#0007}}
+.center{width:76px;text-align:center;flex:none}
+.rnd{font-family:"Lilita One";font-size:15px;line-height:1}
+.score{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px}
+.score .pips{display:flex;gap:2px}
+.score .pips i{width:9px;height:9px;border-radius:50%;background:#ffffff25;border:1.5px solid #0006}
+.score .pips.p i.f{background:var(--blue)}.score .pips.e i.f{background:var(--red)}
+.score b{font-family:"Lilita One";font-size:20px;line-height:1}
+.bo5{font-size:9px;color:var(--mute);margin-top:2px;letter-spacing:1px}
+.timer{font-family:"Lilita One";font-size:22px;margin-top:2px;display:none}
+.timer.low{color:var(--red);animation:pop .5s infinite}
+#turnbar{position:absolute;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;z-index:6;transform:translateY(-50%);transition:opacity .3s}
+.turnpill{font-family:"Lilita One";font-size:20px;padding:5px 16px;border-radius:999px;box-shadow:0 4px 0 #0007;border:3px solid #fff;white-space:nowrap}
+.turnpill.p{background:linear-gradient(#5aa0ff,#2f5fd0)}.turnpill.e{background:linear-gradient(#ff7272,#d22c2c)}
+.slicepips{display:flex;gap:3px;align-items:center;background:#000a;padding:4px 7px;border-radius:999px;font-size:10px;font-weight:900}
+.slicepips i{width:14px;height:14px;border-radius:4px;transform:rotate(45deg) scale(.8);background:#ffffff22}
+.slicepips.p i.f{background:var(--blue);box-shadow:0 0 6px var(--blue)}.slicepips.e i.f{background:var(--red);box-shadow:0 0 6px var(--red)}
+.slicepips.dim{opacity:.55}
+#hint{position:absolute;left:50%;transform:translateX(-50%);z-index:6;font-weight:900;font-size:14px;background:#000a;border-radius:999px;padding:6px 14px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.banner{position:absolute;left:0;right:0;text-align:center;z-index:30;pointer-events:none;font-family:"Lilita One";font-size:46px;line-height:1;
+  text-shadow:0 4px 0 #1a1020,0 0 20px #0008,3px 0 0 #1a1020,-3px 0 0 #1a1020;animation:bannerIn 1.4s ease-out forwards}
+.banner small{display:block;font-size:20px;margin-top:6px;color:#fff}
+@keyframes bannerIn{0%{opacity:0;transform:scale(2.2)}15%{opacity:1;transform:scale(.92)}25%{transform:scale(1.05)}35%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.banner.hold{animation:bannerHold .5s ease-out forwards}
+@keyframes bannerHold{0%{opacity:0;transform:scale(2.2)}40%{opacity:1;transform:scale(.92)}70%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+#coin{position:absolute;left:50%;width:110px;height:110px;margin-left:-55px;z-index:31;perspective:600px;pointer-events:none;display:none}
+#coin .c{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+#coin .f{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-family:"Lilita One";font-size:26px;backface-visibility:hidden;border:6px solid #ffcf3d;box-shadow:inset 0 0 0 4px #c98a0a,0 6px 0 #0007}
+#coin .f.a{background:radial-gradient(circle at 35% 30%,#8cc2ff,#2f5fd0)}
+#coin .f.b{background:radial-gradient(circle at 35% 30%,#ff9a9a,#c22424);transform:rotateY(180deg)}
+.vs{position:absolute;left:10px;right:10px;z-index:25;display:none;gap:8px;align-items:stretch;pointer-events:none}
+.vs.on{display:flex;animation:vsIn .35s ease-out}
+@keyframes vsIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+.vs .col{flex:1;background:linear-gradient(#000c,#0009);border-radius:16px;padding:8px 10px;border:3px solid var(--tc)}
+.vs .col.p{--tc:var(--blue)}.vs .col.e{--tc:var(--red)}
+.vs h3{margin:0 0 4px;font-family:"Lilita One";font-weight:400;font-size:18px;color:var(--tc);text-shadow:0 2px 0 #000}
+.vs .r{display:flex;justify-content:space-between;font-size:13px;font-weight:900;padding:2px 0;border-bottom:1px solid #ffffff12}
+.vs .r span{color:var(--mute)}.vs .r em{font-style:normal;color:var(--good);font-size:11px;margin-left:3px}
+.vs .mid{align-self:center;font-family:"Lilita One";font-size:30px;color:var(--gold);text-shadow:0 3px 0 #000}
+#fightPanel{position:absolute;left:0;right:0;bottom:0;padding:8px 10px max(10px,env(safe-area-inset-bottom));display:none;gap:8px;z-index:5;background:linear-gradient(#0000,#000a 30%)}
+#fightPanel.on{display:flex}
+.fp{flex:1;background:#0008;border-radius:14px;padding:7px 9px;border:2px solid var(--tc)}
+.fp.p{--tc:var(--blue)}.fp.e{--tc:var(--red)}
+.fp .t{font-family:"Lilita One";font-size:13px;color:var(--tc)}
+.fp .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11px;font-weight:900;margin-top:2px}
+.fp .g span{color:var(--mute)}
+.fp .sp{margin-top:5px;font-size:10px;font-weight:900;text-align:center;border-radius:8px;padding:2px;background:#ffffff14;color:var(--mute)}
+.fp .sp.ready{background:linear-gradient(90deg,#ffe58a,#ffb300);color:#5a3a00;animation:glow .5s infinite alternate}
+.fp .sp.used{background:#ffffff10;color:#ffffff55}
+.iconbtn{position:absolute;z-index:7;width:34px;height:34px;border-radius:10px;background:#0008;font-size:16px;display:grid;place-items:center;padding:0}
+
+/* ---------------- RESULT ---------------- */
+#result{background:#0d0a18cc;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:50}
+#result .box{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:linear-gradient(#3b2f66,#221a3e);border-radius:24px;padding:18px 16px;text-align:center;border:3px solid #ffffff22;animation:vsIn .4s ease-out}
+#result h1{margin:0;font-family:"Lilita One";font-weight:400;font-size:54px;line-height:1;text-shadow:0 5px 0 #0008}
+#result h1.win{color:var(--gold)}#result h1.lose{color:#ff6b6b}
+#result .fs{font-family:"Lilita One";font-size:30px;margin:4px 0 8px}
+#result .fs .p{color:#7fb2ff}#result .fs .e{color:#ff8080}
+.reward{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.reward .rb{background:#0006;border-radius:14px;padding:6px 14px;font-weight:900}
+.reward .rb b{font-family:"Lilita One";font-size:24px;display:block;color:var(--gold)}
+.reward .rb.xp b{color:#7ee0ff}
+.bst{width:100%;border-collapse:collapse;font-size:13px;font-weight:800;margin-bottom:12px}
+.bst th{font-size:11px;color:var(--mute);font-weight:900;padding:2px}
+.bst td{padding:3px;border-top:1px solid #ffffff14}
+.bst td:first-child{text-align:left;color:var(--mute)}
+.bst .p{color:#7fb2ff}.bst .e{color:#ff8080}
+.rbtns{display:flex;gap:8px}
+.rbtns button{flex:1;border-radius:16px;padding:14px 8px;font-family:"Lilita One";font-size:20px;font-weight:400}
+.btn-gold{background:linear-gradient(#ffd75e,#ff9a1f);color:#5a2a00;box-shadow:0 5px 0 #b45f00}
+.btn-blue{background:linear-gradient(#5aa0ff,#2f5fd0);box-shadow:0 5px 0 #1b3f9a}
+.lvup{color:#7ee0ff;font-weight:900;margin-bottom:6px;animation:pop .6s 2}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100;font-family:"Lilita One";font-size:28px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <section id="hero" class="screen">
+    <div class="wrap">
+      <div class="topbar ui">
+        <div class="logo">SLASH<span>ARENA</span></div>
+        <div class="lvl"><div class="badge"><small>LV</small><span id="heroLvl">1</span></div><div><div class="xpbar"><i id="xpFill"></i></div><div class="xptxt" id="xpTxt">0 / 100 XP</div></div></div>
+        <div class="pill"><span class="ic coin-ic">●</span><b id="coins">0</b></div>
+      </div>
+      <div class="stage" id="heroStage">
+        <div class="power"><div class="lbl">HERO POWER</div><b id="power">0</b></div>
+        <div class="slots left ui" id="slotsL"></div>
+        <div class="slots right ui" id="slotsR"></div>
+      </div>
+      <div class="statgrid" id="statGrid"></div>
+      <div class="detail ui" id="detail"></div>
+      <div class="bottomrow ui">
+        <div class="diff" id="diff"></div>
+        <button class="play" id="playBtn">PLAY</button>
+      </div>
+      <div class="tiny ui">PvP vs Bot · Best of 5 · <a href="#" id="resetBtn">reset progress</a></div>
+    </div>
+  </section>
+
+  <section id="battle" class="screen">
+    <div class="hudtop">
+      <div class="card p" id="cardP">
+        <div class="cname"><div class="av">⚔</div><span>YOU</span><span id="pWeapon" style="color:var(--mute);font-size:10px"></span></div>
+        <div class="hpbar"><i id="pHp"></i><b id="pHpT"></b></div>
+        <div class="enbar" id="pEnBar"><i id="pEn"></i></div>
+        <div class="chips" id="pChips"></div>
+      </div>
+      <div class="center">
+        <div class="rnd title" id="rndT">ROUND 1</div>
+        <div class="score"><b id="scoreT">0 - 0</b></div>
+        <div class="score"><div class="pips p" id="pipsP"></div><div class="pips e" id="pipsE"></div></div>
+        <div class="bo5">BEST OF 5</div>
+        <div class="timer" id="timer">20</div>
+      </div>
+      <div class="card e" id="cardE">
+        <div class="cname"><div class="av">☠</div><span>BOT</span><span id="eWeapon" style="color:var(--mute);font-size:10px"></span></div>
+        <div class="hpbar"><i id="eHp"></i><b id="eHpT"></b></div>
+        <div class="enbar" id="eEnBar"><i id="eEn"></i></div>
+        <div class="chips" id="eChips"></div>
+      </div>
+    </div>
+    <div id="turnbar">
+      <div class="slicepips p" id="spP"><span>YOU</span></div>
+      <div class="turnpill p" id="turnPill">YOUR TURN</div>
+      <div class="slicepips e" id="spE"><span>BOT</span></div>
+    </div>
+    <div id="hint">Swipe across objects to slice!</div>
+    <div class="vs" id="vs"></div>
+    <div id="fightPanel"></div>
+    <div id="coin"><div class="c"><div class="f a">YOU</div><div class="f b">BOT</div></div></div>
+    <button class="iconbtn ui" id="muteBtn" style="right:8px">🔊</button>
+    <button class="iconbtn ui" id="quitBtn" style="left:8px">✕</button>
+  </section>
+
+  <section id="result" class="screen"><div class="box ui" id="resultBox"></div></section>
+  <div id="fx"></div>
+  <div id="loading">Loading…</div>
+</div>
+<!--BUNDLE-->
+</body>
+</html>
