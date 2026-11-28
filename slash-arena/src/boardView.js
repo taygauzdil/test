@@ -3,38 +3,54 @@
 // swipe trails and particles.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { offsetConvex, rectPoly } from './geom.js';
+import { offsetConvex, pointInPoly } from './geom.js';
 import { toonGradient } from './charMesh.js';
 import { Particles } from './fx.js';
 import { CONFIG } from './config.js';
 
 export const COLOR_HEX = { red: 0xff4757, blue: 0x3e8bff, yellow: 0xffc928 };
-const SIDE_HEX = { red: 0xb8283a, blue: 0x2257b8, yellow: 0xc98a0a };
-const UV_TILE = 1.3;
+const UV_TILE = 0.95;
 
-function iconTexture(color) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
+// Fruit theme per resource colour: watermelon (red), frost-berry (blue),
+// lemon (yellow). Flesh is what a cut exposes; the peel only lines original edges.
+export const FRUIT = {
+  red:    { flesh: '#ff4b5c', fleshLight: '#ff8a95', seed: '#2a1418', peel: 0x2f9e44, pith: 0xeaf8d6, juice: 0xff3048 },
+  blue:   { flesh: '#5aa6ff', fleshLight: '#a9d2ff', seed: '#183580', peel: 0x1d3a8f, pith: 0xb9dcff, juice: 0x3f8cff },
+  yellow: { flesh: '#ffd84a', fleshLight: '#fff0a8', seed: '#fff7d6', peel: 0xf2a100, pith: 0xfff6cf, juice: 0xffcc1a },
+};
+
+function fleshTexture(color) {
+  const F = FRUIT[color];
+  const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  const base = '#' + COLOR_HEX[color].toString(16).padStart(6, '0');
-  g.fillStyle = base; g.fillRect(0, 0, 128, 128);
-  // soft diagonal facets
-  g.fillStyle = 'rgba(255,255,255,0.10)';
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(0, 128); g.fill();
-  g.fillStyle = 'rgba(0,0,0,0.05)';
-  g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 40); g.lineTo(40, 128); g.fill();
-  g.save(); g.translate(64, 64);
-  g.fillStyle = 'rgba(255,255,255,0.55)';
-  g.strokeStyle = 'rgba(255,255,255,0.55)';
-  if (color === 'red') { // sword
-    g.rotate(-Math.PI / 4);
-    g.fillRect(-5, -30, 10, 42); g.beginPath(); g.moveTo(-5, -30); g.lineTo(0, -40); g.lineTo(5, -30); g.fill();
-    g.fillRect(-15, 12, 30, 6); g.fillRect(-3, 18, 6, 12); g.beginPath(); g.arc(0, 33, 5, 0, 7); g.fill();
-  } else if (color === 'blue') { // heart
-    g.beginPath(); g.moveTo(0, 26);
-    g.bezierCurveTo(-36, 2, -24, -30, 0, -12); g.bezierCurveTo(24, -30, 36, 2, 0, 26); g.fill();
-  } else { // bolt
-    g.beginPath(); g.moveTo(8, -34); g.lineTo(-18, 6); g.lineTo(-2, 6); g.lineTo(-10, 34); g.lineTo(18, -8); g.lineTo(2, -8); g.closePath(); g.fill();
+  g.fillStyle = F.flesh; g.fillRect(0, 0, 256, 256);
+  // juicy cell texture
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)';
+    const x = Math.random() * 256, y = Math.random() * 256, r = 8 + Math.random() * 22;
+    g.beginPath(); g.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, 7); g.fill();
   }
+  if (color === 'yellow') { // lemon segment fibres
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(i / 6 * 6.283) * 200, 128 + Math.sin(i / 6 * 6.283) * 200); g.stroke(); }
+  }
+  // seeds (wrap-safe: drawn on a 3x3 tile grid so edges match)
+  const seeds = [];
+  for (let i = 0; i < 7; i++) seeds.push([Math.random() * 256, Math.random() * 256, Math.random() * 3]);
+  for (const [x, y, a] of seeds) for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+    g.save(); g.translate(x + ox, y + oy); g.rotate(a); g.scale(2.3, 2.3);
+    g.fillStyle = F.seed;
+    if (color === 'red') { g.beginPath(); g.ellipse(0, 0, 8, 14, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(-2.5, -5, 2.5, 4.5, 0, 0, 7); g.fill(); }
+    else if (color === 'blue') { g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.arc(-2, -2, 2.5, 0, 7); g.fill(); }
+    else { g.strokeStyle = '#e0a400'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 6, 11, 0, 0, 7); g.fill(); g.stroke(); }
+    g.restore();
+  }
+  // faint stat icon so the colour → stat mapping stays readable
+  g.save(); g.translate(128, 128); g.scale(1.6, 1.6);
+  g.fillStyle = 'rgba(255,255,255,0.22)';
+  if (color === 'red') { g.rotate(-Math.PI / 4); g.fillRect(-5, -30, 10, 42); g.beginPath(); g.moveTo(-5, -30); g.lineTo(0, -40); g.lineTo(5, -30); g.fill(); g.fillRect(-15, 12, 30, 6); g.fillRect(-3, 18, 6, 12); }
+  else if (color === 'blue') { g.beginPath(); g.moveTo(0, 26); g.bezierCurveTo(-36, 2, -24, -30, 0, -12); g.bezierCurveTo(24, -30, 36, 2, 0, 26); g.fill(); }
+  else { g.beginPath(); g.moveTo(8, -34); g.lineTo(-18, 6); g.lineTo(-2, 6); g.lineTo(-10, 34); g.lineTo(18, -8); g.lineTo(2, -8); g.closePath(); g.fill(); }
   g.restore();
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -71,17 +87,20 @@ export class BoardView {
     this.materials = {};
     for (const c of ['red', 'blue', 'yellow']) {
       this.materials[c] = [
-        new THREE.MeshToonMaterial({ map: iconTexture(c), gradientMap: toonGradient() }),
-        new THREE.MeshToonMaterial({ color: SIDE_HEX[c], gradientMap: toonGradient() }),
+        new THREE.MeshToonMaterial({ map: fleshTexture(c), gradientMap: toonGradient() }),
+        new THREE.MeshToonMaterial({ color: FRUIT[c].peel, gradientMap: toonGradient() }),
       ];
     }
     this.outlineMat = new THREE.MeshBasicMaterial({ color: 0x1a1426 });
+    this.rindMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true });
+    this.stains = [];
+    this.stainGeo = new THREE.CircleGeometry(1, 14);
     const hemi = new THREE.HemisphereLight(0xffffff, 0x8888aa, 1.6);
     this.scene.add(hemi);
     const dl = new THREE.DirectionalLight(0xffffff, 1.6);
     dl.position.set(-3, 5, 8); this.scene.add(dl);
     this._buildFixed();
-    this.particles = new Particles(this.scene, 260);
+    this.particles = new Particles(this.scene, 520);
   }
 
   _buildFixed() {
@@ -135,6 +154,8 @@ export class BoardView {
     this.meshes.clear();
     for (const g of this.grinding) this._disposeMesh(g.mesh);
     this.grinding = [];
+    for (const st of this.stains) { this.scene.remove(st.m); st.m.material.dispose(); }
+    this.stains = [];
     this.staticGroup.clear();
     const wood = new THREE.MeshToonMaterial({ color: 0xa8703c, gradientMap: toonGradient() });
     const woodEdge = new THREE.MeshToonMaterial({ color: 0x7a4b24, gradientMap: toonGradient() });
@@ -168,12 +189,11 @@ export class BoardView {
       if (par) { piece.uvAngle = par.angle; piece.uvOff = par.off; }
       else { piece.uvAngle = Math.random() * 0.5 - 0.25; piece.uvOff = { x: Math.random() * 2, y: Math.random() * 2 }; }
     }
-    const inner = offsetConvex(piece.local, -0.05);
-    const shape = new THREE.Shape(inner.map(p => new THREE.Vector2(p.x, p.y)));
     const depth = 0.32;
-    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 2, curveSegments: 1 });
+    const shape = new THREE.Shape(piece.local.map(p => new THREE.Vector2(p.x, p.y)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 });
     geo.translate(0, 0, -depth / 2);
-    // planar UVs in pattern space for the caps
+    // planar UVs in pattern space for the caps (texture stays continuous across cuts)
     const pos = geo.attributes.position, uv = geo.attributes.uv;
     const ca = Math.cos(piece.uvAngle), sa = Math.sin(piece.uvAngle);
     for (let i = 0; i < pos.count; i++) {
@@ -181,13 +201,51 @@ export class BoardView {
       uv.setXY(i, (x * ca - y * sa + piece.uvOff.x) / UV_TILE, (x * sa + y * ca + piece.uvOff.y) / UV_TILE);
     }
     const mesh = new THREE.Mesh(geo, this.materials[piece.color]);
-    const outline = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(offsetConvex(piece.local, 0.05).map(p => new THREE.Vector2(p.x, p.y)))), this.outlineMat);
+    const rind = this._rindGeometry(piece);
+    if (rind) { const r = new THREE.Mesh(rind, this.rindMat); r.position.z = depth / 2 + 0.004; mesh.add(r); }
+    const outline = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(offsetConvex(piece.local, 0.055).map(p => new THREE.Vector2(p.x, p.y)))), this.outlineMat);
     outline.position.z = -0.3;
     mesh.add(outline);
+    if (piece.parentUV) mesh.userData.pop = 1; // fresh slice: little squash pop
     this.scene.add(mesh);
     this.meshes.set(piece.id, mesh);
     this._place(piece, mesh);
     return mesh;
+  }
+
+  // Peel bands along original edges, glossy juice line along cut edges.
+  _rindGeometry(piece) {
+    const P = piece.local, n = P.length;
+    const F = FRUIT[piece.color];
+    const size = Math.sqrt(piece.area);
+    const tPeel = Math.min(0.1, size * 0.09), tPith = Math.min(0.07, size * 0.06);
+    const in1 = offsetConvex(P, -tPeel), in2 = offsetConvex(P, -(tPeel + tPith)), inCut = offsetConvex(P, -Math.min(0.06, size * 0.05));
+    const pos = [], col = [];
+    const cPeel = new THREE.Color(F.peel), cPith = new THREE.Color(F.pith), cJuice = new THREE.Color(F.fleshLight);
+    const quad = (a, b, c, d, color, alpha) => {
+      for (const v of [a, b, c, a, c, d]) { pos.push(v.x, v.y, 0); col.push(color.r, color.g, color.b, alpha); }
+    };
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if (P[i].c) quad(P[i], P[j], inCut[j], inCut[i], cJuice, 0.75);
+      else { quad(P[i], P[j], in1[j], in1[i], cPeel, 1); quad(in1[i], in1[j], in2[j], in2[i], cPith, 1); }
+    }
+    if (!pos.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    return g;
+  }
+
+  // Juice stain on the board background (fades out)
+  stain(x, y, color, r) {
+    const m = new THREE.Mesh(this.stainGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, depthWrite: false }));
+    m.position.set(x, y, -0.9);
+    m.scale.set(r * (0.8 + Math.random() * 0.5), r * (0.8 + Math.random() * 0.5), 1);
+    m.rotation.z = Math.random() * 6;
+    this.scene.add(m);
+    this.stains.push({ m, t: 0, life: 6 + Math.random() * 3 });
+    if (this.stains.length > 70) { const o = this.stains.shift(); this.scene.remove(o.m); o.m.material.dispose(); }
   }
 
   _place(piece, mesh) {
@@ -210,10 +268,29 @@ export class BoardView {
     }
     for (const np of result.created) this._ensureMesh(np);
     // spark burst along the cut line
-    const n = 14;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < 10; i++) {
       const t = Math.random();
-      this.particles.burst(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 0.6, 0xffffff, 1, { speed: 3, size: 0.09, life: 0.35, gravity: -4 });
+      this.particles.burst(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 0.6, 0xffffff, 1, { speed: 3, size: 0.08, life: 0.3, gravity: -4 });
+    }
+    // juice: droplets spray from where the blade passed through each fruit, plus stains
+    const dirx = b.x - a.x, diry = b.y - a.y, dl = Math.hypot(dirx, diry) || 1;
+    const nAng = Math.atan2(dirx / dl, -diry / dl);
+    for (const info of result.cutInfo || []) {
+      const F = FRUIT[info.color];
+      const inside = [];
+      for (let k = 0; k <= 24; k++) { const t = k / 24, p = { x: a.x + dirx * t, y: a.y + diry * t }; if (pointInPoly(info.pts, p)) inside.push(p); }
+      if (!inside.length) continue;
+      const amount = Math.min(40, 10 + info.area * 14);
+      for (let k = 0; k < amount; k++) {
+        const p = inside[Math.floor(Math.random() * inside.length)];
+        const side = Math.random() < 0.5 ? 0 : Math.PI;
+        this.particles.burst(p.x, p.y, 0.7, F.juice, 1, { speed: 3.5 + Math.random() * 3, angle: nAng + side, spread: 1.3, size: 0.07 + Math.random() * 0.07, life: 0.55, gravity: -14, round: true });
+      }
+      this.particles.burst(inside[0].x, inside[0].y, 0.7, 0xffffff, 4, { speed: 2, size: 0.06, life: 0.3 });
+      for (let k = 0; k < 3 + Math.min(5, info.area * 3); k++) {
+        const p = inside[Math.floor(Math.random() * inside.length)];
+        this.stain(p.x + (Math.random() - 0.5) * 1.2, p.y + (Math.random() - 0.5) * 1.0, F.juice, 0.08 + Math.random() * 0.2);
+      }
     }
     this.addTrail(a, b, who, 0.35, true);
   }
@@ -256,8 +333,9 @@ export class BoardView {
       this.meshes.delete(e.piece.id);
       this.grinding.push({ mesh, t: 0, x0: mesh.position.x, y0: mesh.position.y, s0: 1 });
     }
-    const col = COLOR_HEX[e.color];
-    const n = Math.min(26, 6 + Math.round(e.units));
+    const col = FRUIT[e.color].juice;
+    for (let k = 0; k < 3; k++) this.stain(e.x + (Math.random() - 0.5) * 1.6, 1.0 + Math.random() * 1.2, col, 0.1 + Math.random() * 0.22);
+    const n = Math.min(30, 8 + Math.round(e.units));
     this.particles.burst(e.x, 0.4, 0.8, col, n, { speed: 6, angle: Math.PI / 2, spread: 1.6, size: 0.16, life: 0.7, gravity: -12, jitter: 0.6 });
     this.particles.burst(e.x, 0.3, 0.8, 0xffffff, 5, { speed: 4, angle: Math.PI / 2, spread: 1.2, size: 0.08, life: 0.4 });
     this.grindPulse = 1;
@@ -265,7 +343,16 @@ export class BoardView {
 
   update(dt) {
     this.time += dt;
-    if (this.sim) for (const p of this.sim.pieces.values()) { const m = this._ensureMesh(p); this._place(p, m); }
+    if (this.sim) for (const p of this.sim.pieces.values()) {
+      const m = this._ensureMesh(p); this._place(p, m);
+      if (m.userData.pop > 0) { m.userData.pop = Math.max(0, m.userData.pop - dt * 5); const k = m.userData.pop; m.scale.set(1 + 0.12 * k, 1 - 0.08 * k, 1); }
+    }
+    for (let i = this.stains.length - 1; i >= 0; i--) {
+      const st = this.stains[i]; st.t += dt;
+      const k = st.t / st.life;
+      if (k >= 1) { this.scene.remove(st.m); st.m.material.dispose(); this.stains.splice(i, 1); continue; }
+      st.m.material.opacity = 0.45 * (1 - k * k);
+    }
     const gt = CONFIG.board.grindTime;
     for (let i = this.grinding.length - 1; i >= 0; i--) {
       const g = this.grinding[i];

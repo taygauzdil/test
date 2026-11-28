@@ -111,7 +111,7 @@ export const CONFIG = {
   // Material units are proportional to polygon AREA, so splitting an object
   // never multiplies its value.
   resources: {
-    unitsPerArea: 14,                 // material units per m² of board area
+    unitsPerArea: 13,                 // material units per m² of board area
     red:    { stat: 'damage', perUnit: 1, cap: 30,  label: 'DAMAGE' },
     blue:   { stat: 'health', perUnit: 3, cap: 150, label: 'HEALTH' },
     yellow: { stat: 'energy', perUnit: 2, cap: 100, label: 'ENERGY' },
@@ -131,7 +131,7 @@ export const CONFIG = {
     settleHoldTime: 0.45,         // must stay settled this long
     minResolveTime: 0.8,
     maxResolveTime: 6.0,
-    totalMaterialTarget: [170, 240], // material units per generated board
+    totalMaterialTarget: [190, 270], // material units per generated board
     grindTime: 0.4,
   },
 

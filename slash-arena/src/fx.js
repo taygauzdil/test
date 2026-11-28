@@ -29,6 +29,7 @@ export class Particles {
       const m = this.pool.pop();
       if (!m) return;
       m.material = this.mat(color);
+      if (o.round) m.geometry = ICO;
       m.visible = true;
       const sp = (o.speed || 4) * (0.4 + Math.random() * 0.8);
       const ang = o.angle !== undefined ? o.angle + (Math.random() - 0.5) * (o.spread ?? Math.PI * 2) : Math.random() * Math.PI * 2;

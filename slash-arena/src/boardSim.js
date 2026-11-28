@@ -73,7 +73,7 @@ export class BoardSim {
     const area = polyArea(pts);
     if (area < 1e-4) return null;
     const c = polyCentroid(pts);
-    const local = pts.map(p => ({ x: p.x - c.x, y: p.y - c.y }));
+    const local = pts.map(p => ({ x: p.x - c.x, y: p.y - c.y, c: p.c }));
     const body = this.world.createBody({ type: 'dynamic', position: new Vec2(c.x, c.y), angularDamping: 0.15, linearDamping: 0.02 });
     try {
       body.createFixture({ shape: new Polygon(local.map(p => new Vec2(p.x, p.y))), density: 1, friction: 0.5, restitution: 0.12 });
@@ -89,7 +89,7 @@ export class BoardSim {
   worldPts(piece) {
     const b = piece.body, p = b.getPosition(), a = b.getAngle();
     const c = Math.cos(a), s = Math.sin(a);
-    return piece.local.map(v => ({ x: p.x + v.x * c - v.y * s, y: p.y + v.x * s + v.y * c }));
+    return piece.local.map(v => ({ x: p.x + v.x * c - v.y * s, y: p.y + v.x * s + v.y * c, c: v.c }));
   }
 
   removePiece(piece) {
@@ -102,7 +102,7 @@ export class BoardSim {
   // Cut every piece that the segment a→b fully crosses. Returns info.
   slice(a, b) {
     const B = CONFIG.board;
-    const result = { cut: [], created: [], removed: [] };
+    const result = { cut: [], created: [], removed: [], cutInfo: [] };
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
     if (len < 1e-3) return result;
     const nrm = { x: -dy / len, y: dx / len }; // left normal
@@ -135,6 +135,7 @@ export class BoardSim {
         }
         return np;
       };
+      result.cutInfo.push({ color: piece.color, pts: wp, area: piece.area });
       this.removePiece(piece);
       result.removed.push(piece);
       make(L, 1); make(R, -1);
@@ -272,59 +273,63 @@ function makePlan(rng, W) {
     const t = h * 0.45; return [{ x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 }, { x: w / 2 - t, y: h / 2 }, { x: -w / 2 + t, y: h / 2 }];
   };
   const topper = (x, y) => {
-    const k = pick(['box', 'oct', 'tri', 'hex']);
-    if (k === 'box') { const s = R(0.6, 0.9); pieces.push({ pts: tr(rectPoly(s, s), x, y + s / 2) }); }
-    else if (k === 'oct') { const r = R(0.38, 0.55); pieces.push({ pts: tr(regularPoly(8, r, Math.PI / 8), x, y + r * 0.93) }); }
-    else if (k === 'hex') { const r = R(0.4, 0.55); pieces.push({ pts: tr(regularPoly(6, r, 0), x, y + r * 0.87) }); }
-    else { const s = R(0.8, 1.1); pieces.push({ pts: tr([{ x: -s / 2, y: 0 }, { x: s / 2, y: 0 }, { x: 0, y: s * 0.8 }], x, y) }); }
+    const k = pick(['box', 'round', 'round', 'tri', 'hex']);
+    if (k === 'box') { const s = R(0.5, 0.72); pieces.push({ pts: tr(rectPoly(s, s), x, y + s / 2) }); }
+    else if (k === 'round') { const r = R(0.32, 0.46); pieces.push({ pts: tr(regularPoly(10, r, Math.PI / 10), x, y + r * 0.96) }); }
+    else if (k === 'hex') { const r = R(0.34, 0.46); pieces.push({ pts: tr(regularPoly(6, r, 0), x, y + r * 0.87) }); }
+    else { const s = R(0.7, 0.92); pieces.push({ pts: tr([{ x: -s / 2, y: 0 }, { x: s / 2, y: 0 }, { x: 0, y: s * 0.8 }], x, y) }); }
   };
   const bridge = (cx, y, gap, mid = false) => {
     statics.push({ kind: 'circle', x: cx - gap / 2, y, r: PEG });
     statics.push({ kind: 'circle', x: cx + gap / 2, y, r: PEG });
     if (mid) statics.push({ kind: 'circle', x: cx, y, r: PEG });
-    const w = gap + R(0.5, 0.75), h = R(0.5, 0.8);
+    const w = gap + R(0.5, 0.75), h = R(0.45, 0.68);
     const top = y + PEG + h / 2 + 0.01;
     pieces.push({ pts: tr(shapeFor(w, h), cx, top) });
-    if (rng() < 0.3) topper(cx + (rng() < 0.5 ? -1 : 1) * gap * R(0.22, 0.32), top + h / 2 + 0.01);
+    // stack fruit on top: one or two toppers
+    const sideA = rng() < 0.5 ? -1 : 1;
+    if (rng() < 0.7) topper(cx + sideA * gap * R(0.22, 0.32), top + h / 2 + 0.01);
+    if (gap > 2.4 && rng() < 0.6) topper(cx - sideA * gap * R(0.22, 0.32), top + h / 2 + 0.01);
   };
   const gem = (cx, y) => {
-    const r = R(0.7, 0.85), n = pick([6, 8, 8]);
+    const r = R(0.6, 0.76), n = pick([6, 8, 10, 10]);
     const gap = r * R(1.5, 1.7);
     statics.push({ kind: 'circle', x: cx - gap / 2, y, r: PEG });
     statics.push({ kind: 'circle', x: cx + gap / 2, y, r: PEG });
-    const yc = y + Math.sqrt(Math.max(0.01, (r * 0.92 + PEG) ** 2 - (gap / 2) ** 2)) + 0.02;
-    pieces.push({ pts: tr(regularPoly(n, r, n === 8 ? Math.PI / 8 : Math.PI / 6), cx, yc) });
+    const yc = y + Math.sqrt(Math.max(0.01, (r * Math.cos(Math.PI / n) + PEG) ** 2 - (gap / 2) ** 2)) + 0.02;
+    pieces.push({ pts: tr(regularPoly(n, r, Math.PI / n), cx, yc) });
   };
   const shelf = (left, y) => {
     const L = R(1.7, 2.3), th = 0.24;
     const x = left ? L / 2 : W - L / 2;
     statics.push({ kind: 'box', x, y, w: L, h: th, wood: true });
-    const bw = R(1.8, 2.4), bh = R(0.6, 0.85);
+    const bw = R(1.8, 2.4), bh = R(0.5, 0.72);
     const edge = left ? L : W - L;
     const inset = R(0.2, 0.32); // centre of mass just inside the shelf edge → overhang
     const cx = left ? edge - inset : edge + inset;
     pieces.push({ pts: tr(rectPoly(bw, bh), cx, y + th / 2 + bh / 2 + 0.01) });
-    if (rng() < 0.4) topper(cx + (left ? -bw * 0.28 : bw * 0.28), y + th / 2 + bh + 0.02);
+    if (rng() < 0.7) topper(cx + (left ? -bw * 0.28 : bw * 0.28), y + th / 2 + bh + 0.02);
   };
   const deflector = (x, y, ang) => statics.push({ kind: 'box', x, y, w: R(1.3, 1.8), h: 0.2, angle: ang, wood: true });
 
-  const tiers = [R(9.4, 9.9), R(6.8, 7.3), R(4.2, 4.7)];
-  const patterns = ['twoBridges', 'wideBridge', 'shelfBridge', 'gemPair', 'shelvesGem', 'bridgeGem'];
+  // four tiers for a busy, layered board
+  const tiers = [R(10.0, 10.3), R(7.9, 8.2), R(5.8, 6.1), R(3.7, 4.0)];
+  const patterns = ['twoBridges', 'wideBridge', 'shelfBridge', 'gemPair', 'shelvesGem', 'bridgeGem', 'threeGems'];
   let used = [];
   for (const y of tiers) {
     let p = pick(patterns); let guard = 0;
-    while (used.includes(p) && guard++ < 6) p = pick(patterns);
+    while (used.includes(p) && guard++ < 8) p = pick(patterns);
     used.push(p);
     const flip = rng() < 0.5;
     if (p === 'twoBridges') { bridge(R(2.3, 2.7), y, R(1.5, 2.1)); bridge(R(7.3, 7.7), y, R(1.5, 2.1)); }
     else if (p === 'wideBridge') { bridge(5 + R(-0.4, 0.4), y, R(3.2, 4.2), rng() < 0.5); }
-    else if (p === 'shelfBridge') { shelf(flip, y); bridge(flip ? R(6.6, 7.2) : R(2.8, 3.4), y + R(-0.2, 0.2), R(1.6, 2.2)); }
+    else if (p === 'shelfBridge') { shelf(flip, y); bridge(flip ? R(6.6, 7.2) : R(2.8, 3.4), y + R(-0.15, 0.15), R(1.6, 2.2)); }
     else if (p === 'gemPair') { gem(R(2.4, 2.9), y); gem(R(7.1, 7.6), y); }
-    else if (p === 'shelvesGem') { shelf(true, y); shelf(false, y); gem(5, y + R(-0.3, 0.3)); }
+    else if (p === 'shelvesGem') { shelf(true, y); shelf(false, y); gem(5, y + R(-0.2, 0.2)); }
+    else if (p === 'threeGems') { gem(R(1.7, 2.0), y); gem(5 + R(-0.2, 0.2), y); gem(R(8.0, 8.3), y); }
     else { bridge(flip ? R(2.6, 3.2) : R(6.8, 7.4), y, R(1.6, 2.3)); gem(flip ? R(7.2, 7.7) : R(2.3, 2.8), y); }
   }
-  // deflectors / pinball pegs between the last tier and the grinder
-  if (rng() < 0.6) { deflector(R(2.2, 3.2), R(2.6, 3.1), -0.45); deflector(R(6.8, 7.8), R(2.6, 3.1), 0.45); }
-  else { for (let i = 0; i < 3; i++) statics.push({ kind: 'circle', x: 2.5 + i * 2.5 + R(-0.3, 0.3), y: R(2.5, 3.0), r: 0.22 }); }
+  // a few pinball pegs above the grinder
+  if (rng() < 0.6) for (let i = 0; i < 2; i++) statics.push({ kind: 'circle', x: 3.3 + i * 3.4 + R(-0.3, 0.3), y: R(2.2, 2.6), r: 0.2 });
   return { statics, pieces };
 }

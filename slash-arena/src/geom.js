@@ -24,12 +24,17 @@ export function polyCentroid(pts) {
   return { x: cx / (6 * a), y: cy / (6 * a) };
 }
 
+// Points may carry `c: true`, meaning the edge from this vertex to the next is
+// a CUT edge (exposed flesh) rather than an original outer (peel) edge.
 export function ensureCCW(pts) {
-  return polyArea(pts) < 0 ? pts.slice().reverse() : pts;
+  if (polyArea(pts) >= 0) return pts;
+  const n = pts.length;
+  return pts.map((_, k) => ({ x: pts[n - 1 - k].x, y: pts[n - 1 - k].y, c: pts[(2 * n - 2 - k) % n].c }));
 }
 
 // Split a convex polygon by the infinite line through a→b.
-// Returns [left, right] (either may have < 3 points).
+// Returns [left, right] (either may have < 3 points). Edge flags are kept and
+// the new edge along the line is flagged as a cut.
 export function splitPolygon(pts, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const side = (p) => dx * (p.y - a.y) - dy * (p.x - a.x);
@@ -38,11 +43,17 @@ export function splitPolygon(pts, a, b) {
   for (let i = 0; i < n; i++) {
     const p = pts[i], q = pts[(i + 1) % n];
     const sp = side(p), sq = side(q);
-    if (sp >= 0) L.push(p); if (sp <= 0) R.push(p);
+    if (sp > 0) L.push({ x: p.x, y: p.y, c: p.c });
+    else if (sp < 0) R.push({ x: p.x, y: p.y, c: p.c });
+    else {
+      L.push({ x: p.x, y: p.y, c: sq < 0 ? true : p.c });
+      R.push({ x: p.x, y: p.y, c: sq > 0 ? true : p.c });
+    }
     if ((sp > 0 && sq < 0) || (sp < 0 && sq > 0)) {
       const t = sp / (sp - sq);
-      const m = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
-      L.push(m); R.push({ x: m.x, y: m.y });
+      const mx = p.x + (q.x - p.x) * t, my = p.y + (q.y - p.y) * t;
+      if (sp > 0) { L.push({ x: mx, y: my, c: true }); R.push({ x: mx, y: my, c: p.c }); }
+      else { L.push({ x: mx, y: my, c: p.c }); R.push({ x: mx, y: my, c: true }); }
     }
   }
   return [L, R];
@@ -77,13 +88,15 @@ export function pointInPoly(pts, p) {
 // Remove near-duplicate / collinear vertices and cap the vertex count.
 export function simplify(pts, maxVerts = 12) {
   let out = [];
-  for (const p of pts) {
+  for (const p0 of pts) {
+    const p = { x: p0.x, y: p0.y, c: p0.c };
     const last = out[out.length - 1];
     if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 0.02) out.push(p);
+    else last.c = last.c || p.c;
   }
   if (out.length > 1) {
     const f = out[0], l = out[out.length - 1];
-    if (Math.hypot(f.x - l.x, f.y - l.y) <= 0.02) out.pop();
+    if (Math.hypot(f.x - l.x, f.y - l.y) <= 0.02) { out.pop(); out[out.length - 1].c = out[out.length - 1].c || l.c; }
   }
   // drop vertices that contribute almost no area until within budget
   const tri = (a, b, c) => Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
@@ -96,7 +109,11 @@ export function simplify(pts, maxVerts = 12) {
       const ar = tri(a, b, c);
       if (ar < bestA) { bestA = ar; best = i; }
     }
-    if (bestA < 0.0015 || out.length > maxVerts) { out.splice(best, 1); changed = true; }
+    if (bestA < 0.0015 || out.length > maxVerts) {
+      const prev = out[(best - 1 + out.length) % out.length];
+      prev.c = prev.c || out[best].c;
+      out.splice(best, 1); changed = true;
+    }
   }
   return out;
 }

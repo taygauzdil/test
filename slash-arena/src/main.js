@@ -363,6 +363,7 @@ function doCut(who, a, b) {
   if (!res.cut.length && who === 'player') return false; // nothing actually split → not a turn
   boardView.onSlice(res, a, b, who);
   SFX.slice(res.cut.length);
+  SFX.squish(res.cut.length);
   $('hint').style.opacity = 0;
   M.turnGain = { red: 0, blue: 0, yellow: 0 };
   setPhase('resolve');

@@ -50,6 +50,7 @@ export const SFX = {
   click() { tone('triangle', 660, 880, 0.06, 0.15); },
   swipe() { noise(0.18, 0.25, 'bandpass', 1200, 5000, 2); },
   slice(n = 1) { noise(0.22, 0.35, 'highpass', 3000, 9000, 0.7); tone('sine', 1800, 2600, 0.12, 0.12); for (let i = 1; i < Math.min(n, 4); i++) tone('sine', 1500 + i * 300, 2400, 0.08, 0.08, i * 0.04); },
+  squish(n = 1) { noise(0.16, 0.4, 'lowpass', 1400, 300, 3); noise(0.25, 0.18, 'bandpass', 700, 2200, 4, 0.03); for (let i = 0; i < Math.min(n, 3); i++) tone('sine', 520 + i * 90, 180, 0.09, 0.08, 0.02 + i * 0.05); },
   miss() { tone('square', 220, 160, 0.12, 0.08); },
   grind(color) {
     noise(0.45, 0.35, 'lowpass', 900, 200, 4);
