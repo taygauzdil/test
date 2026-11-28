@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1430">
+<title>Slash Army</title>
+<style>
+:root{
+  --bg:#1b1430; --bg2:#2a1f4a; --panel:#33275a; --panel2:#3f3170; --ink:#fff8ec; --mute:#b9acd9;
+  --gold:#ffcc2e; --good:#3ddc84; --bad:#ff5a5f;
+  --red:#ff4b4b; --blue:#3d8bff; --purple:#a858ff; --yellow:#ffcc2e;
+  --teamP:#3d8bff; --teamE:#ff4b4b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#0d0a18;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#3a2a6e,#1b1430 70%);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+button{font:inherit;color:var(--ink);border:0;border-radius:14px;padding:10px 14px;background:var(--panel2);font-weight:800;cursor:pointer;letter-spacing:.3px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn3d{box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.gold-btn{background:linear-gradient(#ffe066,#f5a623);color:#4a2a00;box-shadow:0 4px 0 #a86a00}
+.green-btn{background:linear-gradient(#5cf09a,#20b060);color:#06351b;box-shadow:0 5px 0 #127040}
+.blue-btn{background:linear-gradient(#6fb1ff,#2f6fe0);box-shadow:0 4px 0 #1b4596}
+
+/* ---------------- DECK SCREEN ---------------- */
+#deck{padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.logo{font-size:38px;font-weight:900;text-align:center;letter-spacing:2px;margin:4px 0 0;line-height:1;
+  background:linear-gradient(#fff,#ffd34d 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #6a2a00) drop-shadow(0 6px 10px rgba(0,0,0,.5));transform:rotate(-3deg)}
+.logo span{display:inline-block}
+.tagline{text-align:center;color:var(--mute);font-size:12px;margin:6px 0 8px;letter-spacing:1px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.pill{background:rgba(0,0,0,.35);border-radius:999px;padding:6px 12px;font-weight:900;display:flex;align-items:center;gap:6px;font-size:15px}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffcc2e 45%,#c48a00);box-shadow:0 0 0 1.5px #7a5200 inset}
+.power{color:#9ff0ff}
+.cards{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;padding:2px 0 10px}
+.card{position:relative;border-radius:16px;padding:8px 8px 9px;background:linear-gradient(var(--panel2),var(--panel));border:3px solid var(--c);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.card .slot{position:absolute;top:-2px;left:-2px;padding:2px 8px;border-radius:12px 0 10px 0;background:var(--c);color:#1b1430;font-size:10px;font-weight:900;letter-spacing:1px}
+.card .rar{position:absolute;top:6px;right:8px;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.35)}
+.card canvas{display:block;margin:10px auto 0;width:84px;height:84px}
+.card .nm{text-align:center;font-weight:900;font-size:16px;margin-top:-2px}
+.card .lv{text-align:center;font-size:11px;color:var(--gold);font-weight:900}
+.card .role{text-align:center;font-size:10px;color:var(--mute);margin:1px 0 4px}
+.stat{display:grid;grid-template-columns:auto 1fr auto;gap:4px;align-items:center;font-size:10.5px;margin:2px 0}
+.stat b{font-weight:800;color:var(--mute);width:30px}
+.stat .sb{height:6px;border-radius:4px;background:rgba(0,0,0,.4);overflow:hidden}
+.stat .sb i{display:block;height:100%;background:linear-gradient(90deg,#7cf,#9ff0ff);border-radius:4px}
+.stat .up{color:var(--good);font-weight:900;margin-left:2px}
+.card .cost{display:flex;justify-content:center;align-items:center;gap:5px;font-size:11px;margin:5px 0 6px;font-weight:800}
+.card .cost i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);transform:rotate(45deg)}
+.card .sp{font-size:9.5px;color:#d9cff5;line-height:1.25;min-height:36px;text-align:center;margin-bottom:6px}
+.card button{width:100%;padding:7px 4px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px}
+.card .alt{font-size:9px;color:var(--mute);text-align:center;margin-top:4px}
+.diff{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.diff button{padding:6px 12px;font-size:12px;background:rgba(0,0,0,.35)}
+.diff button.on{background:linear-gradient(#6fb1ff,#2f6fe0)}
+#playBtn{width:100%;font-size:30px;padding:14px;letter-spacing:3px}
+.record{text-align:center;color:var(--mute);font-size:11px;margin-top:6px}
+
+/* ---------------- GAME SCREEN ---------------- */
+#game{background:#120d22}
+#arenaWrap{position:relative;flex:0 0 40%;transition:flex-basis .7s cubic-bezier(.6,0,.2,1);overflow:hidden;border-bottom:3px solid #0a0714}
+#game.battle #arenaWrap{flex-basis:84%}
+#arena,#board{position:absolute;inset:0;display:block;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) 8px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:3px;min-width:96px}
+.side.e{align-items:flex-end}
+.tag{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tag .cnt{background:rgba(0,0,0,.45);border-radius:9px;padding:1px 7px;font-size:12px}
+.side.p .tag .nm{color:#bfe0ff}.side.e .tag .nm{color:#ffc7c4}
+.wins{display:flex;gap:3px}
+.wins i{width:13px;height:13px;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.5)}
+.side.p .wins i.on{background:var(--teamP);border-color:#fff;box-shadow:0 0 6px var(--teamP)}
+.side.e .wins i.on{background:var(--teamE);border-color:#fff;box-shadow:0 0 6px var(--teamE)}
+.round{background:rgba(0,0,0,.5);border-radius:12px;padding:4px 12px;text-align:center;font-weight:900;font-size:14px;letter-spacing:1px;border:2px solid rgba(255,255,255,.2)}
+.round small{display:block;font-size:9px;color:var(--mute);letter-spacing:1px}
+.mini{display:flex;gap:2px;flex-wrap:wrap;max-width:132px}
+.mini .mb{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 4px;font-size:9.5px;font-weight:900}
+.mini .mb i{display:block;width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.mini .mb i b{display:block;height:100%;transition:width .35s}
+#battleTimer{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;background:rgba(0,0,0,.45);border-radius:8px;padding:2px 8px;display:none}
+#game.battle #battleTimer{display:block}
+#speedBtn{position:absolute;right:8px;bottom:8px;padding:5px 10px;font-size:12px;display:none;background:rgba(0,0,0,.5)}
+#game.battle #speedBtn{display:block}
+
+#bars{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px;background:linear-gradient(#251b44,#1b1430);border-bottom:2px solid #0a0714;transition:opacity .4s}
+.bar{position:relative;border-radius:11px;background:rgba(0,0,0,.4);padding:3px 4px 4px;border:2px solid var(--c);overflow:hidden}
+.bar .row{display:flex;align-items:center;gap:4px;min-width:0}
+.bar canvas{width:28px;height:28px;flex:0 0 28px}
+.bar .nm{font-size:9.5px;font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;min-width:0;letter-spacing:-.2px}
+.bar .nm small{display:block;color:var(--mute);font-size:9px}
+.bar .ic{position:relative;flex:0 0 28px}
+.bar .cnt{position:absolute;right:-5px;bottom:-3px;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.7);border-radius:6px;padding:0 3px;line-height:13px}
+.bar .track{height:9px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px;position:relative}
+.bar .fill{height:100%;border-radius:6px;background:linear-gradient(var(--l),var(--c));transition:width .35s cubic-bezier(.3,1.4,.6,1);width:0}
+.bar .val{font-size:9px;text-align:center;font-weight:800;color:#e8e0ff;margin-top:1px}
+.bar.pulse{animation:pulse .5s}
+@keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.12);box-shadow:0 0 18px var(--c)}100%{transform:scale(1)}}
+
+#boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s}
+#game.battle #boardWrap{opacity:.25}
+#game.battle #bars{opacity:.6}
+.turn{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.15);transition:border-color .3s}
+.turn.p{border-color:var(--teamP)}.turn.e{border-color:var(--teamE)}
+.pips{display:flex;gap:3px}
+.pips i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;border:2px solid currentColor}
+.pips i.on{background:currentColor}
+.pips.p{color:#7ab8ff}.pips.e{color:#ff8080}
+.hint{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+.hint.on{opacity:.9;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* overlays & banners */
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;background:rgba(10,6,20,.6)}
+.overlay.on{display:flex}
+.banner{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:15;pointer-events:none;display:none}
+.banner.on{display:block;animation:bannerIn 1.6s ease forwards}
+.banner .t{display:inline-block;font-size:36px;font-weight:900;letter-spacing:2px;padding:6px 26px;border-radius:14px;background:linear-gradient(#ffe066,#f5a623);color:#4a2a00;box-shadow:0 6px 0 #a86a00,0 10px 30px rgba(0,0,0,.6);transform:rotate(-2deg)}
+.banner .s{display:block;margin-top:10px;font-weight:900;font-size:15px;text-shadow:0 2px 4px #000}
+.banner.blue .t{background:linear-gradient(#8cc3ff,#2f6fe0);color:#fff;box-shadow:0 6px 0 #1b4596,0 10px 30px rgba(0,0,0,.6)}
+.banner.red .t{background:linear-gradient(#ff9b9b,#d42c35);color:#fff;box-shadow:0 6px 0 #861b22,0 10px 30px rgba(0,0,0,.6)}
+@keyframes bannerIn{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.92)}20%{transform:scale(1.04)}26%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-20px)}}
+
+.coinflip{perspective:600px;text-align:center}
+.coinflip h2{margin:0 0 18px;font-size:22px;letter-spacing:2px}
+.coin3d{width:130px;height:130px;margin:0 auto;position:relative;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.2,.7,.25,1)}
+.coin3d div{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;border:6px solid rgba(255,255,255,.65);box-shadow:inset 0 -8px 0 rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.5)}
+.coin3d .f{background:radial-gradient(circle at 35% 30%,#a8d0ff,#2f6fe0 60%,#1b4596)}
+.coin3d .b{background:radial-gradient(circle at 35% 30%,#ffb3b3,#d42c35 60%,#861b22);transform:rotateY(180deg)}
+.coinflip .res{margin-top:22px;font-size:20px;font-weight:900;min-height:28px}
+
+.result{width:86%;max-width:380px;background:linear-gradient(var(--panel2),var(--panel));border-radius:22px;padding:18px;text-align:center;border:3px solid rgba(255,255,255,.2);box-shadow:0 10px 40px rgba(0,0,0,.6);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.result h1{margin:0;font-size:44px;letter-spacing:3px}
+.result.win h1{color:#ffe066;text-shadow:0 4px 0 #a86a00}
+.result.lose h1{color:#ff8a8a;text-shadow:0 4px 0 #861b22}
+.result .score{font-size:30px;font-weight:900;margin:6px 0 12px}
+.result .score .p{color:#7ab8ff}.result .score .e{color:#ff8080}
+.result table{width:100%;font-size:13px;border-collapse:collapse;margin-bottom:12px}
+.result td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.result td:nth-child(2),.result td:nth-child(3){text-align:right;font-weight:900}
+.result th{font-size:11px;color:var(--mute);text-align:right;padding:2px 4px}
+.result .coins{font-size:22px;font-weight:900;color:var(--gold);margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.result .btns{display:flex;flex-direction:column;gap:10px}
+.result .btns button{font-size:18px;padding:12px}
+.orb{position:absolute;width:14px;height:14px;border-radius:50%;z-index:12;pointer-events:none;box-shadow:0 0 10px currentColor,0 0 0 2px #fff inset;transition:transform .55s cubic-bezier(.5,-0.3,.6,1),opacity .55s}
+#quitBtn{position:absolute;left:8px;bottom:8px;font-size:11px;padding:4px 8px;background:rgba(0,0,0,.45);z-index:5}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- DECK & PROGRESSION -->
+  <section id="deck" class="screen on">
+    <div class="logo"><span>SLASH</span> <span>ARMY</span></div>
+    <div class="tagline">SLICE · GRIND · SPAWN · CONQUER</div>
+    <div class="toprow">
+      <div class="pill"><span class="coin"></span><span id="coins">0</span></div>
+      <div class="pill power">⚡ Deck Power <span id="deckPower">0</span></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="diff" id="diff"><button data-d="easy">Easy Bot</button><button data-d="normal">Normal Bot</button><button data-d="hard">Hard Bot</button></div>
+    <button id="playBtn" class="green-btn">PLAY</button>
+    <div class="record" id="record"></div>
+  </section>
+
+  <!-- BATTLE -->
+  <section id="game" class="screen">
+    <div id="arenaWrap">
+      <canvas id="arena"></canvas>
+      <div class="hud">
+        <div class="side p">
+          <div class="tag"><span class="nm">YOU</span><span class="cnt" id="pCount">⚔ 0</span></div>
+          <div class="wins" id="pWins"><i></i><i></i><i></i></div>
+        </div>
+        <div class="round" id="roundBox">ROUND 1<small>PREPARATION</small></div>
+        <div class="side e">
+          <div class="tag"><span class="cnt" id="eCount">⚔ 0</span><span class="nm">ENEMY</span></div>
+          <div class="wins" id="eWins"><i></i><i></i><i></i></div>
+          <div class="mini" id="eMini"></div>
+        </div>
+      </div>
+      <div id="battleTimer">0s</div>
+      <button id="speedBtn">▶▶ x1</button>
+    </div>
+    <div id="bars"></div>
+    <div id="boardWrap">
+      <canvas id="board"></canvas>
+      <div class="turn" id="turn"></div>
+      <div class="hint" id="hint">SWIPE TO SLASH!</div>
+      <button id="quitBtn">✕ Quit</button>
+    </div>
+    <div class="banner" id="banner"><span class="t"></span><span class="s"></span></div>
+    <div class="overlay" id="coinOv"><div class="coinflip"><h2>COIN FLIP</h2><div class="coin3d" id="coin3d"><div class="f">YOU</div><div class="b">FOE</div></div><div class="res" id="coinRes"></div></div></div>
+    <div class="overlay" id="resultOv"></div>
+  </section>
+</div>
+
+<script src="vendor/planck.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/units.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/board.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
