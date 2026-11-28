@@ -27,7 +27,7 @@ export const CONFIG = {
 
   // ----------------------------------------------------- HERO BASE STATS --
   hero: {
-    baseHealth: 150,
+    baseHealth: 240,
     baseDamage: 8,
     baseStability: 10,
     baseMoveSpeed: 2.0,        // m/s
@@ -103,7 +103,7 @@ export const CONFIG = {
     maxEnergy: 100,
     maxPerRound: 1,
     sword:  { name: 'Spinning Slash', damageMult: 0.9, hits: 3, radius: 2.1, knockback: 3.6, duration: 0.75 },
-    hammer: { name: 'Ground Smash',   damageMult: 2.4, radius: 2.8, knockback: 7.5, upward: 0.95, windup: 0.5 },
+    hammer: { name: 'Ground Smash',   damageMult: 2.1, radius: 2.8, knockback: 7.5, upward: 0.95, windup: 0.5 },
     spear:  { name: 'Charge Attack',  damageMult: 1.9, range: 4.5, chargeSpeed: 9, duration: 0.55, knockback: 6.5 },
   },
 

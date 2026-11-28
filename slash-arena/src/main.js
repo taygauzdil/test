@@ -329,7 +329,19 @@ function highlight(who) {
   $('cardE').classList.toggle('active', who === 'enemy');
 }
 
+function hasCuttable() {
+  for (const p of M.board.pieces.values()) if (p.area > CONFIG.board.minPieceArea * 2.2) return true;
+  return false;
+}
+
 function beginTurn(who) {
+  if (!hasCuttable()) {
+    // nothing left worth slicing: remaining slices are skipped
+    floats.spawn('BOARD CLEARED!', W / 2, H * 0.6, { color: '#ffcf3d', cls: 'big' });
+    M.slicesLeft.player = M.slicesLeft.enemy = 0;
+    startFightTransition();
+    return;
+  }
   M.active = who;
   setPhase('turn');
   highlight(who);
@@ -348,12 +360,14 @@ function beginTurn(who) {
 
 function doCut(who, a, b) {
   const res = M.board.slice(a, b);
+  if (!res.cut.length && who === 'player') return false; // nothing actually split → not a turn
   boardView.onSlice(res, a, b, who);
   SFX.slice(res.cut.length);
   $('hint').style.opacity = 0;
   M.turnGain = { red: 0, blue: 0, yellow: 0 };
   setPhase('resolve');
   M.settleT = 0;
+  return true;
 }
 
 function endTurn() {
@@ -589,14 +603,13 @@ const endDrag = (ev) => {
   boardView.setDrag(null);
   if (!M || M.phase !== 'turn' || M.active !== 'player') return;
   if (Math.hypot(b.x - a.x, b.y - a.y) < CONFIG.board.minSwipeLength) return;
-  if (M.board.countCuts(a, b) === 0) {
+  if (M.board.countCuts(a, b) === 0 || !doCut('player', a, b)) {
     SFX.miss();
     boardView.addTrail(a, b, 'player', 0.25);
     const sp = boardView.toScreen((a.x + b.x) / 2, (a.y + b.y) / 2);
     floats.spawn('MISS – slice through an object!', W / 2, sp.y, { color: '#fff', size: 15 });
     return;
   }
-  doCut('player', a, b);
 };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', (ev) => { drag = null; boardView.setDrag(null); });

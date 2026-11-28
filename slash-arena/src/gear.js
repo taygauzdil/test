@@ -7,8 +7,8 @@ export const CATALOG = {
   sword:  { slot: 'weapon', weapon: 'sword',  name: 'Iron Sword',     base: { damage: 10 } },
   hammer: { slot: 'weapon', weapon: 'hammer', name: 'Stone Hammer',   base: { damage: 10 } },
   spear:  { slot: 'weapon', weapon: 'spear',  name: 'Iron Spear',     base: { damage: 10 } },
-  helmet: { slot: 'helmet', name: 'Iron Helmet',   base: { health: 30, stability: 4 } },
-  armor:  { slot: 'armor',  name: 'Leather Armor', base: { health: 50, stability: 6 } },
+  helmet: { slot: 'helmet', name: 'Iron Helmet',   base: { health: 40, stability: 4 } },
+  armor:  { slot: 'armor',  name: 'Leather Armor', base: { health: 70, stability: 6 } },
   boots:  { slot: 'boots',  name: 'Leather Boots', base: { moveSpeed: 0.3, stability: 2 } },
   ring:   { slot: 'accessory', name: 'Basic Ring', base: { energyBonus: 10, health: 10 } },
 };
