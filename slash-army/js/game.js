@@ -139,6 +139,11 @@
   }
 
   function nextTurn() {
+    if (G.turnIdx < G.order.length && !board.hasSliceable()) {
+      // nothing left worth slicing: remaining slices are skipped
+      boardText.add(bw / 2, bh * 0.45, 'BOARD CLEARED!', '#ffe066', { size: 22, life: 1.6 });
+      G.turnIdx = G.order.length;
+    }
     if (G.turnIdx >= G.order.length) { startBattle(); return; }
     G.active = G.order[G.turnIdx];
     G.phase = 'slicing';
@@ -147,16 +152,24 @@
       $('hint').classList.toggle('on', G.round === 0 && G.turnIdx < 2);
     } else {
       $('hint').classList.remove('on');
-      const D = C.bot[G.difficulty] || C.bot.normal;
-      after(D.thinkTime, botSlice);
+      G.phase = 'botThink'; G.botT = 0;
+      G.botGen = Bot.chooseCutGen(board, G.P.e, G.P.p, G.round, G.difficulty, C);
     }
   }
 
-  function botSlice() {
-    if (!G || G.phase !== 'slicing' || G.active !== 'e') return;
-    const cut = Bot.chooseCut(board, G.P.e, G.P.p, G.round, G.difficulty, C);
-    G.botSwipe = { A: cut.A, B: cut.B, t: 0, dur: C.bot.swipeDuration };
-    G.phase = 'botSwipe';
+  // bot "thinks" (forward-simulates candidate cuts, spread over frames), then swipes visibly
+  function botThink(dt) {
+    G.botT += dt;
+    if (G.botGen) {
+      const t0 = performance.now();
+      while (performance.now() - t0 < 6) { const r = G.botGen.next(); if (r.done) { G.botCut = r.value; G.botGen = null; break; } }
+    }
+    if (!G.botGen && G.botT >= C.bot.thinkTime) {
+      const cut = G.botCut; G.botCut = null;
+      if (!cut) { G.turnIdx = G.order.length; nextTurn(); return; } // nothing cuttable
+      G.botSwipe = { A: cut.A, B: cut.B, t: 0, dur: C.bot.swipeDuration };
+      G.phase = 'botSwipe'; S.whoosh();
+    }
   }
 
   // execute a slice for the active player (world coords)
@@ -164,6 +177,7 @@
     S.slash();
     G.slashLine = { A, B, t: 0 };
     const res = board.slice(A, B);
+    if (res.cuts) board.onSlice(res, A, B);
     if (res.cuts) {
       S.cut();
       const cam = boardCam();
@@ -188,7 +202,6 @@
     pl.bars[color] += amt; pl.totalMaterial += amt; pl.roundMaterial += amt;
     const cam = boardCam();
     const sx = cam.ox + x * cam.scale, sy = cam.oy - board.grinderTop * cam.scale;
-    boardFx.burst(sx, sy, [col.hex, col.light, col.dark, '#ddd'], 14 + Math.min(20, amt / 3), { angle: -Math.PI / 2, spread: 1.6, speed: 260, life: 0.7, size: 5, gravity: 600 });
     boardText.add(sx, sy - 24, `+${Math.max(1, Math.round(amt))} ${col.name}`, col.light, { size: 15 + Math.min(8, amt / 8) });
     S.grind(amt);
     flyOrb(sx, sy, who, color);
@@ -354,9 +367,9 @@
   const boardCanvas = $('board'), bctx = boardCanvas.getContext('2d');
   let bw = 1, bh = 1, dpr = 1;
   function boardCam() {
-    const W = C.board.width, top = C.board.height + 0.2, bot = -0.35;
+    const W = C.board.width + 0.72, top = C.board.height + 0.35, bot = -1.25;
     const scale = Math.min((bw - 8) / (W + 0.3), (bh - 6) / (top - bot));
-    return { scale, ox: (bw - W * scale) / 2, oy: bh - 3 + bot * scale };
+    return { scale, ox: (bw - W * scale) / 2 + 0.36 * scale, oy: bh - 3 + bot * scale };
   }
   const toWorld = (sx, sy) => { const c = boardCam(); return { x: (sx - c.ox) / c.scale, y: (c.oy - sy) / c.scale }; };
   const evPos = (e) => { const r = boardCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -379,6 +392,11 @@
     if (G.phase !== 'slicing' || G.active !== 'p') return;
     const A = toWorld(d.start.x, d.start.y), B = toWorld(d.cur.x, d.cur.y);
     if (Math.hypot(B.x - A.x, B.y - A.y) < C.board.minSwipeLength) return; // a tap is not a slash
+    if (board.countCuts(A, B) === 0) { // a miss does not use up the slice
+      G.slashLine = { A, B, t: 0.12 }; S.whoosh();
+      boardText.add(bw / 2, (d.start.y + d.cur.y) / 2, 'MISS – slice through a fruit!', '#ffffff', { size: 15 });
+      return;
+    }
     doSlice(A, B);
   };
   boardCanvas.addEventListener('pointerup', endDrag);
@@ -400,11 +418,7 @@
     const g = ctx.createLinearGradient(0, 0, 0, bh); g.addColorStop(0, '#2b2350'); g.addColorStop(1, '#171230');
     ctx.fillStyle = g; ctx.fillRect(0, 0, bw, bh);
     const cam = boardCam();
-    // board panel
-    ctx.fillStyle = 'rgba(255,255,255,.035)';
-    for (let y = 0; y < C.board.height; y += 1) for (let x = (y % 2) * 0.5; x < C.board.width; x += 1) ctx.fillRect(cam.ox + x * cam.scale, cam.oy - (y + 1) * cam.scale, cam.scale * 0.5, cam.scale);
-    ctx.fillStyle = '#0e0b1c'; ctx.fillRect(cam.ox - 6, 0, 6, bh); ctx.fillRect(cam.ox + C.board.width * cam.scale, 0, 6, bh);
-    if (board.world) board.render(ctx, cam, C.colors);
+    if (board.world) board.render(ctx, cam);
     // live aim line while dragging
     if (G && G.drag) {
       ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
@@ -458,7 +472,8 @@
     // timers
     for (const t of G.timers.slice()) { t.t -= dt; if (t.t <= 0) { G.timers.splice(G.timers.indexOf(t), 1); t.fn(); if (!G) return; } }
     if (G.phase !== 'battle' && G.phase !== 'battleIntro' && G.phase !== 'roundEnd' && board.world) board.update(dt);
-    if (G.phase === 'botSwipe') {
+    if (G.phase === 'botThink') botThink(dt);
+    else if (G.phase === 'botSwipe') {
       const s = G.botSwipe; s.t += dt;
       const k = Math.min(1, s.t / s.dur), cam = boardCam();
       const x = s.A.x + (s.B.x - s.A.x) * k, y = s.A.y + (s.B.y - s.A.y) * k;
@@ -494,7 +509,7 @@
       for (const t of ['p', 'e']) { for (let i = 0; i < n; i++) { const ty = types[i % types.length]; G.P[t].roster.push({ uid: uidSeq++, type: ty, level: 1 }); } arena.syncRoster(t, G.P[t].roster, true); }
       G.timers.length = 0; G.turnIdx = G.order.length = 6; startBattle();
     },
-    autoPlayerCut() { const c = Bot.chooseCut(board, G.P.p, G.P.e, G.round, 'normal', C); doSlice(c.A, c.B); },
+    autoPlayerCut() { const c = Bot.chooseCut(board, G.P.p, G.P.e, G.round, 'normal', C); if (c) doSlice(c.A, c.B); else { G.turnIdx = G.order.length; nextTurn(); } },
   };
 
   renderDeck();

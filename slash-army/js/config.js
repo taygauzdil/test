@@ -83,34 +83,19 @@
 
     // ---------------------------------------------------------------- SLICING BOARD (meters, y-up)
     board: {
-      width: 10, height: 11.2,
-      grinderHeight: 1.25,       // grinder occupies the bottom strip
-      gravity: -22,
-      materialPerArea: 72,       // material units per m^2 of object (material density)
-      objectDensity: 1.0,        // physics density
-      friction: 0.42, restitution: 0.1,
-      obstacleFriction: 0.45,
-      minPieceArea: 0.035,       // smaller fragments merge their material into their sibling
-      maxPolygonVerts: 12,
-      cutImpulse: 1.6,           // separation impulse along the cut normal (per kg)
-      cutSpin: 1.2,
-      minSwipeLength: 0.6,
-      // board generation
-      objectsPerRound: [12, 12, 13, 13, 14],
-      objectSize: { min: 1.3, max: 2.5 },
-      ledgeWidth: [0.2, 0.3],    // support ledge width as a fraction of the object width
-      ledgeChance: 0.4,          // else the object bridges two pegs
-      tiers: [3.45, 6.05, 8.6],  // shelf heights
-      prewarmSeconds: 1.6,       // silent settling before the board is shown
-      colorWeights: { red: 1, blue: 1, purple: 1, yellow: 1.15 },
-      // physics settling between turns
-      settleMinTime: 1.1, settleMaxTime: 5.0, settleSpeed: 0.12, settleQuietTime: 0.45,
+      width: 10, height: 12,
+      gravity: -14,
+      materialPerArea: 44,              // material units per m^2 (splitting never creates material)
+      totalMaterialTarget: [660, 920], // generator keeps boards inside this material range
+      colorWeights: { red: 1, blue: 1, purple: 1, yellow: 1.1 },
+      slicingImpulse: 0.9,              // separation impulse (per kg) after a cut
+      cutPassThrough: 0.7,              // seconds the two halves of a cut ignore each other (no jamming)
+      minPieceArea: 0.035,              // slivers smaller than this are not split off
+      minSwipeLength: 0.8,
+      settleLinear: 0.12, settleAngular: 0.25, settleHoldTime: 0.45,
+      settleMinTime: 0.8, settleMaxTime: 6.0,
+      grindTime: 0.4,
       fixedStep: 1 / 60,
-    },
-
-    grinder: {
-      collectLineOffset: 0.15,   // body centroid below grinderTop - offset => collected
-      shakeOnCollect: 0.18,
     },
 
     // ---------------------------------------------------------------- ARENA / BATTLE (meters)
@@ -129,11 +114,14 @@
 
     // ---------------------------------------------------------------- BOT
     bot: {
-      easy:   { candidates: 18,  pickFromTop: 0.6, noise: 0.5, useComposition: false, thinkTime: 0.7 },
-      normal: { candidates: 70,  pickFromTop: 0.0, noise: 0.15, useComposition: true, compositionStrength: 0.5, thinkTime: 0.8 },
-      hard:   { candidates: 180, pickFromTop: 0.0, noise: 0.03, useComposition: true, compositionStrength: 1.0, thinkTime: 0.9 },
-      fallFloorProbability: 0.35, // chance a piece that would land on a lower shelf still reaches the grinder
-      swipeDuration: 0.32,
+      // candidates are scored by forward-simulating a cloned physics board (same as Slash Arena)
+      easy:   { candidates: 4,  smartChance: 0.3, lookahead: 0, useComposition: false },
+      normal: { candidates: 12, smartChance: 1.0, lookahead: 0, useComposition: true, compositionStrength: 0.6 },
+      hard:   { candidates: 18, smartChance: 1.0, lookahead: 4, lookaheadWeight: 0.6, useComposition: true, compositionStrength: 1.0 },
+      thinkTime: 0.9,
+      swipeDuration: 0.25,
+      maxCutLength: 7.5,
+      simSeconds: 3.0,
     },
   };
 

@@ -24,10 +24,13 @@ lower board to slash.
    to upgrade units (this is permanent). Deck Power is shown, and you pick the bot difficulty here. Press **PLAY**.
 2. **Round 1 coin flip.** After round 1, the loser of the previous round always slashes first
    (*FIRST SLASH ADVANTAGE*).
-3. **Preparation.** Players alternate turns until each has made 3 slashes (6 in total). Every slash is a straight cut
-   from where the swipe starts to where it ends. Every object it fully crosses is split into real physics polygons,
-   and material is preserved exactly. The game passes the turn only once the board has settled. Every piece that
-   enters the single grinder during your turn is yours, whoever cut it.
+3. **Preparation.** Players alternate turns until each has made 3 slashes (6 in total). The board uses the same
+   system as **Slash Arena**: fruit pieces sit on peg bridges, between gem pegs and on wall shelves, stacked over
+   4 tiers. A funnel feeds a single grinder at the bottom. Each slash is a straight cut. Every fruit it fully crosses
+   splits into real physics polygons, and material is preserved exactly. The two halves pass through each other
+   briefly so they fall instead of jamming. Pieces that drop into the grinder shrink into the gears with a juice
+   spray. A swipe that misses doesn't use up the slice. The turn passes once the board settles. Everything ground
+   during your turn is yours, whoever cut it. If the board is cleared, the remaining slices are skipped.
 4. **Spawn bars.** Each colour fills its unit's bar. Overflow is kept, several units can spawn at once, and
    unfinished bars carry over between rounds.
 5. **Battle.** The arena expands and both full persistent rosters fight automatically. Dead units come back at full
@@ -41,13 +44,13 @@ lower board to slash.
 | `js/config.js` | **All balancing values**: unit stats, spawn costs, upgrade scaling and costs, material density, board generation, slicing physics, settle times, grinder, battle duration, unit cap, bot difficulty |
 | `js/units.js` | Level-scaled stats, Deck Power, upgrade cost, bot deck generation, profile save (localStorage) |
 | `js/battle.js` | Headless auto-battle simulation (targeting, kiting, dashes, AoE, knockback, ragdoll deaths) and army formation |
-| `js/board.js` | Physics board: generation, convex polygon slicing, material preservation, grinder, settle detection, bot cut evaluation, rendering |
-| `js/bot.js` | Bot cut search (Easy / Normal / Hard) with army-composition colour priorities |
+| `js/board.js` | Slash Arena board system: `BoardSim` (planck physics, stability-tested 4-tier generation, polygon slicing with cut/peel edges, funnel + grinder sensor, snapshot/clone) and `Board` (2D fruit rendering: flesh/peel/juice, stains, grind animation, gears) |
+| `js/bot.js` | Bot cut search: each candidate is forward-simulated on a cloned board (Hard also looks ahead at the opponent's reply), weighted by army-composition colour priorities |
 | `js/arena.js` | Battle arena rendering: cartoon units, arcing arrows, hit/slam/death effects, dynamic camera |
 | `js/fx.js` | Particles, floating text, synthesized WebAudio sound effects |
 | `js/game.js` | Screens, match/round/turn state machine, input, HUD |
 | `tests/battle-balance.js` | `node slash-army/tests/battle-balance.js`: unit matchup win-rate matrix |
-| `tests/board-sim.js` | `node slash-army/tests/board-sim.js 20 normal`: bot-vs-bot board yield per round |
+| `tests/board-sim.js` | `node slash-army/tests/board-sim.js 10 normal`: bot-vs-bot board yield per round plus a material-conservation check |
 
 ## Adding units later
 
@@ -58,6 +61,6 @@ screen then lets you tap the card to swap units in that slot. Combat behaviour i
 ## Notes and limits
 
 - The art is procedural Canvas 2D with a chunky cartoon style. There are no 3D assets yet.
-- The bot uses the same board and rules. It predicts which cut pieces will fall by raycasting for supports, and it
-  never gets free units or material.
+- The bot uses the same board and rules. It forward-simulates candidate cuts on a copy of the board, and it never
+  gets free units or material.
 - The game exposes `window.SlashArmy` for automated smoke tests.
