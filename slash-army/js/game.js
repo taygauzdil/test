@@ -412,6 +412,7 @@
     const s = fit(boardCanvas, $('boardWrap'));
     if (s.w !== bw || s.h !== bh || boardCanvas.width !== Math.round(s.w * dpr)) {
       bw = s.w; bh = s.h; boardCanvas.width = Math.round(bw * dpr); boardCanvas.height = Math.round(bh * dpr);
+      boardCanvas.style.width = bw + 'px'; boardCanvas.style.height = bh + 'px';
     }
     const ctx = bctx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // backdrop
@@ -503,7 +504,8 @@
 
   // debug / automation hooks (used by headless smoke tests)
   window.SlashArmy = {
-    get state() { return G; }, board, arena, startMatch, doSlice: (A, B) => doSlice(A, B),
+    get state() { return G; }, board, arena,
+    toScreen(x, y) { const c = boardCam(); return { x: c.ox + x * c.scale, y: c.oy - y * c.scale }; }, startMatch, doSlice: (A, B) => doSlice(A, B),
     debugArmies(n) { // fill both rosters with a mixed army and jump to battle (testing only)
       const types = ['knight', 'knight', 'archer', 'archer', 'assassin', 'giant'];
       for (const t of ['p', 'e']) { for (let i = 0; i < n; i++) { const ty = types[i % types.length]; G.P[t].roster.push({ uid: uidSeq++, type: ty, level: 1 }); } arena.syncRoster(t, G.P[t].roster, true); }
