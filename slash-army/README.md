@@ -29,12 +29,12 @@ lower board to slash.
    4 tiers. A funnel feeds a single grinder at the bottom. Each slash is a straight cut. Every fruit it fully crosses
    splits into real physics polygons, and material is preserved exactly. The two halves pass through each other
    briefly so they fall instead of jamming. Pieces that drop into the grinder shrink into the gears with a juice
-   spray. A swipe that misses doesn't use up the slice. The turn passes once the board settles. Everything ground
+   spray. While you drag, a dotted line shows the exact cut with the knife at its start. On release the knife travels along the line and cuts each fruit as it reaches it. The bot aims and cuts the same way. A swipe that misses doesn't use up the slice. The turn passes once the board settles. Everything ground
    during your turn is yours, whoever cut it. If the board is cleared, the remaining slices are skipped.
-4. **Spawn bars.** Each colour fills its unit's bar. Overflow is kept, several units can spawn at once, and
+4. **Spawn bars.** Each colour fills its unit's bar. Costs are 20 / 15 / 18 / 40 (Knight / Archer / Assassin / Giant). Your bars sit above the board and the enemy's bars sit at the top of the arena. Overflow is kept, several units can spawn at once, and
    unfinished bars carry over between rounds.
 5. **Battle.** The arena expands and both full persistent rosters fight automatically. Dead units come back at full
-   health next round, and new units add to the roster.
+   health next round, and new units add to the roster. Units that die in battle vanish with a puff.
 6. First to 3 round wins. The result screen shows the score, units generated, material collected and coins earned.
 
 ## Files

@@ -99,7 +99,8 @@
 
   function startRound() {
     G.phase = 'intro';
-    G.turnIdx = 0; G.active = null; G.drag = null; G.trail = [];
+    G.turnIdx = 0; G.active = null; G.drag = null; G.trail = []; G.order = []; G.turnLabel = null; G.knife = null;
+    updateTurnUi();
     for (const k of ['p', 'e']) G.P[k].roundMaterial = 0;
     board.generate(G.round);
     board.onCollect = onCollect;
@@ -172,26 +173,47 @@
     }
   }
 
-  // execute a slice for the active player (world coords)
+  // Start a slice: the knife sits at A and travels to B, cutting each fruit as it reaches it.
   function doSlice(A, B) {
+    const len = Math.hypot(B.x - A.x, B.y - A.y);
+    const d = { x: (B.x - A.x) / len, y: (B.y - A.y) / len };
+    // order the fruits along the blade path (parameter t in 0..1 at the piece centre)
+    const plan = board.pieces.filter((p) => BoardGeom.segCrossings(board.worldPts(p), A, B) >= 2).map((p) => {
+      const c = p.body.getPosition();
+      return { id: p.id, t: Math.max(0, Math.min(1, ((c.x - A.x) * d.x + (c.y - A.y) * d.y) / len)) };
+    }).sort((x, y) => x.t - y.t);
+    G.knife = { A, B, t: 0, dur: Math.max(0.14, Math.min(0.4, len / C.bot.knifeSpeed)), plan, cuts: 0 };
+    G.phase = 'knife';
+    G.turnIdx++;
+    updateTurnUi(true);
     S.slash();
-    G.slashLine = { A, B, t: 0 };
-    const res = board.slice(A, B);
-    if (res.cuts) board.onSlice(res, A, B);
-    if (res.cuts) {
+  }
+
+  function knifeStep(dt) {
+    const K = G.knife, cam = boardCam();
+    K.t += dt;
+    const k = Math.min(1, K.t / K.dur);
+    const x = K.A.x + (K.B.x - K.A.x) * k, y = K.A.y + (K.B.y - K.A.y) * k;
+    G.trail.push({ x: cam.ox + x * cam.scale, y: cam.oy - y * cam.scale, t: 0 });
+    while (K.plan.length && K.plan[0].t <= k) {
+      const id = K.plan.shift().id;
+      const res = board.slice(K.A, K.B, (p) => p.id === id);
+      if (!res.cuts) continue;
+      K.cuts += res.cuts;
+      board.onSlice(res, K.A, K.B);
       S.cut();
-      const cam = boardCam();
       for (let i = 0; i < res.pieces.length; i += 2) {
-        const p = res.pieces[i], col = C.colors[p.color];
-        const pos = p.body.getPosition();
+        const p = res.pieces[i], col = C.colors[p.color], pos = p.body.getPosition();
         boardFx.burst(cam.ox + pos.x * cam.scale, cam.oy - pos.y * cam.scale, [col.hex, col.light, '#ffffff'], 16, { speed: 220, life: 0.5, size: 4, shape: 'spark', gravity: 300 });
       }
-      if (res.cuts >= 2) boardText.add(cam.ox + ((A.x + B.x) / 2) * cam.scale, cam.oy - ((A.y + B.y) / 2) * cam.scale - 10, res.cuts >= 3 ? `MULTI-SLASH x${res.cuts}!` : 'DOUBLE SLASH!', '#ffffff', { size: 16 });
     }
-    G.phase = 'resolving'; G.resolveT = 0;
-    G.turnIdx++;
-    G.slicesUsed = G.turnIdx;
-    updateTurnUi(true);
+    if (k >= 1) {
+      const A = K.A, B = K.B;
+      if (K.cuts >= 2) boardText.add(cam.ox + ((A.x + B.x) / 2) * cam.scale, cam.oy - ((A.y + B.y) / 2) * cam.scale - 10, K.cuts >= 3 ? `MULTI-SLASH x${K.cuts}!` : 'DOUBLE SLASH!', '#ffffff', { size: 16 });
+      G.slashLine = { A, B, t: 0 };
+      G.knife = null;
+      G.phase = 'resolving'; G.resolveT = 0;
+    }
   }
 
   // grinder callback: material always belongs to the ACTIVE player
@@ -219,14 +241,14 @@
       const name = C.units[type].name.toUpperCase() + (n > 1 ? 'S' : '');
       arena.floaters.add(P.X(who === 'p' ? C.arena.width * 0.27 : C.arena.width * 0.73), P.Y(C.arena.depth * 0.35), `+${n} ${name}!`, col.light, { size: 20, life: 1.5, vy: -30 });
       S.spawn(n);
-      if (who === 'p') { const el = barEls[color]; el.root.classList.remove('pulse'); void el.root.offsetWidth; el.root.classList.add('pulse'); }
+      { const el = barEls[who === 'p' ? color : 'e-' + color]; el.root.classList.remove('pulse'); void el.root.offsetWidth; el.root.classList.add('pulse'); }
     }
     updateHud();
   }
 
   function flyOrb(sx, sy, who, color) {
     const app = $('app').getBoundingClientRect(), bw = $('boardWrap').getBoundingClientRect();
-    const target = who === 'p' ? barEls[color].root.getBoundingClientRect() : $('eMini').getBoundingClientRect();
+    const target = (who === 'p' ? barEls[color] : barEls['e-' + color]).root.getBoundingClientRect();
     const o = document.createElement('div'); o.className = 'orb';
     o.style.background = C.colors[color].hex; o.style.color = C.colors[color].hex;
     o.style.left = bw.left - app.left + sx - 7 + 'px'; o.style.top = bw.top - app.top + sy - 7 + 'px';
@@ -307,7 +329,7 @@
   const barEls = {};
   function buildBars() {
     const wrap = $('bars'); wrap.innerHTML = '';
-    const mini = $('eMini'); mini.innerHTML = '';
+    const ebars = $('eBars'); ebars.innerHTML = '';
     for (const c of C.colorOrder) {
       const col = C.colors[c], type = G.P.p.deck[c];
       const el = document.createElement('div'); el.className = 'bar';
@@ -316,9 +338,13 @@
       blit(el.querySelector('canvas'), portrait(type, 'p', 28, 1.05));
       wrap.appendChild(el);
       barEls[c] = { root: el, fill: el.querySelector('.fill'), val: el.querySelector('.val'), cnt: el.querySelector('.cnt') };
-      const m = document.createElement('div'); m.className = 'mb';
-      m.innerHTML = `<span style="color:${col.hex}">${C.units[G.P.e.deck[c]].name[0]}</span><span class="n">0</span><i><b style="background:${col.hex};width:0"></b></i>`;
-      mini.appendChild(m); barEls['e-' + c] = { n: m.querySelector('.n'), fill: m.querySelector('b') };
+      const etype = G.P.e.deck[c];
+      const m = document.createElement('div'); m.className = 'eb';
+      m.style.setProperty('--c', col.hex); m.style.setProperty('--l', col.light);
+      m.innerHTML = `<div class="row"><div class="ic"><canvas></canvas><div class="cnt">x0</div></div><div class="nm">${C.units[etype].name}</div><div class="val">0/${G.P.e.costs[c]}</div></div><div class="track"><div class="fill"></div></div>`;
+      blit(m.querySelector('canvas'), portrait(etype, 'e', 22, 1.05));
+      ebars.appendChild(m);
+      barEls['e-' + c] = { root: m, fill: m.querySelector('.fill'), val: m.querySelector('.val'), cnt: m.querySelector('.cnt') };
     }
   }
   function updateHud() {
@@ -330,7 +356,8 @@
       b.val.textContent = `${Math.floor(P.bars[c])}/${P.costs[c]}`;
       b.cnt.textContent = 'x' + P.counts[c];
       const m = barEls['e-' + c];
-      m.n.textContent = E.counts[c];
+      m.cnt.textContent = 'x' + E.counts[c];
+      m.val.textContent = `${Math.floor(E.bars[c])}/${E.costs[c]}`;
       m.fill.style.width = Math.min(100, (E.bars[c] / E.costs[c]) * 100) + '%';
     }
     const alive = (t) => (G.battle ? G.battle.units.filter((u) => u.team === t && u.alive).length + '/' : '');
@@ -339,19 +366,18 @@
     [...$('pWins').children].forEach((i, k) => i.classList.toggle('on', k < G.wins.p));
     [...$('eWins').children].forEach((i, k) => i.classList.toggle('on', k < G.wins.e));
     const ph = G.phase === 'battle' || G.phase === 'battleIntro' ? 'BATTLE' : G.phase === 'roundEnd' ? 'RESULT' : 'PREPARATION';
-    $('roundBox').innerHTML = `ROUND ${G.round + 1}<small>${ph}</small>`;
+    const tl = G.turnLabel && (G.phase === 'slicing' || G.phase === 'botThink' || G.phase === 'botSwipe' || G.phase === 'knife' || G.phase === 'resolving' || G.phase === 'handoff') ? G.turnLabel : null;
+    $('roundBox').className = 'round' + (tl ? ' ' + tl.cls : '');
+    $('roundBox').innerHTML = `ROUND ${G.round + 1}<small class="${tl ? tl.cls : ''}">${tl ? tl.text : ph}</small>`;
   }
   function updateTurnUi(resolving) {
-    const el = $('turn');
-    if (!G || !G.order.length || G.turnIdx > G.order.length || G.phase === 'battleIntro' || G.phase === 'battle') { el.style.display = 'none'; return; }
-    el.style.display = 'flex';
+    if (!G) return;
     const used = { p: 0, e: 0 };
-    for (let i = 0; i < G.turnIdx; i++) used[G.order[i]]++;
-    const pips = (t) => `<span class="pips ${t}">${[0, 1, 2].slice(0, C.match.slicesPerPlayer).map((i) => `<i class="${i >= used[t] ? 'on' : ''}"></i>`).join('')}</span>`;
+    for (let i = 0; i < Math.min(G.turnIdx, G.order.length); i++) used[G.order[i]]++;
+    for (const t of ['p', 'e']) $(t + 'Slices').innerHTML = G.order.length ? [0, 1, 2].slice(0, C.match.slicesPerPlayer).map((i) => `<i class="${i >= used[t] ? 'on' : ''}"></i>`).join('') : '';
     const a = G.active;
-    const label = resolving ? (a === 'p' ? 'GRINDING…' : 'ENEMY GRINDING…') : a === 'p' ? `YOUR SLASH ${used.p + 1}/${C.match.slicesPerPlayer}` : `ENEMY SLASH ${used.e + 1}/${C.match.slicesPerPlayer}`;
-    el.className = 'turn ' + (a || '');
-    el.innerHTML = `${pips('p')}<span style="color:${a === 'p' ? '#bfe0ff' : '#ffc7c4'}">${label}</span>${pips('e')}`;
+    G.turnLabel = a ? { cls: a, text: resolving ? (a === 'p' ? 'GRINDING…' : 'ENEMY GRINDING…') : a === 'p' ? `YOUR SLASH ${used.p + 1}/${C.match.slicesPerPlayer}` : `ENEMY SLASH ${used.e + 1}/${C.match.slicesPerPlayer}` } : null;
+    updateHud();
   }
 
   let bannerTimer = null;
@@ -380,12 +406,12 @@
     boardCanvas.setPointerCapture && boardCanvas.setPointerCapture(e.pointerId);
     const p = evPos(e);
     G.drag = { start: p, cur: p, id: e.pointerId };
-    G.trail = [{ x: p.x, y: p.y, t: 0 }];
+    G.trail = [];
     $('hint').classList.remove('on');
   });
   boardCanvas.addEventListener('pointermove', (e) => {
     if (!G || !G.drag || e.pointerId !== G.drag.id) return;
-    const p = evPos(e); G.drag.cur = p; G.trail.push({ x: p.x, y: p.y, t: 0 });
+    G.drag.cur = evPos(e);
   });
   const endDrag = (e) => {
     if (!G || !G.drag || e.pointerId !== G.drag.id) return;
@@ -427,10 +453,16 @@
       const s = G.botSwipe, k = Math.min(1, s.t / s.dur);
       const a = { x: cam.ox + s.A.x * cam.scale, y: cam.oy - s.A.y * cam.scale };
       const b = { x: a.x + (s.B.x - s.A.x) * k * cam.scale, y: a.y - (s.B.y - s.A.y) * k * cam.scale };
-      drawAim(ctx, a, b, cam, true);
+      drawAim(ctx, a, b, cam, true, { x: cam.ox + s.B.x * cam.scale, y: cam.oy - s.B.y * cam.scale });
+    }
+    if (G && G.knife) { // knife travelling along the line; dots ahead of it are still to be cut
+      const K = G.knife, k = Math.min(1, K.t / K.dur);
+      const a = { x: cam.ox + (K.A.x + (K.B.x - K.A.x) * k) * cam.scale, y: cam.oy - (K.A.y + (K.B.y - K.A.y) * k) * cam.scale };
+      const b = { x: cam.ox + K.B.x * cam.scale, y: cam.oy - K.B.y * cam.scale };
+      drawAim(ctx, a, b, cam, G.active === 'e', b, true);
     }
     // swipe trail (after release)
-    if (G && !G.drag && G.trail.length > 1) {
+    if (G && G.trail.length > 1) {
       for (const p of G.trail) p.t += dt;
       G.trail = G.trail.filter((p) => p.t < 0.28);
       const col = G.active === 'e' ? '255,140,140' : '170,215,255';
@@ -459,10 +491,12 @@
     if (G && G.active === 'e' && G.phase !== 'resolving') { ctx.fillStyle = 'rgba(40,0,0,.12)'; ctx.fillRect(0, 0, bw, bh); }
   }
 
-  // white dots along the cut path with a little knife at the blade end
-  function drawAim(ctx, a, b, cam, enemy) {
+  // white dots along the cut path, with the knife at the START of the line pointing where it will cut
+  function drawAim(ctx, a, b, cam, enemy, dirTo, cutting) {
+    const tgt = dirTo || b;
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-    if (len < 4) return;
+    const ang = Math.atan2(tgt.y - a.y, tgt.x - a.x), s = Math.max(0.8, cam.scale / 34);
+    if (len < 4) { drawKnife(ctx, a.x, a.y, ang, s, enemy); return; }
     const gap = Math.max(9, cam.scale * 0.26), r = Math.max(2.6, cam.scale * 0.075);
     const hits = G ? board.countCuts(toWorld(a.x, a.y), toWorld(b.x, b.y)) : 0;
     ctx.save();
@@ -473,22 +507,25 @@
       ctx.beginPath(); ctx.arc(a.x + dx * k, a.y + dy * k, r, 0, 7); ctx.fill();
     }
     ctx.restore();
-    // knife
-    const ang = Math.atan2(dy, dx), s = Math.max(0.8, cam.scale / 34);
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang - Math.PI / 2); ctx.scale(s, s); // blade tip on the last dot
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(6, 30, 12, 26, 0.3, 0, 7); ctx.fill();
+    drawKnife(ctx, a.x, a.y, ang, s, enemy);
+    // how many fruits this cut would slice (shown at the far end of the line)
+    if (!enemy && !cutting && hits) {
+      ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(`✂ ${hits}`, b.x, b.y - 12);
+      ctx.fillStyle = '#fff'; ctx.fillText(`✂ ${hits}`, b.x, b.y - 12);
+    }
+  }
+
+  // knife with its blade tip at (x, y), pointing along `ang`; the handle trails behind
+  function drawKnife(ctx, x, y, ang, s, enemy) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(8, 32, 12, 26, 0.3, 0, 7); ctx.fill();
     ctx.fillStyle = '#f4f6fa'; ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(13, 8, 9, 30); ctx.lineTo(-7, 30); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ff9f1a'; ctx.beginPath(); ctx.ellipse(1, 32, 11, 4.5, 0, 0, 7); ctx.fill();
     ctx.fillStyle = enemy ? '#7a1d1d' : '#d8262f'; ctx.fillRect(-6, 35, 13, 17);
     ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(0.5, 43, 2.6, 0, 7); ctx.fill();
     ctx.restore();
-    // how many fruits this cut would slice
-    if (!enemy && hits) {
-      ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(`✂ ${hits}`, a.x, a.y - 12);
-      ctx.fillStyle = '#fff'; ctx.fillText(`✂ ${hits}`, a.x, a.y - 12);
-    }
   }
 
   let last = performance.now(), hudT = 0;
@@ -503,6 +540,9 @@
       if (Math.abs(arenaPx - (G && G._arenaPx || 0)) > 1) { app.style.setProperty('--arena', Math.round(arenaPx) + 'px'); if (G) G._arenaPx = arenaPx; }
       const s = fit($('arena'), $('arenaWrap'));
       arena.resize(s.w, s.h, dpr);
+      const eb = $('eBars');
+      arena.topPad = eb.offsetTop + eb.offsetHeight + 4;
+      arena.botPad = 8;
       arena.update(rawDt * (G && G.phase === 'battle' ? G.speed : 1));
       arena.render();
       renderBoard(rawDt);
@@ -519,11 +559,9 @@
       const s = G.botSwipe; s.t += dt;
       const k = Math.min(1, s.t / s.dur), cam = boardCam();
       const x = s.A.x + (s.B.x - s.A.x) * k, y = s.A.y + (s.B.y - s.A.y) * k;
-      if (k >= 1) {
-        // quick blade sweep along the aimed line, then cut
-        for (let i = 0; i <= 8; i++) G.trail.push({ x: cam.ox + (s.A.x + (s.B.x - s.A.x) * i / 8) * cam.scale, y: cam.oy - (s.A.y + (s.B.y - s.A.y) * i / 8) * cam.scale, t: (8 - i) * 0.02 });
-        G.botSwipe = null; doSlice(s.A, s.B);
-      }
+      if (k >= 1) { G.botSwipe = null; doSlice(s.A, s.B); } // aimed: now the knife cuts from A to B
+    } else if (G.phase === 'knife') {
+      knifeStep(dt);
     } else if (G.phase === 'resolving') {
       G.resolveT += dt;
       const B = C.board;

@@ -26,7 +26,7 @@
       knight: {
         name: 'Knight', color: 'red', rarity: 'common', role: 'Frontline Tank',
         hp: 280, dmg: 26, atkInterval: 1.0, moveSpeed: 2.1, range: 0.75,
-        knockback: 1.6, aoeRadius: 0, radius: 0.42, mass: 1.6, spawnCost: 40,
+        knockback: 1.6, aoeRadius: 0, radius: 0.42, mass: 1.6, spawnCost: 20,
         special: 'Guards the line: taunts nearby enemies and shrugs off knockback.',
         behavior: 'tank', tauntRadius: 2.2,
         bonusVs: { assassin: 1.9 }, // damage multipliers vs unit types (role counters)
@@ -34,7 +34,7 @@
       archer: {
         name: 'Archer', color: 'blue', rarity: 'common', role: 'Ranged Damage',
         hp: 105, dmg: 26, atkInterval: 1.1, moveSpeed: 1.8, range: 6.5,
-        knockback: 0.7, aoeRadius: 0, radius: 0.36, mass: 0.9, spawnCost: 30,
+        knockback: 0.7, aoeRadius: 0, radius: 0.36, mass: 0.9, spawnCost: 15,
         special: 'Fires arcing arrows from long range and backs away from melee.',
         bonusVs: { knight: 1.35, giant: 1.3 },
         behavior: 'ranged', kiteDistance: 2.4, arrowSpeed: 9.5, arrowArc: 0.32,
@@ -42,7 +42,7 @@
       assassin: {
         name: 'Assassin', color: 'purple', rarity: 'rare', role: 'Fast Melee Burst',
         hp: 140, dmg: 18, atkInterval: 0.6, moveSpeed: 3.8, range: 0.7,
-        knockback: 1.0, aoeRadius: 0, radius: 0.36, mass: 0.9, spawnCost: 35,
+        knockback: 1.0, aoeRadius: 0, radius: 0.36, mass: 0.9, spawnCost: 18,
         special: 'Dashes to backline targets (Archers first). Dash strike deals x2.5 damage.',
         bonusVs: { archer: 1.5 },
         behavior: 'assassin', dashRange: 4.5, dashSpeed: 11, dashCooldown: 3.5, dashDamageMult: 2.5,
@@ -51,7 +51,7 @@
       giant: {
         name: 'Giant', color: 'yellow', rarity: 'epic', role: 'Heavy Area Tank',
         hp: 650, dmg: 50, atkInterval: 2.4, moveSpeed: 1.15, range: 1.25,
-        knockback: 6.5, aoeRadius: 1.75, radius: 0.78, mass: 6, spawnCost: 80,
+        knockback: 6.5, aoeRadius: 1.75, radius: 0.78, mass: 6, spawnCost: 40,
         special: 'Ground-pound slams damage every enemy in a wide radius and send them flying.',
         behavior: 'giant',
       },
@@ -102,13 +102,13 @@
     arena: {
       width: 14, depth: 12,
       maxBattleDuration: 75,     // seconds; then the team with more remaining HP % wins
-      maxSimultaneousUnits: 60,  // hard cap of rendered/simulated units per battle
+      maxSimultaneousUnits: 100,  // hard cap of rendered/simulated units per battle
       friction: 6.0,             // knockback velocity damping
       separationStrength: 9,
       retargetInterval: 0.45,
       formation: { frontX: 5.1, spacingX: 1.2, spacingY: 1.15 },
       camera: { maxZoom: 1.8, margin: 1.6 },
-      corpseLifetime: 3.2,
+      corpseLifetime: 0.35,     // dead units vanish with a poof almost immediately
       timeScale: 1.0,
     },
 
@@ -120,6 +120,7 @@
       hard:   { candidates: 18, smartChance: 1.0, lookahead: 4, lookaheadWeight: 0.6, useComposition: true, compositionStrength: 1.0 },
       thinkTime: 0.9,
       swipeDuration: 0.6,      // bot aims visibly (dotted line) before cutting
+      knifeSpeed: 30,          // m/s the knife travels along the cut line (player and bot)
       maxCutLength: 7.5,
       simSeconds: 3.0,
     },

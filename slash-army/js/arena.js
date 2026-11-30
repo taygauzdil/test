@@ -131,10 +131,10 @@
     // world -> screen (oblique top-down with a dynamic zoom camera that frames the armies)
     proj() {
       const A = CONFIG.arena, cam = this.cam;
-      const top = 30;
-      const s0 = Math.min(this.w / (A.width + 0.6), (this.h - top - 8) / (A.depth * this.tilt + 1.8));
+      const top = this.topPad || 30, bot = this.botPad || 8; // keep units clear of the HUD overlays
+      const s0 = Math.min(this.w / (A.width + 0.6), (this.h - top - bot) / (A.depth * this.tilt + 1.8));
       const s = s0 * cam.zoom;
-      const midX = this.w / 2, midY = top + s * 1.4 + (this.h - top - s * 1.4) / 2;
+      const midX = this.w / 2, midY = top + s * 1.4 + (this.h - bot - top - s * 1.4) / 2;
       return { s, X: (x) => midX + (x - cam.cx) * s, Y: (y, z) => midY + (y - cam.cy) * s * this.tilt - (z || 0) * s };
     }
     updateCamera(dt) {
@@ -269,7 +269,7 @@
       ctx.save();
       ctx.translate(x, y - z);
       const pop = opt.spawn != null && opt.spawn < 1 ? 0.3 + 0.7 * (1 - Math.pow(1 - opt.spawn, 3)) * (1 + Math.sin(opt.spawn * Math.PI) * 0.25) : 1;
-      if (opt.dead) ctx.rotate(u.rot * (u.facing || 1));
+      if (opt.dead) { ctx.rotate(u.rot * (u.facing || 1)); const k = Math.max(0, 1 - u.deadT / CONFIG.arena.corpseLifetime); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); }
       ctx.scale(base * pop * (u.facing || 1), base * pop);
       if (opt.flash > 0) ctx.scale(1 + opt.flash * 0.8, 1 - opt.flash * 0.8); // squash on hit
       drawUnitBody(ctx, u.type, u.team, { walk: u.walk, moving: opt.moving, atk: opt.atk });

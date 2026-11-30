@@ -168,7 +168,7 @@
     }
 
     // Cut every piece that segment a→b fully crosses.
-    slice(a, b) {
+    slice(a, b, filter) {
       const B = CONFIG.board;
       const result = { cut: [], created: [], removed: [], cutInfo: [], pieces: [], cuts: 0 };
       const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
@@ -176,6 +176,7 @@
       const nrm = { x: -dy / len, y: dx / len };
       const group = ++this.cutCounter;
       for (const piece of this.pieces.slice()) {
+        if (filter && !filter(piece)) continue;
         const wp = this.worldPts(piece);
         if (segmentCrossings(wp, a, b) < 2) continue;
         const [L, R] = splitPolygon(wp, a, b);

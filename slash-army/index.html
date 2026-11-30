@@ -87,10 +87,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .side.e .wins i.on{background:var(--teamE);border-color:#fff;box-shadow:0 0 6px var(--teamE)}
 .round{background:rgba(0,0,0,.5);border-radius:12px;padding:4px 12px;text-align:center;font-weight:900;font-size:14px;letter-spacing:1px;border:2px solid rgba(255,255,255,.2)}
 .round small{display:block;font-size:9px;color:var(--mute);letter-spacing:1px}
-.mini{display:flex;gap:2px;flex-wrap:wrap;max-width:132px}
-.mini .mb{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 4px;font-size:9.5px;font-weight:900}
-.mini .mb i{display:block;width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
-.mini .mb i b{display:block;height:100%;transition:width .35s}
+/* enemy unit bars (same info as yours: hero, count, material needed) */
+.ebars{position:absolute;left:6px;right:6px;top:calc(max(6px,var(--safe-top)) + 52px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;pointer-events:none;z-index:3}
+.eb{position:relative;min-width:0;overflow:hidden;border-radius:9px;background:linear-gradient(rgba(120,20,30,.78),rgba(60,8,16,.82));border:2px solid var(--c);padding:2px 4px 3px}
+.eb .row{display:flex;align-items:center;gap:3px;min-width:0}
+.eb .ic{position:relative;flex:0 0 22px;height:22px}
+.eb canvas{width:22px;height:22px}
+.eb .cnt{position:absolute;right:-5px;bottom:-3px;font-size:9px;font-weight:900;background:rgba(0,0,0,.75);border-radius:5px;padding:0 3px;line-height:12px}
+.eb .nm{font-size:8.5px;font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;color:#ffd9d6;flex:1;min-width:0}
+.eb .nm small{display:block;font-size:8px;color:#e8c2c2}
+.eb .track{height:4px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
+.eb .fill{height:100%;background:linear-gradient(var(--l),var(--c));transition:width .35s;width:0}
+.eb .val{font-size:10px;font-weight:900;color:#ffe6e6;line-height:1}
+.eb.pulse{animation:pulse .5s}
+/* turn info lives in the round box + slice diamonds under YOU / ENEMY (never covers the board) */
+.round.p{border-color:var(--teamP);box-shadow:0 0 10px rgba(61,139,255,.6)}.round.e{border-color:var(--teamE);box-shadow:0 0 10px rgba(255,75,75,.6)}
+.round small.p{color:#bfe0ff}.round small.e{color:#ffc7c4}
+.slices{display:flex;gap:4px;margin-top:1px}
+.slices i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;border:2px solid currentColor}
+.slices i.on{background:currentColor}
+.slices.p{color:#7ab8ff}.slices.e{color:#ff8080}
+#game.battle .slices{display:none}
 #battleTimer{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;background:rgba(0,0,0,.45);border-radius:8px;padding:2px 8px;display:none}
 #game.battle #battleTimer{display:block}
 #speedBtn{position:absolute;right:8px;bottom:8px;padding:5px 10px;font-size:12px;display:none;background:rgba(0,0,0,.5)}
@@ -113,7 +130,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s;background:#5b3a22}
 #game.battle #boardWrap{opacity:.25}
 #game.battle #bars{opacity:.6}
-.turn{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.15);transition:border-color .3s}
+.turn{position:absolute;bottom:6px;left:50%;z-index:4;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.15);transition:border-color .3s}
 .turn.p{border-color:var(--teamP)}.turn.e{border-color:var(--teamE)}
 .pips{display:flex;gap:3px}
 .pips i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;border:2px solid currentColor}
@@ -184,21 +201,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <div class="side p">
           <div class="tag"><span class="nm">YOU</span><span class="cnt" id="pCount">⚔ 0</span></div>
           <div class="wins" id="pWins"><i></i><i></i><i></i></div>
+          <div class="slices p" id="pSlices"></div>
         </div>
         <div class="round" id="roundBox">ROUND 1<small>PREPARATION</small></div>
         <div class="side e">
           <div class="tag"><span class="cnt" id="eCount">⚔ 0</span><span class="nm">ENEMY</span></div>
           <div class="wins" id="eWins"><i></i><i></i><i></i></div>
-          <div class="mini" id="eMini"></div>
+          <div class="slices e" id="eSlices"></div>
         </div>
       </div>
+      <div class="ebars" id="eBars"></div>
       <div id="battleTimer">0s</div>
       <button id="speedBtn">▶▶ x1</button>
     </div>
     <div id="bars"></div>
     <div id="boardWrap">
       <canvas id="board"></canvas>
-      <div class="turn" id="turn"></div>
       <div class="hint" id="hint">SWIPE TO SLASH!</div>
       <button id="quitBtn">✕ Quit</button>
     </div>
