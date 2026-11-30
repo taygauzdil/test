@@ -83,7 +83,7 @@
 
     // ---------------------------------------------------------------- SLICING BOARD (meters, y-up)
     board: {
-      width: 10, height: 12,
+      width: 10, height: 11.4,
       gravity: -14,
       materialPerArea: 44,              // material units per m^2 (splitting never creates material)
       totalMaterialTarget: [660, 920], // generator keeps boards inside this material range
@@ -119,7 +119,7 @@
       normal: { candidates: 12, smartChance: 1.0, lookahead: 0, useComposition: true, compositionStrength: 0.6 },
       hard:   { candidates: 18, smartChance: 1.0, lookahead: 4, lookaheadWeight: 0.6, useComposition: true, compositionStrength: 1.0 },
       thinkTime: 0.9,
-      swipeDuration: 0.25,
+      swipeDuration: 0.6,      // bot aims visibly (dotted line) before cutting
       maxCutLength: 7.5,
       simSeconds: 3.0,
     },

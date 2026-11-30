@@ -14,8 +14,17 @@
   --teamP:#3d8bff; --teamE:#ff4b4b;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#0d0a18;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
-#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#3a2a6e,#1b1430 70%);overflow:hidden}
+html,body{margin:0;height:100%;background:#0d0a18;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
+/* iPhone portrait format (390x844 points). On a real phone it fills the screen; on desktop it shows as a phone. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+#app{position:relative;flex:0 0 auto;width:100vw;height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#3a2a6e,#1b1430 70%);overflow:hidden}
+@media (min-width:520px){
+  :root{--safe-top:46px;--safe-bot:18px}
+  html,body{background:radial-gradient(circle at 50% 40%,#2a2440,#07060c)}
+  #app{height:min(calc(100dvh - 24px),900px);width:calc(min(calc(100dvh - 24px),900px) * 390 / 844);border-radius:54px;box-shadow:0 0 0 11px #111,0 0 0 13px #3a3a44,0 30px 80px rgba(0,0,0,.7)}
+  #app::before{content:'';position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000;z-index:50;pointer-events:none}
+  #app::after{content:'';position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:132px;height:5px;border-radius:3px;background:rgba(255,255,255,.75);z-index:50;pointer-events:none}
+}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
 button{font:inherit;color:var(--ink);border:0;border-radius:14px;padding:10px 14px;background:var(--panel2);font-weight:800;cursor:pointer;letter-spacing:.3px}
@@ -27,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .blue-btn{background:linear-gradient(#6fb1ff,#2f6fe0);box-shadow:0 4px 0 #1b4596}
 
 /* ---------------- DECK SCREEN ---------------- */
-#deck{padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+#deck{padding:max(10px,var(--safe-top)) 14px max(12px,var(--safe-bot))}
 .logo{font-size:38px;font-weight:900;text-align:center;letter-spacing:2px;margin:4px 0 0;line-height:1;
   background:linear-gradient(#fff,#ffd34d 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 #6a2a00) drop-shadow(0 6px 10px rgba(0,0,0,.5));transform:rotate(-3deg)}
@@ -63,10 +72,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* ---------------- GAME SCREEN ---------------- */
 #game{background:#120d22}
-#arenaWrap{position:relative;flex:0 0 40%;transition:flex-basis .7s cubic-bezier(.6,0,.2,1);overflow:hidden;border-bottom:3px solid #0a0714}
+#arenaWrap{position:relative;flex:0 0 var(--arena,33%);transition:flex-basis .7s cubic-bezier(.6,0,.2,1);overflow:hidden;border-bottom:3px solid #0a0714}
 #game.battle #arenaWrap{flex-basis:84%}
 #arena,#board{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) 8px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,var(--safe-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:3px;min-width:96px}
 .side.e{align-items:flex-end}
 .tag{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
@@ -87,7 +96,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #speedBtn{position:absolute;right:8px;bottom:8px;padding:5px 10px;font-size:12px;display:none;background:rgba(0,0,0,.5)}
 #game.battle #speedBtn{display:block}
 
-#bars{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px;background:linear-gradient(#251b44,#1b1430);border-bottom:2px solid #0a0714;transition:opacity .4s}
+#bars{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 5px;background:linear-gradient(#251b44,#1b1430);border-bottom:2px solid #0a0714;transition:opacity .4s}
 .bar{position:relative;border-radius:11px;background:rgba(0,0,0,.4);padding:3px 4px 4px;border:2px solid var(--c);overflow:hidden}
 .bar .row{display:flex;align-items:center;gap:4px;min-width:0}
 .bar canvas{width:28px;height:28px;flex:0 0 28px}
@@ -101,7 +110,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bar.pulse{animation:pulse .5s}
 @keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.12);box-shadow:0 0 18px var(--c)}100%{transform:scale(1)}}
 
-#boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s}
+#boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s;background:#5b3a22}
 #game.battle #boardWrap{opacity:.25}
 #game.battle #bars{opacity:.6}
 .turn{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.15);transition:border-color .3s}
@@ -148,7 +157,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .result .btns{display:flex;flex-direction:column;gap:10px}
 .result .btns button{font-size:18px;padding:12px}
 .orb{position:absolute;width:14px;height:14px;border-radius:50%;z-index:12;pointer-events:none;box-shadow:0 0 10px currentColor,0 0 0 2px #fff inset;transition:transform .55s cubic-bezier(.5,-0.3,.6,1),opacity .55s}
-#quitBtn{position:absolute;left:8px;bottom:8px;font-size:11px;padding:4px 8px;background:rgba(0,0,0,.45);z-index:5}
+#quitBtn{position:absolute;left:8px;bottom:calc(8px + var(--safe-bot));font-size:11px;padding:4px 8px;background:rgba(0,0,0,.45);z-index:5}
 </style>
 </head>
 <body>

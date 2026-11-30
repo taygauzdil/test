@@ -367,9 +367,10 @@
   const boardCanvas = $('board'), bctx = boardCanvas.getContext('2d');
   let bw = 1, bh = 1, dpr = 1;
   function boardCam() {
-    const W = C.board.width + 0.72, top = C.board.height + 0.35, bot = -1.25;
-    const scale = Math.min((bw - 8) / (W + 0.3), (bh - 6) / (top - bot));
-    return { scale, ox: (bw - W * scale) / 2 + 0.36 * scale, oy: bh - 3 + bot * scale };
+    // fill (almost) the full width; only fall back to height-fit on very short screens
+    const W = C.board.width, top = C.board.height + 0.3, bot = -0.9;
+    const scale = Math.min(bw / (W + 0.24), bh / (top - bot));
+    return { scale, ox: (bw - W * scale) / 2, oy: bh + bot * scale };
   }
   const toWorld = (sx, sy) => { const c = boardCam(); return { x: (sx - c.ox) / c.scale, y: (c.oy - sy) / c.scale }; };
   const evPos = (e) => { const r = boardCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -420,13 +421,16 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, bw, bh);
     const cam = boardCam();
     if (board.world) board.render(ctx, cam);
-    // live aim line while dragging
-    if (G && G.drag) {
-      ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(G.drag.start.x, G.drag.start.y); ctx.lineTo(G.drag.cur.x, G.drag.cur.y); ctx.stroke(); ctx.setLineDash([]);
+    // dotted aim line (the exact cut path) while dragging / while the bot aims
+    if (G && G.drag) drawAim(ctx, G.drag.start, G.drag.cur, cam, false);
+    if (G && G.botSwipe) {
+      const s = G.botSwipe, k = Math.min(1, s.t / s.dur);
+      const a = { x: cam.ox + s.A.x * cam.scale, y: cam.oy - s.A.y * cam.scale };
+      const b = { x: a.x + (s.B.x - s.A.x) * k * cam.scale, y: a.y - (s.B.y - s.A.y) * k * cam.scale };
+      drawAim(ctx, a, b, cam, true);
     }
-    // swipe trail
-    if (G && G.trail.length > 1) {
+    // swipe trail (after release)
+    if (G && !G.drag && G.trail.length > 1) {
       for (const p of G.trail) p.t += dt;
       G.trail = G.trail.filter((p) => p.t < 0.28);
       const col = G.active === 'e' ? '255,140,140' : '170,215,255';
@@ -455,11 +459,48 @@
     if (G && G.active === 'e' && G.phase !== 'resolving') { ctx.fillStyle = 'rgba(40,0,0,.12)'; ctx.fillRect(0, 0, bw, bh); }
   }
 
+  // white dots along the cut path with a little knife at the blade end
+  function drawAim(ctx, a, b, cam, enemy) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const gap = Math.max(9, cam.scale * 0.26), r = Math.max(2.6, cam.scale * 0.075);
+    const hits = G ? board.countCuts(toWorld(a.x, a.y), toWorld(b.x, b.y)) : 0;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = enemy ? '#ffd0d0' : '#ffffff';
+    for (let d = 0; d <= len; d += gap) {
+      const k = d / len;
+      ctx.beginPath(); ctx.arc(a.x + dx * k, a.y + dy * k, r, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    // knife
+    const ang = Math.atan2(dy, dx), s = Math.max(0.8, cam.scale / 34);
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang - Math.PI / 2); ctx.scale(s, s); // blade tip on the last dot
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(6, 30, 12, 26, 0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f4f6fa'; ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(13, 8, 9, 30); ctx.lineTo(-7, 30); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9f1a'; ctx.beginPath(); ctx.ellipse(1, 32, 11, 4.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = enemy ? '#7a1d1d' : '#d8262f'; ctx.fillRect(-6, 35, 13, 17);
+    ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(0.5, 43, 2.6, 0, 7); ctx.fill();
+    ctx.restore();
+    // how many fruits this cut would slice
+    if (!enemy && hits) {
+      ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(`✂ ${hits}`, a.x, a.y - 12);
+      ctx.fillStyle = '#fff'; ctx.fillText(`✂ ${hits}`, a.x, a.y - 12);
+    }
+  }
+
   let last = performance.now(), hudT = 0;
   function frame(now) {
     const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
     if (G) tick(rawDt);
     if ($('game').classList.contains('on')) {
+      // give the slicing board enough height to fill the screen width; the arena takes the rest (24–36%)
+      const app = $('app'), H = app.clientHeight, Wd = app.clientWidth, barsH = $('bars').offsetHeight;
+      const need = Wd * (C.board.height + 1.2) / (C.board.width + 0.24);
+      const arenaPx = Math.max(H * 0.24, Math.min(H * 0.36, H - barsH - need));
+      if (Math.abs(arenaPx - (G && G._arenaPx || 0)) > 1) { app.style.setProperty('--arena', Math.round(arenaPx) + 'px'); if (G) G._arenaPx = arenaPx; }
       const s = fit($('arena'), $('arenaWrap'));
       arena.resize(s.w, s.h, dpr);
       arena.update(rawDt * (G && G.phase === 'battle' ? G.speed : 1));
@@ -478,8 +519,11 @@
       const s = G.botSwipe; s.t += dt;
       const k = Math.min(1, s.t / s.dur), cam = boardCam();
       const x = s.A.x + (s.B.x - s.A.x) * k, y = s.A.y + (s.B.y - s.A.y) * k;
-      G.trail.push({ x: cam.ox + x * cam.scale, y: cam.oy - y * cam.scale, t: 0 });
-      if (k >= 1) { G.botSwipe = null; doSlice(s.A, s.B); }
+      if (k >= 1) {
+        // quick blade sweep along the aimed line, then cut
+        for (let i = 0; i <= 8; i++) G.trail.push({ x: cam.ox + (s.A.x + (s.B.x - s.A.x) * i / 8) * cam.scale, y: cam.oy - (s.A.y + (s.B.y - s.A.y) * i / 8) * cam.scale, t: (8 - i) * 0.02 });
+        G.botSwipe = null; doSlice(s.A, s.B);
+      }
     } else if (G.phase === 'resolving') {
       G.resolveT += dt;
       const B = C.board;

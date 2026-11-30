@@ -14,8 +14,17 @@
   --teamP:#3d8bff; --teamE:#ff4b4b;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#0d0a18;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
-#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#3a2a6e,#1b1430 70%);overflow:hidden}
+html,body{margin:0;height:100%;background:#0d0a18;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
+/* iPhone portrait format (390x844 points). On a real phone it fills the screen; on desktop it shows as a phone. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+#app{position:relative;flex:0 0 auto;width:100vw;height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#3a2a6e,#1b1430 70%);overflow:hidden}
+@media (min-width:520px){
+  :root{--safe-top:46px;--safe-bot:18px}
+  html,body{background:radial-gradient(circle at 50% 40%,#2a2440,#07060c)}
+  #app{height:min(calc(100dvh - 24px),900px);width:calc(min(calc(100dvh - 24px),900px) * 390 / 844);border-radius:54px;box-shadow:0 0 0 11px #111,0 0 0 13px #3a3a44,0 30px 80px rgba(0,0,0,.7)}
+  #app::before{content:'';position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000;z-index:50;pointer-events:none}
+  #app::after{content:'';position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:132px;height:5px;border-radius:3px;background:rgba(255,255,255,.75);z-index:50;pointer-events:none}
+}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
 button{font:inherit;color:var(--ink);border:0;border-radius:14px;padding:10px 14px;background:var(--panel2);font-weight:800;cursor:pointer;letter-spacing:.3px}
@@ -27,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .blue-btn{background:linear-gradient(#6fb1ff,#2f6fe0);box-shadow:0 4px 0 #1b4596}
 
 /* ---------------- DECK SCREEN ---------------- */
-#deck{padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+#deck{padding:max(10px,var(--safe-top)) 14px max(12px,var(--safe-bot))}
 .logo{font-size:38px;font-weight:900;text-align:center;letter-spacing:2px;margin:4px 0 0;line-height:1;
   background:linear-gradient(#fff,#ffd34d 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 #6a2a00) drop-shadow(0 6px 10px rgba(0,0,0,.5));transform:rotate(-3deg)}
@@ -63,10 +72,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* ---------------- GAME SCREEN ---------------- */
 #game{background:#120d22}
-#arenaWrap{position:relative;flex:0 0 40%;transition:flex-basis .7s cubic-bezier(.6,0,.2,1);overflow:hidden;border-bottom:3px solid #0a0714}
+#arenaWrap{position:relative;flex:0 0 var(--arena,33%);transition:flex-basis .7s cubic-bezier(.6,0,.2,1);overflow:hidden;border-bottom:3px solid #0a0714}
 #game.battle #arenaWrap{flex-basis:84%}
 #arena,#board{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) 8px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,var(--safe-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:3px;min-width:96px}
 .side.e{align-items:flex-end}
 .tag{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
@@ -87,7 +96,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #speedBtn{position:absolute;right:8px;bottom:8px;padding:5px 10px;font-size:12px;display:none;background:rgba(0,0,0,.5)}
 #game.battle #speedBtn{display:block}
 
-#bars{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px;background:linear-gradient(#251b44,#1b1430);border-bottom:2px solid #0a0714;transition:opacity .4s}
+#bars{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 5px;background:linear-gradient(#251b44,#1b1430);border-bottom:2px solid #0a0714;transition:opacity .4s}
 .bar{position:relative;border-radius:11px;background:rgba(0,0,0,.4);padding:3px 4px 4px;border:2px solid var(--c);overflow:hidden}
 .bar .row{display:flex;align-items:center;gap:4px;min-width:0}
 .bar canvas{width:28px;height:28px;flex:0 0 28px}
@@ -101,7 +110,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bar.pulse{animation:pulse .5s}
 @keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.12);box-shadow:0 0 18px var(--c)}100%{transform:scale(1)}}
 
-#boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s}
+#boardWrap{position:relative;flex:1;min-height:0;transition:opacity .5s;background:#5b3a22}
 #game.battle #boardWrap{opacity:.25}
 #game.battle #bars{opacity:.6}
 .turn{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border-radius:14px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.15);transition:border-color .3s}
@@ -148,7 +157,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .result .btns{display:flex;flex-direction:column;gap:10px}
 .result .btns button{font-size:18px;padding:12px}
 .orb{position:absolute;width:14px;height:14px;border-radius:50%;z-index:12;pointer-events:none;box-shadow:0 0 10px currentColor,0 0 0 2px #fff inset;transition:transform .55s cubic-bezier(.5,-0.3,.6,1),opacity .55s}
-#quitBtn{position:absolute;left:8px;bottom:8px;font-size:11px;padding:4px 8px;background:rgba(0,0,0,.45);z-index:5}
+#quitBtn{position:absolute;left:8px;bottom:calc(8px + var(--safe-bot));font-size:11px;padding:4px 8px;background:rgba(0,0,0,.45);z-index:5}
 </style>
 </head>
 <body>
@@ -329,7 +338,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
     // ---------------------------------------------------------------- SLICING BOARD (meters, y-up)
     board: {
-      width: 10, height: 12,
+      width: 10, height: 11.4,
       gravity: -14,
       materialPerArea: 44,              // material units per m^2 (splitting never creates material)
       totalMaterialTarget: [660, 920], // generator keeps boards inside this material range
@@ -365,7 +374,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       normal: { candidates: 12, smartChance: 1.0, lookahead: 0, useComposition: true, compositionStrength: 0.6 },
       hard:   { candidates: 18, smartChance: 1.0, lookahead: 4, lookaheadWeight: 0.6, useComposition: true, compositionStrength: 1.0 },
       thinkTime: 0.9,
-      swipeDuration: 0.25,
+      swipeDuration: 0.6,      // bot aims visibly (dotted line) before cutting
       maxCutLength: 7.5,
       simSeconds: 3.0,
     },
@@ -1245,7 +1254,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       pieces.push({ pts: tr(rectPoly(bw, bh), cx, y + th / 2 + bh / 2 + 0.01) });
       if (rng() < 0.7) topper(cx + (left ? -bw * 0.28 : bw * 0.28), y + th / 2 + bh + 0.02);
     };
-    const tiers = [R(10.0, 10.3), R(7.9, 8.2), R(5.8, 6.1), R(3.7, 4.0)];
+    const tiers = [R(9.45, 9.7), R(7.5, 7.75), R(5.55, 5.8), R(3.6, 3.85)];
     const patterns = ['twoBridges', 'wideBridge', 'shelfBridge', 'gemPair', 'shelvesGem', 'bridgeGem', 'threeGems'];
     const used = [];
     for (const y of tiers) {
@@ -2351,9 +2360,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
   const boardCanvas = $('board'), bctx = boardCanvas.getContext('2d');
   let bw = 1, bh = 1, dpr = 1;
   function boardCam() {
-    const W = C.board.width + 0.72, top = C.board.height + 0.35, bot = -1.25;
-    const scale = Math.min((bw - 8) / (W + 0.3), (bh - 6) / (top - bot));
-    return { scale, ox: (bw - W * scale) / 2 + 0.36 * scale, oy: bh - 3 + bot * scale };
+    // fill (almost) the full width; only fall back to height-fit on very short screens
+    const W = C.board.width, top = C.board.height + 0.3, bot = -0.9;
+    const scale = Math.min(bw / (W + 0.24), bh / (top - bot));
+    return { scale, ox: (bw - W * scale) / 2, oy: bh + bot * scale };
   }
   const toWorld = (sx, sy) => { const c = boardCam(); return { x: (sx - c.ox) / c.scale, y: (c.oy - sy) / c.scale }; };
   const evPos = (e) => { const r = boardCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -2404,13 +2414,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
     ctx.fillStyle = g; ctx.fillRect(0, 0, bw, bh);
     const cam = boardCam();
     if (board.world) board.render(ctx, cam);
-    // live aim line while dragging
-    if (G && G.drag) {
-      ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(G.drag.start.x, G.drag.start.y); ctx.lineTo(G.drag.cur.x, G.drag.cur.y); ctx.stroke(); ctx.setLineDash([]);
+    // dotted aim line (the exact cut path) while dragging / while the bot aims
+    if (G && G.drag) drawAim(ctx, G.drag.start, G.drag.cur, cam, false);
+    if (G && G.botSwipe) {
+      const s = G.botSwipe, k = Math.min(1, s.t / s.dur);
+      const a = { x: cam.ox + s.A.x * cam.scale, y: cam.oy - s.A.y * cam.scale };
+      const b = { x: a.x + (s.B.x - s.A.x) * k * cam.scale, y: a.y - (s.B.y - s.A.y) * k * cam.scale };
+      drawAim(ctx, a, b, cam, true);
     }
-    // swipe trail
-    if (G && G.trail.length > 1) {
+    // swipe trail (after release)
+    if (G && !G.drag && G.trail.length > 1) {
       for (const p of G.trail) p.t += dt;
       G.trail = G.trail.filter((p) => p.t < 0.28);
       const col = G.active === 'e' ? '255,140,140' : '170,215,255';
@@ -2439,11 +2452,48 @@ button:disabled{opacity:.45;cursor:not-allowed}
     if (G && G.active === 'e' && G.phase !== 'resolving') { ctx.fillStyle = 'rgba(40,0,0,.12)'; ctx.fillRect(0, 0, bw, bh); }
   }
 
+  // white dots along the cut path with a little knife at the blade end
+  function drawAim(ctx, a, b, cam, enemy) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const gap = Math.max(9, cam.scale * 0.26), r = Math.max(2.6, cam.scale * 0.075);
+    const hits = G ? board.countCuts(toWorld(a.x, a.y), toWorld(b.x, b.y)) : 0;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = enemy ? '#ffd0d0' : '#ffffff';
+    for (let d = 0; d <= len; d += gap) {
+      const k = d / len;
+      ctx.beginPath(); ctx.arc(a.x + dx * k, a.y + dy * k, r, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    // knife
+    const ang = Math.atan2(dy, dx), s = Math.max(0.8, cam.scale / 34);
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang - Math.PI / 2); ctx.scale(s, s); // blade tip on the last dot
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(6, 30, 12, 26, 0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f4f6fa'; ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(13, 8, 9, 30); ctx.lineTo(-7, 30); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9f1a'; ctx.beginPath(); ctx.ellipse(1, 32, 11, 4.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = enemy ? '#7a1d1d' : '#d8262f'; ctx.fillRect(-6, 35, 13, 17);
+    ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(0.5, 43, 2.6, 0, 7); ctx.fill();
+    ctx.restore();
+    // how many fruits this cut would slice
+    if (!enemy && hits) {
+      ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(`✂ ${hits}`, a.x, a.y - 12);
+      ctx.fillStyle = '#fff'; ctx.fillText(`✂ ${hits}`, a.x, a.y - 12);
+    }
+  }
+
   let last = performance.now(), hudT = 0;
   function frame(now) {
     const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
     if (G) tick(rawDt);
     if ($('game').classList.contains('on')) {
+      // give the slicing board enough height to fill the screen width; the arena takes the rest (24–36%)
+      const app = $('app'), H = app.clientHeight, Wd = app.clientWidth, barsH = $('bars').offsetHeight;
+      const need = Wd * (C.board.height + 1.2) / (C.board.width + 0.24);
+      const arenaPx = Math.max(H * 0.24, Math.min(H * 0.36, H - barsH - need));
+      if (Math.abs(arenaPx - (G && G._arenaPx || 0)) > 1) { app.style.setProperty('--arena', Math.round(arenaPx) + 'px'); if (G) G._arenaPx = arenaPx; }
       const s = fit($('arena'), $('arenaWrap'));
       arena.resize(s.w, s.h, dpr);
       arena.update(rawDt * (G && G.phase === 'battle' ? G.speed : 1));
@@ -2462,8 +2512,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
       const s = G.botSwipe; s.t += dt;
       const k = Math.min(1, s.t / s.dur), cam = boardCam();
       const x = s.A.x + (s.B.x - s.A.x) * k, y = s.A.y + (s.B.y - s.A.y) * k;
-      G.trail.push({ x: cam.ox + x * cam.scale, y: cam.oy - y * cam.scale, t: 0 });
-      if (k >= 1) { G.botSwipe = null; doSlice(s.A, s.B); }
+      if (k >= 1) {
+        // quick blade sweep along the aimed line, then cut
+        for (let i = 0; i <= 8; i++) G.trail.push({ x: cam.ox + (s.A.x + (s.B.x - s.A.x) * i / 8) * cam.scale, y: cam.oy - (s.A.y + (s.B.y - s.A.y) * i / 8) * cam.scale, t: (8 - i) * 0.02 });
+        G.botSwipe = null; doSlice(s.A, s.B);
+      }
     } else if (G.phase === 'resolving') {
       G.resolveT += dt;
       const B = C.board;

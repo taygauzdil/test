@@ -359,7 +359,7 @@
       pieces.push({ pts: tr(rectPoly(bw, bh), cx, y + th / 2 + bh / 2 + 0.01) });
       if (rng() < 0.7) topper(cx + (left ? -bw * 0.28 : bw * 0.28), y + th / 2 + bh + 0.02);
     };
-    const tiers = [R(10.0, 10.3), R(7.9, 8.2), R(5.8, 6.1), R(3.7, 4.0)];
+    const tiers = [R(9.45, 9.7), R(7.5, 7.75), R(5.55, 5.8), R(3.6, 3.85)];
     const patterns = ['twoBridges', 'wideBridge', 'shelfBridge', 'gemPair', 'shelvesGem', 'bridgeGem', 'threeGems'];
     const used = [];
     for (const y of tiers) {
