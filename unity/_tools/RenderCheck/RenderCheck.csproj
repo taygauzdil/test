@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0618;CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Core/*.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/Painter.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/UnitArt.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/ArenaView.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/Fx.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Board/Piece.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/FruitArt.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/PaintShapes.cs" />
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/Render/BoardArt.cs" />
+    <Compile Include="UnityShim.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

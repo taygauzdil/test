@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);UNITY_2021_3_OR_NEWER;ENABLE_LEGACY_INPUT_MANAGER</DefineConstants>
+    <NoWarn>CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SliceArmy/Assets/SliceArmy/Scripts/**/*.cs" />
+    <Compile Include="UGUIStub.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.CoreModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.Physics2DModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.UIModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.TextRenderingModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.AudioModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.JSONSerializeModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.InputLegacyModule.dll" />
+    <Reference Include="/tmp/claude-0/nuget/mods/lib/net45/UnityEngine.IMGUIModule.dll" />
+  </ItemGroup>
+</Project>
