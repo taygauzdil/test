@@ -117,7 +117,7 @@ body{display:flex;align-items:center;justify-content:center;font-family:"Lilita 
   <div id="banner"></div>
   <div id="menu" class="overlay">
     <h1 class="txt">SMASH<br><span>&amp;</span> SUMMON</h1>
-    <p>Circle the tower and shoot it from any angle. Every block <b>you</b> knock to the ground turns into a unit right where it lands. Topple the supports for big collapses!</p>
+    <p>Circle the tower and shoot it from any angle. Every glass block holds a trapped unit. Knock it to the ground and it joins <b>your</b> army right where it lands. Topple the supports for big collapses!</p>
     <div class="legend" id="legend"></div>
     <p>3 shots each per round · then the tower sinks and the armies fight · first to 3 round wins.</p>
     <button class="btn" id="playBtn">PLAY</button>
@@ -128,6 +128,7 @@ body{display:flex;align-items:center;justify-content:center;font-family:"Lilita 
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ======================================================================
    CONFIG
@@ -502,20 +503,18 @@ function solveLaunch(from, target) {
 }
 
 /* ---------------- tower generation (square footprint, readable from every side) ---------------- */
-function randType() {
-  const r = Math.random(); let acc = 0;
-  for (const t of TYPE_KEYS) { acc += TYPES[t].weight; if (r < acc) return t; }
-  return 'knight';
-}
+/* The block's shape decides which unit is trapped inside it:
+   big corner cubes = Giant, long beams = Knight (lying), tall pillars = Archer,
+   smaller cubes = Knight or Assassin. Bigger units get bigger blocks. */
 const SIZES = {
   3: { half: 2.05, lines: [-1.08, 0, 1.08], cubes: 3 },
   2: { half: 1.45, lines: [-0.55, 0.55], cubes: 2 },
 };
 function tryGenTower() {
   const B = []; const target = 42 + Math.floor(Math.random() * 12);
-  let size = 3, y = 0, full = true, last = '', dir = Math.random() < .5 ? 0 : 1, shrank = false;
+  let size = 3, y = 0, full = true, last = '', dir = Math.random() < .5 ? 0 : 1, shrank = false, giants = 0;
   // dir 0: next beams run along x; dir 1: along z
-  const add = (x, yb, z, w, h, d) => B.push({ x, y: yb + h / 2 + 0.003, z, w, h, d, type: randType() });
+  const add = (x, yb, z, w, h, d, type) => B.push({ x, y: yb + h / 2 + 0.003, z, w, h, d, type });
   for (let guard = 0; guard < 30; guard++) {
     if (B.length >= target && full) break;
     if (y > 8.6 && full) break;
@@ -526,7 +525,8 @@ function tryGenTower() {
         // pillars at both ends of each beam line of the next layer
         const h = rand(1.3, 1.7), pw = rand(0.5, 0.6), e = S.lines[S.lines.length - 1] + 0.15;   // stays on the beams/cubes below
         for (const o of S.lines) for (const s of [-1, 1]) {
-          if (dir === 0) add(s * e, y, o, pw, h, pw); else add(o, y, s * e, pw, h, pw);
+          const pt = Math.random() < 0.6 ? 'archer' : 'assassin';   // thin pillars hold the slim units
+          if (dir === 0) add(s * e, y, o, pw, h, pw, pt); else add(o, y, s * e, pw, h, pw, pt);
         }
         y += h; full = false; last = 'pillars';
       } else {
@@ -536,13 +536,22 @@ function tryGenTower() {
           // gappy floors drop cubes from the middle column along the next beams' direction
           const along = dir === 0 ? i : j;
           if (gappy && along === 1 && Math.random() < 0.7) continue;
-          add(x0 + i * (s + gap), y, x0 + j * (s + gap), s, s, s);
+          const corner = (i === 0 || i === n - 1) && (j === 0 || j === n - 1);
+          // corners carry the floor above: full-size Giant cubes (2x2 floors mix in Knights);
+          // inner slots hold smaller Knight / Assassin cubes, which also makes floors less solid
+          let type = 'giant', c = s;
+          if (corner ? (giants >= 8 || (n === 2 && Math.random() < 0.5)) : true) {
+            type = corner || Math.random() < 0.5 ? 'knight' : 'assassin';
+            c = s * (type === 'knight' ? 0.84 : 0.66);
+          }
+          if (type === 'giant') giants++;
+          add(x0 + i * (s + gap), y, x0 + j * (s + gap), c, s, c, type);   // full height keeps the floor level
         }
         y += s; full = !gappy; last = 'cubes'; shrank = false;
       }
     } else {
       const h = rand(0.5, 0.62), bw = size === 3 ? 1.0 : 1.02, L = S.half * 2 + 0.06;
-      for (const o of S.lines) { if (dir === 0) add(0, y, o, L, h, bw); else add(o, y, 0, bw, h, L); }
+      for (const o of S.lines) { if (dir === 0) add(0, y, o, L, h, bw, 'knight'); else add(o, y, 0, bw, h, L, 'knight'); }
       y += h; full = true; last = 'beams';
       dir = 1 - dir;   // Jenga-style alternation
       if (size === 3 && y > 3 && Math.random() < 0.4) { size = 2; shrank = true; }
@@ -550,8 +559,8 @@ function tryGenTower() {
   }
   if (full && B.length <= 55) {
     const s = 0.88;
-    for (const [x, z] of [[-.47, -.47], [.47, -.47], [-.47, .47], [.47, .47]]) add(x, y, z, s, s, s);
-    add(0, y + s, 0, s, s, s);
+    for (const [x, z] of [[-.47, -.47], [.47, -.47], [-.47, .47], [.47, .47]]) add(x, y, z, s, s, s, 'assassin');
+    add(0, y + s, 0, s, s, s, 'assassin');
   }
   return B;
 }
@@ -589,11 +598,14 @@ let physActive = false;
 let shooter = null;
 let shotFallen = 0;
 const geoCache = {};
-const blockMats = {};
-for (const t of TYPE_KEYS) blockMats[t] = new THREE.MeshStandardMaterial({ color: TYPES[t].color, roughness: .45, metalness: .05 });
-const iconMats = {};
-for (const t of TYPE_KEYS) iconMats[t] = new THREE.MeshBasicMaterial({ map: ICON_TEX[t], transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-const iconGeo = new THREE.PlaneGeometry(1, 1);
+const glassMats = {}, frameMats = {};
+for (const t of TYPE_KEYS) {
+  const c = new THREE.Color(TYPES[t].color);
+  glassMats[t] = new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color(0xffffff), .35), roughness: .25, metalness: 0, transparent: true, opacity: .5, depthWrite: false, emissive: c, emissiveIntensity: .2 });
+  frameMats[t] = new THREE.MeshStandardMaterial({ color: c, roughness: .4, metalness: .05 });
+}
+const NEUTRAL_MAT = new THREE.MeshStandardMaterial({ color: 0xf1e9d8, roughness: .6 });   // trapped units have no team yet
+const frameCache = {}, FIG_BOX = {};
 const ballMats = { blue: new THREE.MeshStandardMaterial({ color: 0x2b6ee8, roughness: .25, metalness: .3, emissive: 0x0b2a66, emissiveIntensity: .5 }), red: new THREE.MeshStandardMaterial({ color: 0xe8343f, roughness: .25, metalness: .3, emissive: 0x660b12, emissiveIntensity: .5 }) };
 const ballGeo = new THREE.SphereGeometry(BALL_R, 24, 16);
 
@@ -607,19 +619,49 @@ function blockGeo(w, h, d) {
   const k = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}`;
   return geoCache[k] || (geoCache[k] = new RoundedBoxGeometry(w, h, d, 2, Math.min(0.09, Math.min(w, h, d) * 0.18)));
 }
-function buildBlockMesh(s) {
-  const m = new THREE.Mesh(blockGeo(s.w, s.h, s.d), blockMats[s.type]);
-  m.castShadow = m.receiveShadow = true;
-  // icon on all four vertical faces so the type reads from any angle
-  for (const [ax, sign] of [['z', 1], ['z', -1], ['x', 1], ['x', -1]]) {
-    const faceW = ax === 'z' ? s.w : s.d, sz = Math.min(faceW, s.h) * 0.62;
-    const ic = new THREE.Mesh(iconGeo, iconMats[s.type]);
-    ic.scale.set(sz, sz, 1);
-    if (ax === 'z') { ic.position.z = sign * (s.d / 2 + 0.006); if (sign < 0) ic.rotation.y = Math.PI; }
-    else { ic.position.x = sign * (s.w / 2 + 0.006); ic.rotation.y = sign * Math.PI / 2; }
-    m.add(ic);
+/* chunky coloured edges so the glass block still reads as a solid object */
+function frameGeo(w, h, d) {
+  const k = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}`;
+  if (frameCache[k]) return frameCache[k];
+  const t = Math.min(0.12, Math.min(w, h, d) * 0.2), parts = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    parts.push(new THREE.BoxGeometry(w, t, t).translate(0, a * (h - t) / 2, b * (d - t) / 2));
+    parts.push(new THREE.BoxGeometry(t, h, t).translate(a * (w - t) / 2, 0, b * (d - t) / 2));
+    parts.push(new THREE.BoxGeometry(t, t, d).translate(a * (w - t) / 2, b * (h - t) / 2, 0));
   }
-  m.userBlock = null;
+  return (frameCache[k] = mergeGeometries(parts));
+}
+/* a neutral copy of the unit model, used as the figure trapped inside a block */
+function makeFigure(type) {
+  const m = buildUnitMesh(type, 'blue');
+  const model = m.model; m.root.remove(model);
+  model.traverse(o => { if (o.isMesh) { if (o.material === m.bodyMat) o.material = NEUTRAL_MAT; o.castShadow = true; } });
+  if (!FIG_BOX[type]) { model.updateMatrixWorld(true); FIG_BOX[type] = new THREE.Box3().setFromObject(model); }
+  return model;
+}
+function buildBlockMesh(s) {
+  const m = new THREE.Mesh(blockGeo(s.w, s.h, s.d), glassMats[s.type]);
+  m.receiveShadow = true;
+  const frame = new THREE.Mesh(frameGeo(s.w, s.h, s.d), frameMats[s.type]); frame.castShadow = frame.receiveShadow = true;
+  m.add(frame);
+  // fit the unit inside: standing in cubes and pillars, lying lengthwise in beams
+  const fig = makeFigure(s.type), bb = FIG_BOX[s.type], size = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+  const pad = 0.07;
+  let sc;
+  if (s.h < 0.8 && Math.max(s.w, s.d) > 2) {
+    const A = s.w > s.d ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
+    const X = new THREE.Vector3().crossVectors(A, Y);
+    fig.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, A, Y));   // head along the beam, face up
+    sc = Math.min(Math.max(s.w, s.d) * 0.62 / size.y, (s.h - pad * 2) / size.z, (Math.min(s.w, s.d) - pad * 2) / size.x);
+  } else {
+    fig.rotation.y = Math.floor(Math.random() * 4) * Math.PI / 2;
+    const hor = Math.max(size.x, size.z);
+    sc = Math.min((s.h - pad * 2) / size.y, (s.w - pad * 2) / hor, (s.d - pad * 2) / hor);
+  }
+  fig.scale.setScalar(sc);
+  fig.position.copy(ctr.clone().applyQuaternion(fig.quaternion).multiplyScalar(-sc));
+  m.add(fig);
+  m.userData.fig = fig;
   return m;
 }
 function clearTower(poof = false) {
@@ -762,8 +804,13 @@ function collectBlock(b) {
   updateHud(); bumpChip(team, type);
   const pos = b.mesh.position.clone();
   const mesh = b.mesh;
-  mesh.material = mesh.material.clone(); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1;
-  let t = 0; pendingFx++;
+  // free the figure first (keeps its world pose), recolour it to the shooter's team
+  const fig = mesh.userData.fig;
+  scene.attach(fig);
+  const teamMat = UM.team[team];
+  fig.traverse(o => { if (o.isMesh && o.material === NEUTRAL_MAT) o.material = teamMat; });
+  mesh.material = mesh.material.clone(); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1; mesh.material.opacity = .6;
+  let t = 0; pendingFx += 2;
   animations.push(dt => {
     t += dt; const k = t / 0.3;
     mesh.material.emissiveIntensity = Math.max(0, 1 - k * 1.5);
@@ -771,6 +818,24 @@ function collectBlock(b) {
     mesh.scale.set(s, s * (k < .35 ? 0.7 : 1), s);
     if (k >= 1) { scene.remove(mesh); mesh.material.dispose(); pendingFx--; return false; }
     return true;
+  });
+  // the figure stands up, grows to its battlefield size and hops onto the ground, then becomes the real unit
+  const face = Math.atan2(pos.x, pos.z);
+  const p0 = fig.position.clone(), q0 = fig.quaternion.clone(), s0 = fig.scale.x;
+  const p1 = new THREE.Vector3(pos.x, GROUND_Y, pos.z), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, face, 0)), s1 = TYPES[type].scale;
+  let ft = 0;
+  animations.push(dt => {
+    ft += dt; const k = Math.min(1, ft / 0.38), e = 1 - Math.pow(1 - k, 2);
+    fig.position.lerpVectors(p0, p1, e); fig.position.y += Math.sin(k * Math.PI) * 1.1;
+    fig.quaternion.slerpQuaternions(q0, q1, e);
+    fig.scale.setScalar(lerp(s0, s1, e) * (1 + Math.sin(k * Math.PI) * .15));
+    if (k < 1) return true;
+    scene.remove(fig);
+    const u = addUnit(team, type, pos.x, pos.z);
+    u.spawnT = 1; u.visible = true; u.m.root.visible = true; u.face = face; u.m.root.rotation.y = face;
+    u.m.root.position.set(pos.x, 0, pos.z); u.flash = 1;
+    arenaFx.ring(new THREE.Vector3(pos.x, 0, pos.z), TEAM[team].light, 1.4);
+    pendingFx--; return false;
   });
   const gp = new THREE.Vector3(pos.x, GROUND_Y + .3, pos.z);
   fx.burst(gp, TYPES[type].color, 14, { size: .2, speed: 6, up: 6, life: .8, floor: GROUND_Y + .1 });
@@ -782,9 +847,6 @@ function collectBlock(b) {
   if (shotFallen === 5) comboText('COLLAPSE!');
   if (shotFallen === 10) comboText('MEGA COLLAPSE!');
   if (shotFallen === 16) comboText('TOWER TOPPLED!!');
-  // the unit pops up right on the landing spot, then jogs to its camp
-  const u = addUnit(team, type, pos.x, pos.z);
-  u.spawnT = -0.25;
 }
 
 /* ======================================================================
