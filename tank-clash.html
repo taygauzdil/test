@@ -49,6 +49,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
 #atrack::before{content:"";position:absolute;inset:-2cqw -5cqw}
 .tick{position:absolute;right:calc(100% + 1.2cqw);transform:translateY(50%);font:900 2.4cqw Nunito,sans-serif;text-shadow:0 .2cqw 0 rgba(0,0,0,.6);pointer-events:none}
 .tick::after{content:"";position:absolute;left:calc(100% + .4cqw);top:50%;width:1.4cqw;height:.4cqw;background:rgba(255,255,255,.8);border-radius:1cqw}
+#alast{position:absolute;left:-1.6cqw;right:-1.6cqw;height:.9cqw;transform:translateY(50%);background:#3fd0ff;border-radius:1cqw;box-shadow:0 0 0 .3cqw rgba(10,30,60,.6);pointer-events:none;display:none}
+#alast span{position:absolute;right:calc(100% + 1cqw);top:50%;transform:translateY(-50%);white-space:nowrap;background:#3fd0ff;color:#0c2440;font:900 2.4cqw Nunito,sans-serif;padding:.3cqw 1.2cqw;border-radius:2cqw}
 #athumb{position:absolute;left:50%;bottom:0;width:11.5cqw;height:7.6cqw;transform:translate(-50%,50%);background:#fff;border-radius:2.4cqw;display:grid;place-items:center;font:400 4.4cqw 'Lilita One',sans-serif;color:var(--ink);box-shadow:0 .9cqw 0 rgba(0,0,0,.3),inset 0 -.8cqw 0 #dcd6ee;pointer-events:none}
 #acan{width:10cqw;height:10cqw;border-radius:50%;background:var(--panel);display:grid;place-items:center}
 #acan svg{width:8cqw;height:8cqw;overflow:visible}
@@ -138,6 +140,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
     <div class="lab">ANGLE</div>
     <div id="atrack" role="slider" aria-label="Cannon elevation" aria-valuemin="5" aria-valuemax="75" aria-valuenow="30" tabindex="0">
       <div id="ticks"></div>
+      <div id="alast"><span id="alastt">LAST</span></div>
       <div id="athumb"><span id="aval">30°</span></div>
     </div>
     <div id="acan"><svg viewBox="-20 -20 40 40"><rect x="-13" y="4" width="26" height="9" rx="4" fill="#5b6370"/><g id="acanB"><rect x="-2" y="-3.5" width="22" height="7" rx="2" fill="#fff"/></g><circle r="7" fill="#2f86ff"/></svg></div>
@@ -681,6 +684,23 @@ const mkDot=new THREE.Mesh(new THREE.RingGeometry(.12,.2,24).rotateX(-Math.PI/2)
 const mkCross=new THREE.Group();for(const r of [0,Math.PI/2]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.06,.62).rotateX(-Math.PI/2),mkDot.material);b.rotation.y=r;mkCross.add(b);}
 [mkRing,mkFill,mkDot,mkCross].forEach(m=>{m.renderOrder=11;marker.add(m);});
 const marker2=mkDot.clone();marker2.material=mkDot.material;marker2.renderOrder=11;scene.add(marker2);marker2.visible=false;
+// Ghost of the selected tank's previous shot: the real flight path and where it landed.
+const GHOST=new THREE.InstancedMesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0x3fd0ff,transparent:true,opacity:.7,depthTest:false,depthWrite:false}),700);
+GHOST.renderOrder=9;GHOST.frustumCulled=false;GHOST.count=0;scene.add(GHOST);
+const ghostMarks=[0,1].map(()=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0x3fd0ff,transparent:true,opacity:.9,depthTest:false});
+  g.add(new THREE.Mesh(new THREE.RingGeometry(.42,.52,32).rotateX(-Math.PI/2),m));
+  for(const r of [Math.PI/4,-Math.PI/4]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.12,.9).rotateX(-Math.PI/2),m);b.rotation.y=r;g.add(b);}
+  g.children.forEach(c=>c.renderOrder=9);g.visible=false;scene.add(g);return g;});
+let ghostShown=null;
+function showGhost(last){
+  if(last===ghostShown)return;ghostShown=last;
+  ghostMarks.forEach(g=>g.visible=false);GHOST.count=0;
+  if(!last){$('#alast').style.display='none';return;}
+  let n=0;for(const path of last.paths)for(let i=0;i<path.length&&n<700;i++){_mtx.makeTranslation(path[i].x,path[i].y,path[i].z);GHOST.setMatrixAt(n++,_mtx);}
+  GHOST.count=n;GHOST.instanceMatrix.needsUpdate=true;
+  last.hits.slice(0,2).forEach((h,i)=>{const g=ghostMarks[i];g.position.set(h.x,Math.max(h.y,H(h.x,h.z))+.06,h.z);g.visible=true;});
+  $('#alast').style.display='block';$('#alast').style.bottom=(last.pitch-5)/70*100+'%';$('#alastt').textContent=`LAST ${last.pitch}° · ${Math.round(last.power*100)}%`;
+}
 const bandMat=new THREE.MeshBasicMaterial({color:0xffd23d});
 const bands=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,8),bandMat);m.visible=false;m.renderOrder=9;scene.add(m);return m;});
 const pouch=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshLambertMaterial({color:0x3a2a20}));pouch.visible=false;scene.add(pouch);
@@ -834,7 +854,7 @@ function fire(t,yaw,pitchDeg,power){
   t.aimYaw=t.yaw=yaw;t.aimPitch=t.pitch=pitchDeg*DEG;t.turret.rotation.y=yaw;t.pivot.rotation.x=-t.pitch;
   tanks.forEach(o=>o.ringMode=o===t?(side?'enemy':'selected'):'none');
   const shots=computeShots(t,yaw,pitchDeg,power);pending=shots.length;
-  if(side===0){stats.shots++;t.mem={yaw,power,pitch:aim.pitchDeg};}
+  if(side===0){stats.shots++;t.mem={yaw,power,pitch:aim.pitchDeg};t.last={paths:[],hits:[],pitch:Math.round(pitchDeg),power};}
   shots.forEach((s,k)=>after(s.delay,()=>spawnProj(t,s,k)));
   setCard();updHUD();
 }
@@ -851,7 +871,8 @@ const projGeo={
 function spawnProj(t,s,k){
   if(!t.alive&&state!=='firing')return;
   const mesh=projGeo[t.cls]();mesh.traverse(o=>{if(o.isMesh)o.castShadow=true;});mesh.position.copy(s.p0);scene.add(mesh);
-  projs.push({t,p0:s.p0,v0:s.v0,i:0,el:0,a:s.p0.clone(),mesh,trailT:0,vel:new V3()});
+  const path=t.team===0&&t.last?[s.p0.clone()]:null;if(path)t.last.paths.push(path);
+  projs.push({t,p0:s.p0,v0:s.v0,i:0,el:0,a:s.p0.clone(),mesh,trailT:0,vel:new V3(),path});
   const dir=s.v0.clone().normalize();muzzleFx(s.p0,dir,t.cls==='heavy'?1.6:t.cls==='mortar'?1.3:1);
   t.recoil=1;const hd=new V3(dir.x,0,dir.z).normalize();t.tiltX=-hd.z*t.c.tilt;t.tiltZ=hd.x*t.c.tilt;
   if(t.cls==='heavy'){dustKick(t,1.3);CAM.shake=Math.max(CAM.shake,.18);}
@@ -861,8 +882,8 @@ function spawnProj(t,s,k){
 function updProjs(dt){
   for(let j=projs.length-1;j>=0;j--){const p=projs[j];p.el+=dt;let hit=null;
     while(!hit&&(p.i+1)*DT<=p.el){p.i++;posAt(p.p0,p.v0,p.i*DT,_b);hit=segHit(p.a,_b,p.t);if(!hit&&_b.y<-3)hit={type:'void',s:1};
-      if(hit)hit.p=p.a.clone().lerp(_b,hit.s);else p.a.copy(_b);if(p.i>2400&&!hit)hit={type:'void',s:1,p:_b.clone()};}
-    if(hit){scene.remove(p.mesh);projs.splice(j,1);impact(p,hit);continue;}
+      if(hit)hit.p=p.a.clone().lerp(_b,hit.s);else{p.a.copy(_b);if(p.path&&p.i%7===0)p.path.push(_b.clone());}if(p.i>2400&&!hit)hit={type:'void',s:1,p:_b.clone()};}
+    if(hit){if(p.path&&hit.p){p.path.push(hit.p.clone());p.t.last.hits.push(hit.p.clone());}scene.remove(p.mesh);projs.splice(j,1);impact(p,hit);continue;}
     posAt(p.p0,p.v0,p.el,p.mesh.position);p.vel.set(p.v0.x,p.v0.y-G*p.el,p.v0.z);p.mesh.lookAt(p.mesh.position.clone().add(p.vel));
     p.trailT-=dt;if(p.trailT<=0){const c=p.t.cls;
       if(c==='rocket'){p.trailT=.018;puff(p.mesh.position,{lit:true,color:0xe8e4dc,size:.09,grow:2.6,life:.9,op:.7,rise:.3});puff(p.mesh.position,{color:0xffb43d,size:.08,grow:.5,life:.12,op:.9,add:true});}
@@ -1216,6 +1237,7 @@ function setCard(msg){
 }
 let angleShown=false;
 function syncUI(){
+  showGhost(state==='player'&&selected&&selected.last&&selected.last.hits.length?selected.last:null);
   const want=state==='player'&&!!selected;if(want!==angleShown){angleShown=want;$('#angle').classList.toggle('hide',!want);}
   const jw=want&&(!turnTank||turnTank===selected);joyEl.classList.toggle('hide',!jw);
   if(jw){const f=selected?fuel/selected.c.move:0;joyEl.style.setProperty('--f',f.toFixed(3));joyEl.classList.toggle('empty',fuel<=0);$('#jlab').textContent=fuel>0?`FUEL ${Math.round(f*100)}%`:'OUT OF FUEL';}
@@ -1264,6 +1286,7 @@ function drawMini(){
   for(const t of tanks){const x=X(t.pos.x),z=Z(t.pos.z);
     if(!t.alive){g.strokeStyle='#3a3330';g.lineWidth=1.5;g.beginPath();g.moveTo(x-2.5,z-2.5);g.lineTo(x+2.5,z+2.5);g.moveTo(x+2.5,z-2.5);g.lineTo(x-2.5,z+2.5);g.stroke();continue;}
     g.fillStyle=t.team?'#ff4a4a':'#2f86ff';g.beginPath();g.arc(x,z,t===selected?4.2:3.3,0,7);g.fill();if(t===selected||t.ringMode==='enemy'){g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();}}
+  if(ghostShown){g.strokeStyle='#1aa6e0';g.lineWidth=2;for(const h of ghostShown.hits){const x=X(h.x),z=Z(h.z);g.beginPath();g.moveTo(x-3,z-3);g.lineTo(x+3,z+3);g.moveTo(x+3,z-3);g.lineTo(x-3,z+3);g.stroke();}}
   g.fillStyle='#ffe066';for(const p of projs){g.beginPath();g.arc(X(p.mesh.position.x),Z(p.mesh.position.z),2,0,7);g.fill();}
   // camera view footprint on the ground
   g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.3;g.beginPath();
