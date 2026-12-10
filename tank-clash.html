@@ -745,7 +745,7 @@ function resetTPS(){view.k=0;view.dir=0;view.t=null;view.chase=null;}
 function startChase(t){
   if(view.dir!==1||!view.k){view.t=t;view.dir=1;view.k=Math.max(view.k,.0001);}
   const y=t.yaw,dx=Math.sin(y),dz=Math.cos(y);
-  view.chase={t,live:false,p:t.pos.clone(),d:new V3(dx,0,dz),cp:new V3(t.pos.x-dx*5.6,t.pos.y+3.3,t.pos.z-dz*5.6),cl:new V3(t.pos.x+dx*12,t.pos.y-.2,t.pos.z+dz*12)};
+  view.chase={t,live:false,p:t.pos.clone(),d:new V3(dx,0,dz),cp:view.k>0?_to.clone():new V3(t.pos.x-dx*5.6,t.pos.y+3.3,t.pos.z-dz*5.6),cl:view.k>0?_tl.clone():new V3(t.pos.x+dx*12,t.pos.y-.2,t.pos.z+dz*12)}; // start from the aiming pose
 }
 const _ct=new V3(),_cl2=new V3();
 function updChase(ch,dt){
@@ -763,7 +763,11 @@ function updTPS(dt){
   view.k=clamp(view.k+view.dir*dt/.5,0,1);if(view.k===0){view.dir=0;view.chase=null;scene.fog.near=95;scene.fog.far=170;return;}
   const t=view.t,y=t.yaw,dx=Math.sin(y),dz=Math.cos(y);
   if(view.chase){if(view.dir===1)updChase(view.chase,dt);_to.copy(view.chase.cp);_tl.copy(view.chase.cl);}
-  else{_to.set(t.pos.x-dx*5.6,t.pos.y+3.3,t.pos.z-dz*5.6);_tl.set(t.pos.x+dx*12,t.pos.y-.2,t.pos.z+dz*12);}
+  else{// tilt the view up for high arcs so the apex of the aim line stays on screen
+    let up=0;if(state==='player'&&selected===t){const v=t.c.speed*aim.power*Math.sin(effPitch()*DEG);up=clamp(v*v/(2*G)*.42,0,5.5);}
+    view.up=lerp(view.up||0,up,1-Math.exp(-dt*6));
+    const sh=1.7; // over-the-shoulder offset so the arc reads as a curve, not a vertical line
+    _to.set(t.pos.x-dx*6.2-dz*sh,t.pos.y+3.6,t.pos.z-dz*6.2+dx*sh);_tl.set(t.pos.x+dx*12+dz*sh*1.1,t.pos.y-.2+view.up,t.pos.z+dz*12-dx*sh*1.1);}
   // pose that matches the current map view, so the swoop starts where the eye already is
   const tgt=CAM.pan,dist=(viewH/camera.zoom)/2/Math.tan(pcam.fov*DEG/2),ce=Math.cos(CAM.el);
   _po.set(tgt.x+Math.sin(CAM.orb)*ce*dist,tgt.y+Math.sin(CAM.el)*dist,tgt.z+Math.cos(CAM.orb)*ce*dist);_pl.copy(tgt);
@@ -827,7 +831,7 @@ function moveSelected(idx){
 function refreshPreview(){
   if(state!=='player'||!selected){hidePreview();return;}
   selected.aimPitch=aim.pitchDeg*DEG;selected.aimYaw=aim.yaw;
-  const ep=effPitch();selected.aimPitch=ep*DEG;drawPreview(selected,aim.yaw,ep,aim.power,{lead:.36}); // only the first part of the arc
+  const ep=effPitch();selected.aimPitch=ep*DEG;drawPreview(selected,aim.yaw,ep,aim.power,{partial:.7}); // first 70% of the flight: the arc and its fall are clear, the exact landing is not
 }
 function fire(t,yaw,pitchDeg,power){
   const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;if(side===0)startChase(t);else exitTPS();
