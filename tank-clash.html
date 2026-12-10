@@ -181,13 +181,13 @@ const HX=9, HZ=18, G=20, DT=1/240, CELL=.5;  // field half-size, gravity, physic
 const TURN_TIME=30;
 const CLASSES={
   heavy:{name:'Heavy',weapon:'Heavy Cannon',role:'Tanky · high damage',hp:150,dmg:35,speed:25,spLab:'Medium',radius:1.8,rLab:'Medium',shots:1,defAngle:30,move:4.5,mLab:'Short',drive:2.4,prefRange:15,
-    hx:.8,hz:1.0,hy:1.2,ty:.76,py:.22,pz:.42,mLen:1.32,recoil:.32,tilt:.09,aiAngles:[12,18,24,30,38,46,55,64],aiPref:28},
+    crater:[1.15,.6],hx:.8,hz:1.0,hy:1.2,ty:.76,py:.22,pz:.42,mLen:1.32,recoil:.32,tilt:.09,aiAngles:[12,18,24,30,38,46,55,64],aiPref:28},
   sniper:{name:'Sniper',weapon:'Precision Cannon',role:'Precision damage',hp:80,dmg:50,speed:31,spLab:'High',radius:.55,rLab:'Very small',shots:1,defAngle:30,move:7,mLab:'Long',drive:3.8,prefRange:18,
-    hx:.55,hz:.75,hy:.9,ty:.58,py:.14,pz:.28,mLen:1.76,recoil:.2,tilt:.04,aiAngles:[6,9,12,16,20,26,34,45,58],aiPref:12},
+    crater:[.5,.22],hx:.55,hz:.75,hy:.9,ty:.58,py:.14,pz:.28,mLen:1.76,recoil:.2,tilt:.04,aiAngles:[6,9,12,16,20,26,34,45,58],aiPref:12},
   rocket:{name:'Rocket',weapon:'Dual Rocket Launcher',role:'Two rockets per shot',hp:100,dmg:20,speed:25,spLab:'Medium',radius:1.1,rLab:'Small',shots:2,defAngle:30,move:5.5,mLab:'Medium',drive:3.2,prefRange:13,
-    hx:.66,hz:.86,hy:1.15,ty:.67,py:.38,pz:.05,mLen:.68,tubeX:.2,recoil:.1,tilt:.035,aiAngles:[12,18,24,30,38,46,55,64],aiPref:30},
+    crater:[.8,.42],hx:.66,hz:.86,hy:1.15,ty:.67,py:.38,pz:.05,mLen:.68,tubeX:.2,recoil:.1,tilt:.035,aiAngles:[12,18,24,30,38,46,55,64],aiPref:30},
   mortar:{name:'Mortar',weapon:'Mortar Launcher',role:'High arc · area damage',hp:110,dmg:40,speed:23,spLab:'Low',radius:2.8,rLab:'Large',shots:1,defAngle:55,move:5,mLab:'Medium',drive:2.7,prefRange:17,
-    hx:.72,hz:.84,hy:1.1,ty:.76,py:.2,pz:0,mLen:.86,recoil:.22,tilt:.06,aiAngles:[40,46,52,58,64,70,75],aiPref:58},
+    crater:[1.7,.85],hx:.72,hz:.84,hy:1.1,ty:.76,py:.2,pz:0,mLen:.86,recoil:.22,tilt:.06,aiAngles:[40,46,52,58,64,70,75],aiPref:58},
 };
 const LAYOUT=[
   [{c:'mortar',x:-5.5,z:14.8},{c:'heavy',x:-2,z:13.4},{c:'rocket',x:2,z:14.9},{c:'sniper',x:5.6,z:13.8}],
@@ -236,7 +236,7 @@ const blobTex=radial('rgba(10,20,40,.45)','rgba(10,20,40,0)');
 const GX=65,GZ=80; // ground extent (half sizes)
 const BUMPS=[[-5,-4.5,2.6,.75],[5,4.5,2.6,.7],[.3,0,2.2,.45],[-6,8.5,2,.45],[6,-8.5,2,.45],[2.5,-9.5,1.6,.32],[-2.5,9.5,1.6,.32],[-1.5,-5.8,1.4,.3],[1.5,5.8,1.4,.3]];
 const outD=(x,z)=>{const dx=Math.max(Math.abs(x)-HX+3,0),dz=Math.max(Math.abs(z)-HZ+3,0);return Math.max(0,Math.hypot(dx,dz)-3);};
-function H(x,z){
+function H0(x,z){
   let h=.035*(1+Math.sin(x*1.3+z*.6)*Math.cos(z*1.1-x*.5)),b2=0;
   for(const b of BUMPS){const dx=x-b[0],dz=z-b[1];b2+=b[3]*Math.exp(-(dx*dx+dz*dz)/(b[2]*b[2]*.5));}
   const e=clamp(Math.min(HX-Math.abs(x),HZ-Math.abs(z))/.8,0,1);h+=b2*e*e*(3-2*e);
@@ -244,19 +244,43 @@ function H(x,z){
     h+=k2*(.9+.8*Math.sin(x*.16+Math.cos(z*.07)*2.2)*Math.cos(z*.12+x*.05)+d*.05)+k2*.35*Math.sin(x*.5+z*.3)*Math.cos(z*.45);}
   return h;
 }
+// Craters are real dents in the height field: physics, tanks and the mesh all read H().
+const craters=[];
+function craterH(x,z){let h=0;for(const c of craters){const dx=x-c.x,dz=z-c.z;if(dx>c.R||dx<-c.R||dz>c.R||dz<-c.R)continue;
+  const d=Math.sqrt(dx*dx+dz*dz)/c.r;if(d<1.7){if(d<1)h-=c.d*(1-d*d);h+=c.d*.32*Math.exp(-(((d-1)/.26)**2));}}return h;}
+const H=(x,z)=>H0(x,z)+craterH(x,z);
+// Ground grid: 0.2-unit cells over the battle area (so craters read well), coarser cells out to the horizon.
+const axisPts=(inner,step,outer,oseg)=>{const a=[];for(let i=0;i<=oseg;i++)a.push(-outer+(outer-inner)*i/oseg);const n=Math.round(inner*2/step);for(let i=1;i<=n;i++)a.push(-inner+i*step);for(let i=1;i<=oseg;i++)a.push(inner+(outer-inner)*i/oseg);return a;};
+const GXS=axisPts(11,.2,GX,45),GZS=axisPts(20,.2,GZ,40);
+let groundCol0=null;
+const groundGeo=new THREE.PlaneGeometry(1,1,GXS.length-1,GZS.length-1);
 {
-  const g=new THREE.PlaneGeometry(GX*2,GZ*2,170,210); g.rotateX(-Math.PI/2);
-  const p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);uv.setXY(i,x/11,z/11);
+  const g=groundGeo,p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3),nx=GXS.length;
+  for(let i=0;i<p.count;i++){const x=GXS[i%nx],z=GZS[Math.floor(i/nx)],h=H(x,z);p.setXYZ(i,x,h,z);uv.setXY(i,x/11,z/11);
     const d=outD(x,z),k=clamp(d/14,0,1),n=.94+.06*Math.sin(x*.7)*Math.cos(z*.5);
     col[i*3]=n*lerp(1,1.02,k);col[i*3+1]=n*lerp(1,.9,k)-h*.01;col[i*3+2]=n*lerp(1,.8,k)-h*.02;}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();groundCol0=col.slice();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:sandTex,vertexColors:true})); m.receiveShadow=true; scene.add(m);
+}
+const _cn=new V3();
+const lowerIdx=(arr,v)=>{let lo=0,hi=arr.length-1;while(lo<hi){const m=(lo+hi)>>1;arr[m]<v?lo=m+1:hi=m;}return lo;};
+function addCrater(x,z,r,depth){
+  if(craters.length>=80)craters.shift();
+  const c={x,z,r,d:depth,R:r*1.7};craters.push(c);
+  const g=groundGeo,p=g.attributes.position,nrm=g.attributes.normal,col=g.attributes.color,nx=GXS.length,e=.15;
+  const i0=Math.max(0,lowerIdx(GXS,x-c.R)-1),i1=Math.min(nx-1,lowerIdx(GXS,x+c.R)),j0=Math.max(0,lowerIdx(GZS,z-c.R)-1),j1=Math.min(GZS.length-1,lowerIdx(GZS,z+c.R));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*nx+i,vx=GXS[i],vz=GZS[j];p.setY(k,H(vx,vz));
+    _cn.set(H(vx-e,vz)-H(vx+e,vz),2*e,H(vx,vz-e)-H(vx,vz+e)).normalize();nrm.setXYZ(k,_cn.x,_cn.y,_cn.z);
+    const dd=Math.hypot(vx-x,vz-z)/(r*1.25);if(dd<1){const f=.38+.62*dd*dd;col.setXYZ(k,Math.max(.22,col.getX(k)*f),Math.max(.2,col.getY(k)*f),Math.max(.18,col.getZ(k)*f));}}
+  p.needsUpdate=nrm.needsUpdate=col.needsUpdate=true;
+  for(const t of tanks){if(t.drive||Math.hypot(t.pos.x-x,t.pos.z-z)>c.R+1.2)continue;setPos(t,t.pos.x,t.pos.z);t.root.position.copy(t.pos);orientBody(t);}
 }
 const SKY=0xd9eef4;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,95,170);
 
 /* ================= COLLIDERS & OBSTACLES ================= */
 const cols=[]; // {k:'b',mn,mx} | {k:'s',c,r}
+// Destructible objects: every builder call becomes one object owning the meshes and colliders it created.
+const objs=[];let curObj=null;
 function boxCol(cx,y0,cz,sx,sy,sz){cols.push({k:'b',mn:new V3(cx-sx/2,y0,cz-sz/2),mx:new V3(cx+sx/2,y0+sy,cz+sz/2)});}
 const mats={};
 const L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
@@ -303,6 +327,17 @@ function barrels(x,z){const geo=new THREE.CylinderGeometry(.21,.21,.58,12);
 function tuft(x,z){const g=new THREE.Group();for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.05,.3+wr()*.2,4),mats.grass);c.position.set(WR(-.1,.1),.15,WR(-.1,.1));c.rotation.set(WR(-.4,.4),0,WR(-.4,.4));c.castShadow=true;g.add(c);}
   g.position.set(x,H(x,z),z);scene.add(g);}
 function pebble(x,z){const m=mesh(new THREE.DodecahedronGeometry(WR(.06,.14),0),mats.rock,x,H(x,z)+.03,z);m.rotation.set(wr()*3,wr()*3,0);}
+function beginObj(type,hp){curObj={type,hp,max:hp,alive:true,n0:scene.children.length,c0:cols.length,shake:0};}
+function endObj(){const o=curObj;curObj=null;o.nodes=scene.children.slice(o.n0);o.cols=cols.slice(o.c0);
+  if(!o.cols.length)return null;o.cols.forEach(c=>c.obj=o);o.nodes.forEach(n=>n.userData.bp=n.position.clone());
+  const mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);for(const c of o.cols){if(c.k==='b'){mn.min(c.mn);mx.max(c.mx);}else{mn.min(c.c.clone().subScalar(c.r));mx.max(c.c.clone().addScalar(c.r));}}
+  o.mn=mn;o.mx=mx;o.center=mn.clone().add(mx).multiplyScalar(.5);objs.push(o);return o;}
+const destructible=(type,hp,fn)=>function(...a){beginObj(type,typeof hp==='function'?hp(...a):hp);const r=fn(...a);const o=endObj();
+  if(o&&type==='crate'){if(a[3]!=null)o.base=lastCrate;lastCrate=o;}return r;};
+let lastCrate=null;
+barrier=destructible('barrier',80,barrier);crate=destructible('crate',15,crate);sandbags=destructible('sandbags',45,sandbags);
+rock=destructible('rock',(x,z,r)=>Math.round(30+r*60),rock);bunker=destructible('bunker',140,bunker);tower=destructible('tower',50,tower);
+barrels=destructible('barrels',10,barrels);house=destructible('house',110,house);tree=destructible('tree',20,tree);pillar=destructible('pillar',120,pillar);
 // Layout — cover everywhere, open lanes between it; high arcs clear every obstacle.
 barrier(-3.2,1.3,3,true); barrier(3.3,-1.3,3,true); barrier(4.6,6.8,2,false); barrier(-4.6,-6.8,2,false);
 rock(.4,-9.4,.5); rock(-.4,9.4,.5);
@@ -350,7 +385,7 @@ for(const [tx,tz,sc,k] of [[-7.8,6.5,1.1,0],[7.8,-6.5,1.1,0],[-1.0,-8.5,1,1],[1.
   for(let i=0;i<110;i++){const x=WR(-60,60),z=WR(-74,74);if(!outside(x,z,1.5))continue;tree(x,z,WR(.9,1.8),wr()<.45?1:0,false);}
   for(let i=0;i<50;i++){const x=WR(-60,60),z=WR(-74,74);if(!outside(x,z,1.2))continue;const r=WR(.4,1.6),y=H(x,z);const m=mesh(new THREE.DodecahedronGeometry(r,0),wr()<.5?mats.rock:mats.rockD,x,y+r*.2,z);m.scale.set(1,WR(.5,.9),1);m.rotation.y=wr()*6;}
   for(const [hx,hz] of [[-14,-6],[-16,-3],[-13.5,-1],[15,8],[17,5],[14.5,3],[-13,20],[12,-21],[-4,-24],[5,25],[22,-14],[-22,14],[-11,30],[10,-31]]){if(!outside(hx,hz,2))continue;house(hx,hz,WR(1.8,2.6),WR(1.5,2),WR(1.1,1.5),wr()<.5?0:1,wr()<.5?0:1);}
-  for(let i=0;i<9;i++){const a=i/9*6.28+wr(),R0=WR(28,48);const x=Math.cos(a)*R0*.8,z=Math.sin(a)*R0;pillar(x,z,WR(2.5,5));cols.pop();}
+  for(let i=0;i<9;i++){const a=i/9*6.28+wr(),R0=WR(28,48);const x=Math.cos(a)*R0*.8,z=Math.sin(a)*R0;pillar(x,z,WR(2.5,5));objs.pop();cols.pop();}
   const post=new THREE.CylinderGeometry(.06,.07,.7,6);
   for(let x=-HX;x<=HX+.01;x+=3)for(const z of [-HZ-.3,HZ+.3])mesh(post,mats.hazard,x,H(x,z)+.3,z);
   for(let z=-HZ;z<=HZ+.01;z+=3)for(const x of [-HX-.3,HX+.3])mesh(post,mats.hazard,x,H(x,z)+.3,z);
@@ -508,7 +543,7 @@ const inField=(x,z)=>Math.abs(x)<=GX&&Math.abs(z)<=GZ; // anywhere on the ground
 function segHit(a,b,shooter){
   let bt=2,best=null;
   for(const t of tanks){if(!t.alive||t===shooter)continue;const s=segAABB(a,b,t.mn,t.mx);if(s>=0&&s<bt){bt=s;best={type:'tank',tank:t};}}
-  for(const c of cols){const s=c.k==='b'?segAABB(a,b,c.mn,c.mx):segSph(a,b,c.c,c.r);if(s>=0&&s<bt){bt=s;best={type:c.base?'ground':'obstacle'};}}
+  for(const c of cols){const s=c.k==='b'?segAABB(a,b,c.mn,c.mx):segSph(a,b,c.c,c.r);if(s>=0&&s<bt){bt=s;best={type:c.base?'ground':'obstacle',col:c};}}
   if(inField(b.x,b.z)&&b.y<=H(b.x,b.z)){ // terrain crossing: bisection
     let lo=0,hi=1;const f=s=>{const x=a.x+(b.x-a.x)*s,y=a.y+(b.y-a.y)*s,z=a.z+(b.z-a.z)*s;return y-H(x,z);};
     if(f(0)<=0)hi=0;else for(let i=0;i<10;i++){const m=(lo+hi)/2;f(m)>0?lo=m:hi=m;}
@@ -614,7 +649,6 @@ function explosion(p,r,kind){
   for(let i=0;i<6+s*3;i++)puff(p,{color:0xffe08a,size:.035,grow:0,life:R(.25,.45),op:1,add:true,vel:new V3(R(-1,1),R(.3,1.5),R(-1,1)).normalize().multiplyScalar(R(5,10)*Math.sqrt(s)),drag:2.5});
   debris(p,Math.round(5+s*3),4+s*2);
   ring(new V3(p.x,Math.max(p.y-.05,H(p.x,p.z)),p.z),r,0xfff0c0,.38);
-  if(kind==='ground')scorch(p,s*.75);
   boomLight.position.set(p.x,p.y+1,p.z);boomLight.distance=r*5+3;lightMax=1.5+s;lightT=1;
   CAM.shake=Math.max(CAM.shake,.12+s*.12);CAM.kick=Math.max(CAM.kick,.012*s);
 }
@@ -725,7 +759,7 @@ function floatText(p,txt,cls){const s=toScreen(p),e=document.createElement('div'
 
 function resetMatch(){
   timers=[];projs.forEach(p=>scene.remove(p.mesh));projs=[];clearFx();hidePreview();
-  resetTPS();spawnTanks();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
+  resetTPS();resetWorld();spawnTanks();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
   stats={shots:0,hits:0,dealt:0,taken:0,start:0};
   aim.dragging=false;updHUD();
 }
@@ -813,7 +847,9 @@ function updProjs(dt){
 }
 function impact(p,hit){
   const sh=p.t,c=sh.c;
-  if(hit.type!=='void'){explosion(hit.p,c.radius,hit.type);sfx('boom',.6+c.radius*.25);}
+  if(hit.type!=='void'){explosion(hit.p,c.radius,hit.type);sfx('boom',.6+c.radius*.25);
+    if(hit.type==='ground'&&hit.p.y<H0(hit.p.x,hit.p.z)+.6)addCrater(hit.p.x,hit.p.z,c.crater[0],c.crater[1]);
+    damageObjects(hit,c);}
   else floatText(new V3(clamp(hit.p.x,-HX,HX),0,clamp(hit.p.z,-HZ,HZ)),'MISS','miss');
   const list=damageFor(hit,sh);let dealt=0;
   for(const d of list){applyDamage(d.t,d.d,d.direct,hit.p);dealt+=d.d;}
@@ -859,6 +895,58 @@ function gameOver(win){
     $('#stats').innerHTML=[[`${mm}:${ss}`,'Match time'],[`${acc}%`,`Accuracy (${stats.hits}/${stats.shots})`],[stats.dealt,'Damage dealt'],[`${left}/4`,'Tanks surviving']]
       .map(s=>`<div class="st"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
     $('#over').classList.remove('hide');});
+}
+
+/* ================= DESTRUCTION ================= */
+const objFx=[],rubble=[];
+const objMat={crate:0x73823f,barrels:0xc2452f,sandbags:0xcdb284,barrier:0xcac3b4,rock:0x9c8f80,tree:0x6f9a3e,house:0xf1e3c6,bunker:0xcac3b4,tower:0x8a5a32,pillar:0x8f8375};
+function colDist(p,c){return c.k==='b'?dAABB(p,c.mn,c.mx):Math.max(0,p.distanceTo(c.c)-c.r);}
+function damageObjects(hit,c){
+  const direct=hit.col&&hit.col.obj&&hit.col.obj.alive?hit.col.obj:null;
+  if(direct)damageObj(direct,c.dmg,hit.p);
+  for(const o of objs){if(!o.alive||o===direct)continue;if(dAABB(hit.p,o.mn,o.mx)>c.radius)continue;
+    let d=1e9;for(const k of o.cols)d=Math.min(d,colDist(hit.p,k));if(d<c.radius)damageObj(o,c.dmg*.7*(1-d/c.radius),hit.p);}
+}
+function damageObj(o,dmg,from){if(!o.alive)return;o.hp-=dmg;if(o.hp<=0)destroyObj(o,from);else o.shake=Math.max(o.shake,.35);}
+function destroyObj(o,from){
+  o.alive=false;const dead=new Set(o.cols);for(let i=cols.length-1;i>=0;i--)if(dead.has(cols[i]))cols.splice(i,1);
+  const ctr=o.center,away=ctr.clone().sub(from);away.y=0;if(away.lengthSq()<1e-4)away.set(R(-1,1),0,R(-1,1));away.normalize();
+  const gy=H0(ctr.x,ctr.z);sfx('thud');noiseCrash(o.type==='house'||o.type==='bunker'||o.type==='pillar'?1.3:.7);
+  for(let i=0;i<6+o.max/15;i++)puff(new V3(ctr.x+R(-.6,.6),gy+R(.1,.8),ctr.z+R(-.6,.6)),{lit:true,color:0xcdb58c,size:R(.25,.5),grow:2.5,life:R(1.2,2),op:.75,vel:new V3(R(-1,1),R(.4,1.4),R(-1,1)),drag:1.5,rise:.2});
+  debris(new V3(ctr.x,gy+.5,ctr.z),Math.round(6+o.max/12),5,objMat[o.type]);
+  if(o.type==='barrels'){explosion(new V3(ctr.x,gy+.4,ctr.z),1.6,'obstacle');sfx('boom',1);}
+  // The original meshes are hidden (restored next match); animated copies do the collapsing.
+  o.nodes.forEach(n=>{if(n.userData.bp)n.position.copy(n.userData.bp);n.visible=false;});
+  if(o.type==='tree'){ // topples over away from the blast and stays down
+    const g=o.nodes[0].clone();g.visible=true;scene.add(g);rubble.push(g);const axis=new V3(away.z,0,-away.x),q0=g.quaternion.clone();
+    objFx.push({t:0,life:.9,upd:(f,k)=>{const e=k*k;g.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(axis,e*1.45));}});
+  }else{
+    const parts=[];for(const n of o.nodes){const cl=n.clone();cl.visible=true;scene.add(cl);cl.updateMatrixWorld(true);
+      if(cl.isGroup){for(const ch of [...cl.children])parts.push(scene.attach(ch));scene.remove(cl);}else parts.push(cl);}
+    for(const m of parts){const v=m.position.clone().sub(ctr);v.y=0;v.normalize().multiplyScalar(R(1,3)).addScaledVector(away,R(1,3));v.y=R(2,5.5);
+      const sp=new V3(R(-5,5),R(-5,5),R(-5,5)),s0=m.scale.clone();let rest=false;
+      objFx.push({t:0,life:R(1.6,2.4),upd:(f,k,dt)=>{if(!rest){v.y-=G*.8*dt;m.position.addScaledVector(v,dt);m.rotation.x+=sp.x*dt;m.rotation.z+=sp.z*dt;
+          const g=H(m.position.x,m.position.z);if(m.position.y<g&&v.y<0){m.position.y=g;rest=true;}}
+        if(k>.6)m.scale.copy(s0).multiplyScalar(Math.max(.001,(1-k)/.4));},end:()=>scene.remove(m)});}
+    // rubble left behind
+    if(o.type==='house'||o.type==='bunker'||o.type==='pillar'||o.type==='barrier'||o.type==='tower'){
+      const mat=o.type==='pillar'?mats.rockD:o.type==='tower'?mats.wood:o.type==='house'?mats.wallD:mats.concreteD,sx=o.mx.x-o.mn.x,sz=o.mx.z-o.mn.z;
+      for(let i=0;i<5+sx*sz*1.5;i++){const x=ctr.x+R(-.5,.5)*sx,z=ctr.z+R(-.5,.5)*sz,r=R(.1,.28);const m=mesh(o.type==='pillar'?new THREE.DodecahedronGeometry(r,0):B1,mat,x,H(x,z)+r*.4,z);rubble.push(m);if(o.type!=='pillar')m.scale.set(r*2,r*1.2,r*1.6);m.rotation.set(R(0,3),R(0,3),R(0,3));}}
+  }
+  for(const o2 of objs)if(o2.alive&&o2.base===o)destroyObj(o2,from); // crates stacked on top fall too
+}
+// New match: put every object back and smooth out the craters.
+function resetWorld(){
+  for(const f of objFx)f.end&&f.end();objFx.length=0;for(const m of rubble)scene.remove(m);rubble.length=0;
+  for(const o of objs){if(!o.alive)for(const c of o.cols)cols.push(c);o.alive=true;o.hp=o.max;o.shake=0;o.nodes.forEach(n=>{n.visible=true;if(n.userData.bp)n.position.copy(n.userData.bp);});}
+  if(craters.length){craters.length=0;const g=groundGeo,p=g.attributes.position,nx=GXS.length;for(let i=0;i<p.count;i++)p.setY(i,H0(GXS[i%nx],GZS[Math.floor(i/nx)]));
+    g.attributes.color.array.set(groundCol0);g.attributes.color.needsUpdate=true;p.needsUpdate=true;g.computeVertexNormals();}
+}
+function noiseCrash(v){if(!AC||muted)return;const t=AC.currentTime;noise(t,.6*v,'bandpass',1800,300,.45*v,.8);noise(t+.05,.4,'lowpass',700,120,.3*v);}
+function updObjFx(dt){
+  for(let i=objFx.length-1;i>=0;i--){const f=objFx[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd(f,k,dt);if(k>=1){f.end&&f.end();objFx.splice(i,1);}}
+  for(const o of objs){if(!o.alive||o.shake<=0)continue;o.shake=Math.max(0,o.shake-dt);const a=o.shake*.12;
+    for(const n of o.nodes){const bp=n.userData.bp;if(!bp)continue;n.position.set(bp.x+R(-a,a),bp.y,bp.z+R(-a,a));if(o.shake===0)n.position.copy(bp);}}
 }
 
 /* ================= AI ================= */
@@ -1189,7 +1277,7 @@ function frame(now){
   if(state==='player'){turnTimer-=rdt;if(turnTimer<=0){aim.dragging=false;hidePreview();state='firing';ai=null;showTiles(null);exitTPS();bands.forEach(b=>b.visible=false);pouch.visible=false;gest=null;banner("TIME'S UP",'red');firstTurn=false;after(1.2,()=>{if(state==='firing')startEnemyTurn();});}}
   if(state==='enemy')updAI(dt);
   updJoyDrive(dt);
-  updProjs(dt);updFx(dt);updTanks(dt);updCamera(rdt);updTPS(rdt);
+  updProjs(dt);updFx(dt);updObjFx(dt);updTanks(dt);updCamera(rdt);updTPS(rdt);
   const dp=dustGeo.attributes.position.array;for(let i=0;i<dustN;i++){dp[i*3]+=dt*(.25+Math.sin(clock+i)*.1);dp[i*3+1]+=Math.sin(clock*1.3+i)*dt*.05;if(dp[i*3]>HX)dp[i*3]=-HX;}dustGeo.attributes.position.needsUpdate=true;
   TILES.material.opacity=.38+Math.sin(clock*4)*.08;
   syncUI();if(++miniF%3===0)drawMini();
@@ -1198,7 +1286,7 @@ function frame(now){
 // first shot made → tutorial hint retires
 const _fire=fire;fire=function(t,...a){if(t.team===0)firstTurn=false;return _fire(t,...a);};
 layout();resetMatch();drawAngle();setCard('Get ready…');placeCamera();requestAnimationFrame(frame);
-window.__tc={get state(){return state;},tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle};
+window.__tc={get state(){return state;},crater:addCrater,info:()=>({craters:craters.length,dead:objs.filter(o=>!o.alive).map(o=>o.type),cols:cols.length}),tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle};
 })();
 </script>
 </body>
