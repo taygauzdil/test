@@ -85,7 +85,7 @@ b,.num{font-variant-numeric:tabular-nums}
 @keyframes hm{0%{opacity:1;transform:scale(1.7)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 
 /* banner */
-#banner{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0}
+#banner{position:absolute;left:0;right:0;top:17%;text-align:center;opacity:0}
 #banner .t{font-size:2.35em;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;-webkit-text-stroke:.06em #1a1206;paint-order:stroke fill;text-shadow:0 .08em 0 #1a1206,0 .15em .5em rgba(0,0,0,.55)}
 #banner .s{margin-top:.35em;font-size:.85em;font-weight:800;letter-spacing:.15em;opacity:.9;text-shadow:0 .1em .3em #000}
 #banner.c-blue .t{color:#8fd0ff;background:linear-gradient(#e6f5ff,#5fb2ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -141,6 +141,8 @@ b,.num{font-variant-numeric:tabular-nums}
 /* ---------- screens ---------- */
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:auto;transition:opacity .35s}
 .screen.off{opacity:0;pointer-events:none}
+.screen.off *{pointer-events:none!important}
+#game:not(.battle) #hud *{pointer-events:none!important}
 .btn{pointer-events:auto;border:none;outline:none;cursor:pointer;font-family:inherit;font-weight:900;font-style:italic;color:#fff;letter-spacing:.04em;border-radius:.8em;transition:transform .08s,filter .2s}
 .btn:active{transform:translateY(.15em) scale(.97)}
 .btn.y{background:linear-gradient(#ffe36a,#ffb21a 55%,#f08c00);color:#4a2700;box-shadow:0 .3em 0 #a85a00,0 .5em 1em rgba(0,0,0,.45),inset 0 .12em 0 rgba(255,255,255,.6);text-shadow:0 .06em 0 rgba(255,255,255,.5)}
@@ -185,7 +187,7 @@ b,.num{font-variant-numeric:tabular-nums}
 .panel .coins{text-align:center;font-weight:900;margin-bottom:.8em}
 .urow{display:flex;align-items:center;gap:.6em;background:rgba(0,0,0,.28);border-radius:.8em;padding:.6em;margin-bottom:.55em;border:.1em solid rgba(255,255,255,.08)}
 .uic{flex:none;width:2.7em;height:2.7em;border-radius:.6em;display:flex;align-items:center;justify-content:center;font-size:1.3em;box-shadow:inset 0 -.2em 0 rgba(0,0,0,.25)}
-.uic.dmg{background:linear-gradient(#ff8a5b,#d8401a)}.uic.hp{background:linear-gradient(#6ee08a,#22a447)}.uic.crit{background:linear-gradient(#ffe36a,#e9a100)}
+.uic.u-dmg{background:linear-gradient(#ff8a5b,#d8401a)}.uic.u-hp{background:linear-gradient(#6ee08a,#22a447)}.uic.u-crit{background:linear-gradient(#ffe36a,#e9a100)}
 .ubody{flex:1;min-width:0}
 .ubody b{font-size:.95em;font-weight:900}
 .ubody .ud{font-size:.68em;opacity:.8;margin:.1em 0 .25em}
@@ -1079,11 +1081,11 @@ function dustPuff(p, s = 1) {
 
 function explosion(p, { scale = 1, normal = UP, ground = false, metal = false } = {}) {
   const n = normal.clone().normalize();
-  lightFlash(p.clone().addScaledVector(n, 1.2), 900 * scale);
-  emit({ p, tex: TEX.flash, life: .16, s0: 5 * scale, s1: 8 * scale, c0: 0xffffff, c1: 0xffc060, a0: 1, a1: 0 });
-  for (let i = 0; i < 12; i++) {
+  lightFlash(p.clone().addScaledVector(n, 1.2), 420 * scale);
+  emit({ p, tex: TEX.flash, life: .13, s0: 3.6 * scale, s1: 5.5 * scale, c0: 0xffffff, c1: 0xffc060, a0: 1, a1: 0 });
+  for (let i = 0; i < 9; i++) {
     const v = new V3(rand(-1, 1), rand(-.3, 1), rand(-1, 1)).add(n.clone().multiplyScalar(1.2)).normalize().multiplyScalar(rand(2, 6) * scale);
-    emit({ p: p.clone().addScaledVector(v, .05), v, life: rand(.45, .8), s0: rand(1.2, 2) * scale, s1: rand(3, 4.6) * scale, c0: pick([0xfff0b0, 0xffd060]), c1: 0xff3a00, a0: 1, a1: 0, drag: 3.2 });
+    emit({ p: p.clone().addScaledVector(v, .05), v, life: rand(.45, .8), s0: rand(1, 1.7) * scale, s1: rand(2.6, 4) * scale, c0: pick([0xffd070, 0xffb030]), c1: 0xff2a00, a0: .7, a1: 0, drag: 3.2 });
   }
   for (let i = 0; i < 12; i++) {
     const v = new V3(rand(-1, 1), rand(.2, 1.2), rand(-1, 1)).addScaledVector(n, .8).multiplyScalar(rand(1.5, 3.5) * scale);
@@ -1558,8 +1560,9 @@ async function resolveImpact(shooter, target, res) {
     explosion(res.point, { scale: zone === 'weak' ? 1.35 : 1.1, normal: res.normal, metal: true });
     damageVisuals(target, res, dmg);
     sfx('boom'); sfx('clank', .7); addShake(isPlayer ? .8 : 1.3); vibrate(isPlayer ? 60 : [80, 40, 80]);
-    const cp = res.point.clone().addScaledVector(dirH, -8).addScaledVector(side, 5.5).addScaledVector(UP, 2.2);
-    const cp1 = res.point.clone().addScaledVector(dirH, -6).addScaledVector(side, 4.2).addScaledVector(UP, 1.6);
+    const tc = target.root.position.clone().add(new V3(0, 1.3, 0)), sgn = isPlayer ? 1 : -1;
+    const cp = tc.clone().addScaledVector(dirH, -11).addScaledVector(side, 7 * sgn).addScaledVector(UP, 2.6);
+    const cp1 = tc.clone().addScaledVector(dirH, -8.5).addScaledVector(side, 5.4 * sgn).addScaledVector(UP, 1.9);
     setCam('cine', 0, { p0: cp, p1: cp1, l0: res.point, l1: res.point.clone().add(new V3(0, .3, 0)), cdur: 1.8 });
     whiteFlash();
     await wait(.08);
@@ -1762,7 +1765,7 @@ function showResult(won) {
   if (bonus) rows.push(['⭐ Flawless bonus', '+' + bonus, 'pos']);
   rows.push(['🎯 Accuracy', acc + '%', '']);
   $('#rRewards').innerHTML = rows.map((x, i) => `<div class="rw" style="animation-delay:${.6 + i * .18}s"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('');
-  r.classList.remove('off'); gameEl.classList.remove('battle');
+  r.classList.remove('off'); gameEl.classList.remove('battle'); $('#banner').className = 'layer';
   sfx(won ? 'win' : 'lose');
 }
 
@@ -1789,7 +1792,7 @@ function renderUpgrades() {
   $('#urows').innerHTML = Object.keys(UPG).map(k => {
     const u = UPG[k], l = save.up[k], max = l >= u.max, cost = upgCost(l);
     const pips = Array.from({ length: u.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
-    return `<div class="urow"><div class="uic ${k}">${u.icon}</div><div class="ubody"><b>${u.name} <small style="opacity:.7">LV ${l}</small></b><div class="ud">${u.desc(l)}${max ? '' : ' → <span style="color:#7dff8c">' + u.next(l) + '</span>'}</div><div class="pips">${pips}</div></div>
+    return `<div class="urow"><div class="uic u-${k}">${u.icon}</div><div class="ubody"><b>${u.name} <small style="opacity:.7">LV ${l}</small></b><div class="ud">${u.desc(l)}${max ? '' : ' → <span style="color:#7dff8c">' + u.next(l) + '</span>'}</div><div class="pips">${pips}</div></div>
       <button class="btn ${max ? 'gr' : 'g'} ubuy" data-k="${k}" ${max || save.coins < cost ? 'disabled' : ''}>${max ? 'MAX' : `<span class="coin"></span>${cost}`}</button></div>`;
   }).join('');
 }
@@ -1954,7 +1957,7 @@ window.__td = {
   get state() { return state; }, get player() { return player; }, get enemy() { return enemy; }, aim, save, CFG,
   aimAt(zone) { const m = enemy.colliders.find(c => c.userData.zone === zone && c.userData.aim); const p = new THREE.Box3().setFromObject(m).getCenter(new V3()); const e = new V3(0, 0, 0).copy(player.eye).applyMatrix4(player.turret.matrixWorld); const d = p.sub(e); aim.tYaw = aim.yaw = Math.atan2(-d.x, -d.z); aim.tPitch = aim.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
   fire: () => playerFire(), start: () => startBattle(),
-  manual(on) { manual = on; }, advance(sec, fps = 30) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) tick(1 / fps, i === n - 1); },
+  manual(on) { manual = on; }, async advance(sec, fps = 30) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) { tick(1 / fps, i === n - 1); await new Promise(r => setTimeout(r, 0)); } },
 };
 </script>
 </body>
