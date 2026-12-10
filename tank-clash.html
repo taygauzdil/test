@@ -55,13 +55,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
 #pow{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:.8cqw 2cqw;border-radius:3cqw;background:var(--panel);font:400 3.4cqw 'Lilita One',sans-serif;pointer-events:none;white-space:nowrap;display:none;text-align:center}
 #pow .pb{height:1.2cqw;width:16cqw;background:rgba(0,0,0,.5);border-radius:1cqw;margin-top:.5cqw;overflow:hidden}
 #pow .pb i{display:block;height:100%;background:linear-gradient(90deg,#8be07b,#ffd23d,#ff5a3d);background-size:16cqw 100%}
-#bottom{position:absolute;left:0;right:0;bottom:0;padding:0 3cqw calc(env(safe-area-inset-bottom) + 3cqw);display:flex;gap:2.2cqw;align-items:flex-end;pointer-events:none}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:0 3cqw calc(env(safe-area-inset-bottom) + 3cqw);display:flex;flex-direction:column;gap:1.8cqw;align-items:stretch;pointer-events:none}
+#status{align-self:center;max-width:100%;background:var(--panel);border-radius:4cqw;padding:1.1cqw 3.4cqw;font:800 3cqw/1.3 Nunito,sans-serif;text-align:center;box-shadow:0 .6cqw 0 rgba(0,0,0,.2)}
+#units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8cqw;pointer-events:auto}
+.uc{position:relative;border:.6cqw solid transparent;border-radius:3.2cqw;background:linear-gradient(#2c4f8a,#1c2f5c);padding:.8cqw .8cqw 1.4cqw;color:#fff;cursor:pointer;box-shadow:0 .8cqw 0 rgba(0,0,0,.25);min-height:44px;text-align:center;transition:transform .15s,opacity .2s,border-color .2s}
+.uc:active{transform:translateY(.6cqw)}.uc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.uc img{display:block;width:100%;aspect-ratio:5/4;object-fit:contain;pointer-events:none}
+.uc .ph{display:grid;place-items:center;width:100%;aspect-ratio:5/4;font:400 7cqw 'Lilita One',sans-serif;opacity:.6}
+.uc b{display:block;font:400 3.1cqw 'Lilita One',sans-serif;line-height:1.1;margin-top:.2cqw}
+.uc .ub{height:1.3cqw;margin:.7cqw .6cqw 0;border-radius:1cqw;background:rgba(0,0,0,.45);overflow:hidden}.uc .ub i{display:block;height:100%;background:linear-gradient(#8fd0ff,#2f86ff);transition:width .35s}
+.uc .uh{position:absolute;top:1cqw;right:1.4cqw;font:900 2.4cqw Nunito,sans-serif;text-shadow:0 .2cqw 0 rgba(0,0,0,.6)}
+.uc.sel{border-color:var(--gold);background:linear-gradient(#4a6fb0,#2a447e);transform:translateY(-1.2cqw)}
+.uc.lock,.uc.off{opacity:.55}.uc.dead{filter:grayscale(1);opacity:.4;cursor:default}
+.uc.dead::after{content:"";position:absolute;inset:18% 26%;background:linear-gradient(45deg,transparent 45%,#ff5a4a 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#ff5a4a 45% 55%,transparent 55%)}
 .btns{position:absolute;left:3cqw;top:calc(env(safe-area-inset-top) + 55cqw);display:flex;flex-direction:column;gap:1.8cqw;pointer-events:auto}
-#joy{position:absolute;left:5cqw;bottom:calc(env(safe-area-inset-bottom) + 30cqw);width:30cqw;height:30cqw;border-radius:50%;touch-action:none;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1);--f:1;background:conic-gradient(#ffc83d calc(var(--f)*1turn),rgba(255,255,255,.15) 0);padding:1.2cqw}
+#joy{position:absolute;left:5cqw;bottom:calc(env(safe-area-inset-bottom) + 40cqw);width:30cqw;height:30cqw;border-radius:50%;touch-action:none;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1);--f:1;background:conic-gradient(#ffc83d calc(var(--f)*1turn),rgba(255,255,255,.15) 0);padding:1.2cqw}
 #joy.hide{opacity:0;transform:scale(.6);pointer-events:none}#joy.empty{filter:grayscale(1);opacity:.55}
 #jbase{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(22,16,44,.35),rgba(22,16,44,.72));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.18)}
 #jknob{position:absolute;left:50%;top:50%;width:13cqw;height:13cqw;margin:-6.5cqw 0 0 -6.5cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#cfd8ff 60%,#93a3e6);box-shadow:0 1cqw 0 rgba(0,0,0,.3);pointer-events:none}
-#aimb{position:absolute;right:4cqw;bottom:calc(env(safe-area-inset-bottom) + 30cqw);width:19cqw;height:19cqw;min-width:56px;min-height:56px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#ffe377,#ffa51c);color:#4a2000;box-shadow:0 1.2cqw 0 #b45f06,0 2cqw 3cqw rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw;font:400 3.4cqw 'Lilita One',sans-serif;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#aimb{position:absolute;right:4cqw;bottom:calc(env(safe-area-inset-bottom) + 41cqw);width:19cqw;height:19cqw;min-width:56px;min-height:56px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#ffe377,#ffa51c);color:#4a2000;box-shadow:0 1.2cqw 0 #b45f06,0 2cqw 3cqw rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw;font:400 3.4cqw 'Lilita One',sans-serif;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
 #aimb svg{width:50%;height:50%}#aimb.hide{opacity:0;transform:scale(.5);pointer-events:none}#aimb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #jlab{position:absolute;left:0;right:0;bottom:-5.2cqw;text-align:center;font:900 2.6cqw Nunito,sans-serif;text-shadow:0 .25cqw 0 rgba(0,0,0,.6);pointer-events:none}
 .ib{width:11cqw;height:11cqw;min-width:40px;min-height:40px;border-radius:3.2cqw;border:0;background:var(--panel);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 .7cqw 0 rgba(0,0,0,.25)}
@@ -137,7 +149,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
   <button id="aimb" class="hide" aria-label="Aim from behind the tank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span id="aiml">AIM</span></button>
   <div id="joy" class="hide"><div id="jbase"><div id="jknob"></div></div><div id="jlab">FUEL 100%</div></div>
   <div id="bottom">
-    <div id="card"><div class="hint">Get ready…</div></div>
+    <div id="status">Get ready…</div>
+    <div id="units"></div>
   </div>
   <div id="title" class="ov">
     <div class="logo"><span>TANK</span><span>CLASH</span></div>
@@ -759,7 +772,7 @@ function floatText(p,txt,cls){const s=toScreen(p),e=document.createElement('div'
 
 function resetMatch(){
   timers=[];projs.forEach(p=>scene.remove(p.mesh));projs=[];clearFx();hidePreview();
-  resetTPS();resetWorld();spawnTanks();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
+  resetTPS();resetWorld();spawnTanks();buildUnitCards();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
   stats={shots:0,hits:0,dealt:0,taken:0,start:0};
   aim.dragging=false;updHUD();
 }
@@ -1156,15 +1169,35 @@ function updHUD(){
     $(pip).querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('dead',!!ts[i]&&!ts[i].alive));
   }
 }
+// Unit cards: one per player tank, with a rendered portrait; tap to switch units.
+const THUMBS=(()=>{const out={};try{const W2=200,H2=160,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W2,H2,false);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8a6a4a,.85));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(-3,6,5);sc.add(dl);
+  const cam=new THREE.PerspectiveCamera(28,W2/H2,.1,60);cam.position.set(3.6,2.7,4.2);cam.lookAt(0,.45,0);
+  for(const cls of Object.keys(CLASSES)){const v=makeTank(cls,0);v.body.rotation.y=.35;v.turret.rotation.y=.35;v.pivot.rotation.x=-Math.min(40,CLASSES[cls].defAngle)*.6*DEG;
+    sc.add(v.root);r.render(sc,cam);out[cls]=r.domElement.toDataURL('image/png');sc.remove(v.root);}
+  r.dispose();if(r.forceContextLoss)r.forceContextLoss();}catch(e){}return out;})();
+function buildUnitCards(){
+  const mine=tanks.filter(t=>t.team===0);
+  $('#units').innerHTML=mine.map((t,i)=>`<button class="uc" data-i="${i}" aria-label="${t.c.name} tank">${THUMBS[t.cls]?`<img src="${THUMBS[t.cls]}" alt="">`:`<span class="ph">${t.c.name[0]}</span>`}<span class="uh">${t.hp}</span><b>${t.c.name}</b><div class="ub"><i style="width:100%"></i></div></button>`).join('');
+  unitKey='';
+}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('.uc');if(!b)return;initAudio();const t=tanks.filter(t=>t.team===0)[+b.dataset.i];
+  if(!t||!t.alive||state!=='player')return;if(select(t))focusTank(t);});
+let unitKey='';
+function syncUnits(){
+  const mine=tanks.filter(t=>t.team===0);const key=state+'|'+(selected?selected.cls:'')+'|'+(turnTank?turnTank.cls:'')+'|'+mine.map(t=>t.hp).join(',');
+  if(key===unitKey)return;unitKey=key;const els=$('#units').children;
+  mine.forEach((t,i)=>{const el=els[i];if(!el)return;el.classList.toggle('sel',t===selected&&state==='player');el.classList.toggle('dead',!t.alive);
+    el.classList.toggle('lock',!!turnTank&&t!==turnTank&&t.alive);el.classList.toggle('off',state!=='player'&&t.alive);
+    el.querySelector('.uh').textContent=t.hp;el.querySelector('.ub i').style.width=t.hp/t.c.hp*100+'%';});
+}
 function setCard(msg){
-  const card=$('#card');
-  if(msg){card.innerHTML=`<div class="hint">${msg}</div>`;return;}
-  if(state==='player'&&selected){const c=selected.c;
-    card.innerHTML=`<h3>${c.name} <em>${c.weapon}</em></h3><div class="chips"><span class="chip">HP <b>${selected.hp}/${c.hp}</b></span><span class="chip">DMG <b>${c.dmg}${c.shots>1?' ×2':''}</b></span><span class="chip">Blast <b>${c.rLab}</b></span><span class="chip">Range <b>${c.mLab}</b></span></div>
-    <div class="hint sub">${view.dir===1?'Drag down to pull, sideways to turn. Release to fire.':turnTank?'Drive on with the joystick, or drag back from the tank to fire.':'Joystick drives. Drag back from the tank to fire.'}</div>`;}
-  else if(state==='player')card.innerHTML=`<div class="hint">Tap one of your tanks to take the shot.</div><div class="hint sub">Each turn, one tank fires. Any survivor can fire again later.</div>`;
-  else if(state==='enemy')card.innerHTML=`<div class="hint">${ai&&ai.phase==='drive'?'Enemy '+ai.mover.c.name+' is moving…':ai&&ai.phase==='aim'?'Enemy '+ai.plan.sh.c.name+' is aiming…':'Enemy is choosing a tank…'}</div>`;
-  else if(state==='firing')card.innerHTML=`<div class="hint">Incoming…</div>`;
+  const card=$('#status');
+  if(msg){card.textContent=msg;return;}
+  if(state==='player'&&selected)card.textContent=view.dir===1?'Drag down to pull, sideways to turn. Release to fire.':`${selected.c.name}: ${turnTank?'drive on, or drag from the tank to fire':'joystick drives · drag from the tank to fire'}`;
+  else if(state==='player')card.textContent='Pick a unit below, or tap a tank.';
+  else if(state==='enemy')card.textContent=ai&&ai.phase==='drive'?'Enemy '+ai.mover.c.name+' is moving…':ai&&ai.phase==='aim'?'Enemy '+ai.plan.sh.c.name+' is aiming…':'Enemy is choosing a tank…';
+  else if(state==='firing')card.textContent='Incoming…';
 }
 let angleShown=false;
 function syncUI(){
@@ -1285,7 +1318,7 @@ function frame(now){
   updProjs(dt);updFx(dt);updObjFx(dt);updTanks(dt);updCamera(rdt);updTPS(rdt);
   const dp=dustGeo.attributes.position.array;for(let i=0;i<dustN;i++){dp[i*3]+=dt*(.25+Math.sin(clock+i)*.1);dp[i*3+1]+=Math.sin(clock*1.3+i)*dt*.05;if(dp[i*3]>HX)dp[i*3]=-HX;}dustGeo.attributes.position.needsUpdate=true;
   TILES.material.opacity=.38+Math.sin(clock*4)*.08;
-  syncUI();if(++miniF%3===0)drawMini();
+  syncUI();syncUnits();if(++miniF%3===0)drawMini();
   renderer.render(scene,curCam());
 }
 // first shot made → tutorial hint retires
