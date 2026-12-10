@@ -8,8 +8,11 @@ A 1v1 turn-based tank shooter prototype in one HTML file, built with Three.js r1
 - `build.js` inlines Three.js into `../tank-duel.html`:
   `npm i three@0.160.0 --prefix tank-duel && node tank-duel/build.js`
 
-Controls: drag to aim. Hold the scope button to zoom (a quick tap toggles a zoom lock). FIRE shoots.
-Desktop: mouse drag or WASD/arrow keys to aim, right mouse or Shift to zoom, Space to fire.
+Controls: drag to aim, hold the ◀ ▶ buttons to drive (limited fuel per turn), FIRE shoots.
+Desktop: mouse drag or arrow keys to aim, A/D to drive, Space to fire.
 
-Tuning values are in the `CFG` object at the top of the script: aim time, shell speed, gravity, damage per zone, AI accuracy and FOV.
+Wind: a new random wind (0–10, left or right) every round pushes shells sideways, so aim into it.
+Movement: driving 3+ units in a turn makes the bot's shot less accurate. The bot also repositions on some turns.
+
+Tuning values are in the `CFG` object at the top of the script: aim time, shell speed, gravity, damage per zone, AI accuracy, FOV, move budget/speed, wind strength and drive bounds.
 Progress (coins, trophies, upgrades) is saved in `localStorage`.
