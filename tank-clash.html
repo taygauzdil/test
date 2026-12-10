@@ -694,7 +694,7 @@ function drawPreview(t,yaw,pitchDeg,power,opts){
   shots.forEach((s,k)=>{const tr=trace(s.p0,s.v0,t,true);paths.push(tr);
     let pts=tr.pts;if(opts.partial)pts=pts.slice(0,Math.max(3,Math.floor(pts.length*opts.partial)));
     if(opts.lead)pts=pts.slice(0,Math.ceil(opts.lead*48)+1);
-    for(let i=1;i<pts.length&&n<300;i++){_mtx.makeTranslation(pts[i].x,pts[i].y,pts[i].z);DOTS.setMatrixAt(n,_mtx);
+    for(let i=2;i<pts.length&&n<300;i+=2){_mtx.makeTranslation(pts[i].x,pts[i].y,pts[i].z);DOTS.setMatrixAt(n,_mtx);
       const fade=opts.partial||opts.lead?1-i/pts.length:1;_col.set(opts.color||(k?0xffe39a:0xffffff)).multiplyScalar(.55+.45*fade);DOTS.setColorAt(n,_col);n++;}});
   DOTS.count=n;DOTS.instanceMatrix.needsUpdate=true;if(DOTS.instanceColor)DOTS.instanceColor.needsUpdate=true;
   const h=paths[0].hit;
