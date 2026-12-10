@@ -61,6 +61,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
 #joy.hide{opacity:0;transform:scale(.6);pointer-events:none}#joy.empty{filter:grayscale(1);opacity:.55}
 #jbase{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(22,16,44,.35),rgba(22,16,44,.72));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.18)}
 #jknob{position:absolute;left:50%;top:50%;width:13cqw;height:13cqw;margin:-6.5cqw 0 0 -6.5cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#cfd8ff 60%,#93a3e6);box-shadow:0 1cqw 0 rgba(0,0,0,.3);pointer-events:none}
+#aimb{position:absolute;right:4cqw;bottom:calc(env(safe-area-inset-bottom) + 30cqw);width:19cqw;height:19cqw;min-width:56px;min-height:56px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#ffe377,#ffa51c);color:#4a2000;box-shadow:0 1.2cqw 0 #b45f06,0 2cqw 3cqw rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw;font:400 3.4cqw 'Lilita One',sans-serif;transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#aimb svg{width:50%;height:50%}#aimb.hide{opacity:0;transform:scale(.5);pointer-events:none}#aimb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #jlab{position:absolute;left:0;right:0;bottom:-5.2cqw;text-align:center;font:900 2.6cqw Nunito,sans-serif;text-shadow:0 .25cqw 0 rgba(0,0,0,.6);pointer-events:none}
 .ib{width:11cqw;height:11cqw;min-width:40px;min-height:40px;border-radius:3.2cqw;border:0;background:var(--panel);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 .7cqw 0 rgba(0,0,0,.25)}
 .ib svg{width:55%;height:55%}.ib:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -132,6 +134,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
   </div>
   <div id="pow"><span id="powt">70%</span><div class="pb"><i id="powb"></i></div></div>
   <div id="banner"></div>
+  <button id="aimb" class="hide" aria-label="Aim from behind the tank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span id="aiml">AIM</span></button>
   <div id="joy" class="hide"><div id="jbase"><div id="jknob"></div></div><div id="jlab">FUEL 100%</div></div>
   <div id="bottom">
     <div id="card"><div class="hint">Get ready…</div></div>
@@ -145,7 +148,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
     <ol class="how">
       <li>Tap one of your blue tanks.</li>
       <li>Drive it with the joystick (fuel lasts one turn). The camera zooms in on it.</li>
-      <li>Drag back from the tank: direction aims, distance sets power. Only the start of the arc shows, so judge the rest.</li>
+      <li>Drag from the tank (or press AIM): the camera drops behind it. Drag down for power, sideways to turn. Only the start of the arc shows, so judge the rest.</li>
       <li>Slide the angle bar on the right to raise or flatten the arc.</li>
       <li>Release to fire. Drag the map to look around, pinch or scroll to zoom.</li>
     </ol>
@@ -634,7 +637,7 @@ const AIMZ=1.55;
 let W=1,Hh=1,viewH=25,asp=.5625;
 function layout(){W=gameEl.clientWidth;Hh=gameEl.clientHeight;renderer.setSize(W,Hh,false);
   asp=W/Hh;viewH=11/asp;camera.left=-viewH*asp/2;camera.right=viewH*asp/2;camera.top=viewH/2;camera.bottom=-viewH/2;
-  CAM.zMin=Math.min(viewH*asp/(HX*2+1.2),viewH*.72/((HZ*2+1.5)*Math.sin(CAM.el)));camera.updateProjectionMatrix();}
+  CAM.zMin=Math.min(viewH*asp/(HX*2+1.2),viewH*.72/((HZ*2+1.5)*Math.sin(CAM.el)));camera.updateProjectionMatrix();pcam.aspect=asp;pcam.updateProjectionMatrix();}
 window.addEventListener('resize',layout);
 function clampPan(v){const z=CAM.uzoom*CAM.zoom,hw=viewH*asp/2/z,hl=viewH/2/z/Math.sin(CAM.el)*.8;
   const lx=Math.max(0,HX+.6-hw),lz=Math.max(0,HZ+1.2-hl);v.x=clamp(v.x,-lx,lx);v.z=clamp(v.z,-lz,lz);v.y=0;return v;}
@@ -647,8 +650,30 @@ function placeCamera(){
   camera.zoom=CAM.uzoom*CAM.zoom*(1+CAM.kick);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   sun.position.set(t.x-9,22,t.z+7);sun.target.position.set(t.x,0,t.z);
 }
+// Third-person aim camera: a perspective camera that swoops from the map view to behind the selected tank.
+const pcam=new THREE.PerspectiveCamera(52,1,.1,220);
+const view={k:0,dir:0,t:null};
+const curCam=()=>view.k>0?pcam:camera;
+function enterTPS(t){if(!t)return;view.t=t;if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}sfx('blip');setCard();}
+function exitTPS(){if(view.k>0)view.dir=-1;setCard();}
+function resetTPS(){view.k=0;view.dir=0;view.t=null;}
+const _po=new V3(),_pl=new V3(),_to=new V3(),_tl=new V3();
+function updTPS(dt){
+  if(!view.dir&&!view.k)return;
+  view.k=clamp(view.k+view.dir*dt/.5,0,1);if(view.k===0){view.dir=0;return;}
+  const t=view.t,y=t.yaw,dx=Math.sin(y),dz=Math.cos(y);
+  _to.set(t.pos.x-dx*5.6,t.pos.y+3.3,t.pos.z-dz*5.6);_tl.set(t.pos.x+dx*12,t.pos.y-.2,t.pos.z+dz*12);
+  // pose that matches the current map view, so the swoop starts where the eye already is
+  const tgt=CAM.pan,dist=(viewH/camera.zoom)/2/Math.tan(pcam.fov*DEG/2),ce=Math.cos(CAM.el);
+  _po.set(tgt.x+Math.sin(CAM.orb)*ce*dist,tgt.y+Math.sin(CAM.el)*dist,tgt.z+Math.cos(CAM.orb)*ce*dist);_pl.copy(tgt);
+  const e=view.k*view.k*(3-2*view.k);
+  pcam.position.lerpVectors(_po,_to,e);const look=_pl.clone().lerp(_tl,e);pcam.lookAt(look);
+  if(CAM.shake>.002){pcam.translateX((Math.random()-.5)*CAM.shake*.5);pcam.translateY((Math.random()-.5)*CAM.shake*.5);}
+  pcam.updateMatrixWorld();pcam.matrixWorldInverse.copy(pcam.matrixWorld).invert();
+  if(view.dir===1)focus(t.pos.x+dx*6,t.pos.z+dz*6,true); // keeps shadows centred ahead of the tank
+}
 const _sv=new V3();
-function toScreen(v){_sv.copy(v).project(camera);return {x:(_sv.x+1)/2*W,y:(1-_sv.y)/2*Hh};}
+function toScreen(v){_sv.copy(v).project(curCam());return {x:(_sv.x+1)/2*W,y:(1-_sv.y)/2*Hh,behind:_sv.z>1};}
 
 /* ================= GAME STATE ================= */
 let state='title', selected=null, projs=[], timers=[], turnTimer=TURN_TIME, pending=0, ai=null, timeScale=1, slowT=0, elapsed=0, stats=null, firstTurn=true, turnSide=0, turnTank=null, fuel=0;
@@ -659,7 +684,7 @@ function floatText(p,txt,cls){const s=toScreen(p),e=document.createElement('div'
 
 function resetMatch(){
   timers=[];projs.forEach(p=>scene.remove(p.mesh));projs=[];clearFx();hidePreview();
-  spawnTanks();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
+  resetTPS();spawnTanks();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
   stats={shots:0,hits:0,dealt:0,taken:0,start:0};
   aim.dragging=false;updHUD();
 }
@@ -669,7 +694,7 @@ function startMatch(){
   after(1.7,startPlayerTurn);
 }
 function startPlayerTurn(){
-  state='player';turnSide=0;turnTank=null;fuel=0;CAM.zGoal=1;turnTimer=TURN_TIME;selected=null;ai=null;showTiles(null);
+  state='player';turnSide=0;turnTank=null;fuel=0;CAM.zGoal=1;resetTPS();turnTimer=TURN_TIME;selected=null;ai=null;showTiles(null);
   const me=alive(0);focus(me.reduce((a,t)=>a+t.pos.x,0)/me.length*.5,me.reduce((a,t)=>a+t.pos.z,0)/me.length-5.5,true);
   tanks.forEach(t=>t.ringMode=t.alive&&t.team===0?'selectable':'none');
   banner('YOUR TURN','blue');sfx('turn');setCard();updHUD();
@@ -686,7 +711,7 @@ function select(t,snap){
   if(turnTank&&t!==turnTank){floatText(new V3(t.pos.x,t.pos.y+1.4,t.pos.z),'Your '+turnTank.c.name+' moved — it fires this turn','miss');return false;}
   if(selected===t)return true;selected=t;sfx('blip');
   if(!turnTank)fuel=t.c.move;
-  CAM.zGoal=AIMZ;focusTank(t);if(snap)snapCamera(); // close-up camera for driving and aiming
+  CAM.zGoal=AIMZ;focusTank(t);if(snap)snapCamera();if(view.dir===1)view.t=t; // close-up camera for driving and aiming
   aim.yaw=t.mem.yaw;aim.power=t.mem.power;aim.pitchDeg=t.mem.pitch;
   tanks.forEach(o=>o.ringMode=o.alive&&o.team===0?(o===t?'selected':'selectable'):'none');
   t.aimYaw=aim.yaw;t.aimPitch=aim.pitchDeg*DEG;drawAngle();setCard();refreshPreview();return true;
@@ -703,7 +728,7 @@ function refreshPreview(){
   drawPreview(selected,aim.yaw,aim.pitchDeg,aim.power,{lead:.16}); // only the first 0.16 s of the arc
 }
 function fire(t,yaw,pitchDeg,power){
-  const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;
+  const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;exitTPS();
   t.aimYaw=t.yaw=yaw;t.aimPitch=t.pitch=pitchDeg*DEG;t.turret.rotation.y=yaw;t.pivot.rotation.x=-t.pitch;
   tanks.forEach(o=>o.ringMode=o===t?(side?'enemy':'selected'):'none');
   const shots=computeShots(t,yaw,pitchDeg,power);pending=shots.length;
@@ -874,6 +899,7 @@ const ptrs=new Map();let gest=null;
 canvas.addEventListener('pointerdown',e=>{
   initAudio();if(state==='title')return;
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(state==='player'&&selected&&view.dir===1){if(ptrs.size===1){gest={type:'aim'};aim.dragging=true;aim.pid=e.pointerId;aim.active=false;aim.moved=false;aim.dx=e.clientX;aim.dy=e.clientY;aim.start={yaw:aim.yaw,power:aim.power};}return;}
   if(ptrs.size===2&&!aim.dragging){const [a,b]=[...ptrs.values()];gest={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:CAM.uzoom};return;}
   if(ptrs.size>1)return;
   if(state==='player'){const hit=tankAt(e);
@@ -892,7 +918,7 @@ canvas.addEventListener('pointermove',e=>{
 const endDrag=(e,cancel)=>{if(!aim.dragging||e.pointerId!==aim.pid)return;aim.dragging=false;gest=null;bands.forEach(b=>b.visible=false);pouch.visible=false;
   if(state!=='player'||!selected)return;
   if(aim.active&&!cancel){fire(selected,aim.yaw,aim.pitchDeg,aim.power);}
-  else{aim.yaw=aim.start.yaw;aim.power=aim.start.power;refreshPreview();}};
+  else{aim.power=aim.start.power;selected.mem.yaw=aim.yaw;refreshPreview();}}; // cancel keeps the new heading
 function ptrUp(e,cancel){
   ptrs.delete(e.pointerId);
   if(!gest)return;
@@ -905,14 +931,13 @@ function ptrUp(e,cancel){
 canvas.addEventListener('pointerup',e=>ptrUp(e,false));
 canvas.addEventListener('pointercancel',e=>ptrUp(e,true));
 function handleTap(e){}
+// Sling from behind: drag down = pull back (power), drag sideways = turn (pull left, shoot right).
 function dragUpdate(e){
-  const t=selected,r=canvas.getBoundingClientRect(),s=toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z));
-  const dpx=Math.hypot(e.clientX-r.left-s.x,e.clientY-r.top-s.y),wp=pointerWorld(e,t.pos.y+.45);if(!wp)return;
-  const vx=t.pos.x-wp.x,vz=t.pos.z-wp.z,mp=maxPx();
-  if(!aim.moved&&Math.hypot(e.clientX-aim.dx,e.clientY-aim.dy)>10)aim.moved=true; // a plain tap never fires
-  if(aim.moved&&dpx>DEAD){aim.active=true;aim.yaw=Math.atan2(vx,vz);aim.power=.3+.7*clamp((dpx-DEAD)/(mp-DEAD),0,1);
-    const k=Math.min(1,mp/dpx);aim.pull.set(t.pos.x-vx*k,t.pos.y+.45,t.pos.z-vz*k);}
-  else aim.active=false;
+  const dx=e.clientX-aim.dx,dy=e.clientY-aim.dy,mp=maxPx();
+  if(!aim.moved&&Math.hypot(dx,dy)>10){aim.moved=true;enterTPS(selected);} // a plain tap never fires
+  if(!aim.moved)return;
+  aim.yaw=aim.start.yaw+dx*.0055;
+  aim.active=dy>DEAD;if(aim.active)aim.power=.3+.7*clamp((dy-DEAD)/(mp-DEAD),0,1);
   refreshPreview();
 }
 // angle bar
@@ -966,7 +991,9 @@ function updJoyDrive(dt){
   if(joy.pid===null){jx=(keys.d?1:0)-(keys.a?1:0);jy=(keys.s?1:0)-(keys.w?1:0);}
   const mag=Math.min(1,Math.hypot(jx,jy)),t=selected;
   const can=state==='player'&&t&&fuel>0&&!aim.dragging&&(!turnTank||turnTank===t);
+  if(can&&mag>=.18&&view.dir===1){exitTPS();}
   if(!can||mag<.18){engine(0);return;}
+  if(view.dir===1)exitTPS(); // driving returns to the map view
   const want=Math.atan2(jx,jy),diff=((want-t.heading+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const turn=Math.sign(diff)*Math.min(Math.abs(diff),dt*2.6);t.heading+=turn;
   const sp=t.c.drive*mag*Math.max(0,Math.cos(diff))*(Math.abs(diff)>1.2?0:1);
@@ -998,7 +1025,7 @@ function setCard(msg){
   if(msg){card.innerHTML=`<div class="hint">${msg}</div>`;return;}
   if(state==='player'&&selected){const c=selected.c;
     card.innerHTML=`<h3>${c.name} <em>${c.weapon}</em></h3><div class="chips"><span class="chip">HP <b>${selected.hp}/${c.hp}</b></span><span class="chip">DMG <b>${c.dmg}${c.shots>1?' ×2':''}</b></span><span class="chip">Blast <b>${c.rLab}</b></span><span class="chip">Range <b>${c.mLab}</b></span></div>
-    <div class="hint sub">${turnTank?'Drive on with the joystick, or drag back from the tank to fire.':'Joystick drives. Drag back from the tank to fire.'}</div>`;}
+    <div class="hint sub">${view.dir===1?'Drag down to pull, sideways to turn. Release to fire.':turnTank?'Drive on with the joystick, or drag back from the tank to fire.':'Joystick drives. Drag back from the tank to fire.'}</div>`;}
   else if(state==='player')card.innerHTML=`<div class="hint">Tap one of your tanks to take the shot.</div><div class="hint sub">Each turn, one tank fires. Any survivor can fire again later.</div>`;
   else if(state==='enemy')card.innerHTML=`<div class="hint">${ai&&ai.phase==='drive'?'Enemy '+ai.mover.c.name+' is moving…':ai&&ai.phase==='aim'?'Enemy '+ai.plan.sh.c.name+' is aiming…':'Enemy is choosing a tank…'}</div>`;
   else if(state==='firing')card.innerHTML=`<div class="hint">Incoming…</div>`;
@@ -1006,6 +1033,7 @@ function setCard(msg){
 let angleShown=false;
 function syncUI(){
   const want=state==='player'&&!!selected;if(want!==angleShown){angleShown=want;$('#angle').classList.toggle('hide',!want);}
+  $('#aimb').classList.toggle('hide',!want);$('#aiml').textContent=view.dir===1?'MAP':'AIM';
   const jw=want&&(!turnTank||turnTank===selected);joyEl.classList.toggle('hide',!jw);
   if(jw){const f=selected?fuel/selected.c.move:0;joyEl.style.setProperty('--f',f.toFixed(3));joyEl.classList.toggle('empty',fuel<=0);$('#jlab').textContent=fuel>0?`FUEL ${Math.round(f*100)}%`:'OUT OF FUEL';}
   const tu=$('#turn');
@@ -1020,7 +1048,7 @@ function syncUI(){
     const cancel=aim.dragging&&!aim.active;$('#powt').textContent=cancel?'Release to cancel':`POWER ${Math.round(aim.power*100)}%`;
     $('#powb').style.width=aim.power*100+'%';
     if(aim.dragging&&aim.active){const a1=muzzle(t,aim.yaw,0,0);const side=new V3(Math.cos(aim.yaw),0,-Math.sin(aim.yaw)).multiplyScalar(t.c.hx*.9);
-      const base=new V3(t.pos.x,t.pos.y+.55,t.pos.z);
+      const base=new V3(t.pos.x,t.pos.y+.55,t.pos.z),pf=.6+(aim.power-.3)/.7*2.2;aim.pull.set(t.pos.x-Math.sin(aim.yaw)*pf,t.pos.y+.5,t.pos.z-Math.cos(aim.yaw)*pf);
       bandMat.color.setHSL(lerp(.33,0,(aim.power-.3)/.7),1,.55);
       stretch(bands[0],base.clone().add(side),aim.pull);stretch(bands[1],base.clone().sub(side),aim.pull);bands.forEach(b=>b.visible=true);
       pouch.position.copy(aim.pull);pouch.visible=true;void a1;}
@@ -1056,9 +1084,11 @@ function drawMini(){
   g.fillStyle='#ffe066';for(const p of projs){g.beginPath();g.arc(X(p.mesh.position.x),Z(p.mesh.position.z),2,0,7);g.fill();}
   // camera view footprint on the ground
   g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.3;g.beginPath();
+  if(view.k>0&&view.t){const t=view.t,x=X(t.pos.x),z=Z(t.pos.z);for(const a of [-.45,.45]){g.moveTo(x,z);g.lineTo(X(t.pos.x+Math.sin(t.yaw+a)*30),Z(t.pos.z+Math.cos(t.yaw+a)*30));}g.stroke();return;}
   [[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([a,b],i)=>{_ndc.set(a,b);ray.setFromCamera(_ndc,camera);gplane.constant=0;const o=new V3();if(ray.ray.intersectPlane(gplane,o)){i?g.lineTo(X(o.x),Z(o.z)):g.moveTo(X(o.x),Z(o.z));}});
   g.closePath();g.stroke();
 }
+$('#aimb').addEventListener('click',()=>{if(state!=='player'||!selected)return;view.dir===1?exitTPS():enterTPS(selected);});
 $('#mute').addEventListener('click',()=>{initAudio();muted=!muted;$('#mwave').style.display=muted?'none':'';$('#mx').style.display=muted?'':'none';});
 
 /* ================= DUST ================= */
@@ -1091,7 +1121,7 @@ function updTanks(dt){
     if(!t.alive){t.smokeT-=dt;if(t.smokeT<=0){t.smokeT=.16;_lp.set(t.pos.x+R(-.2,.2),t.pos.y+.75,t.pos.z+R(-.2,.2));
       puff(_lp,{lit:true,color:0x3d3936,size:.18,grow:3,life:2.2,op:.65,vel:new V3(.25,1.1,-.1),drag:.4});
       if(Math.random()<.6)puff(_lp,{color:Math.random()<.5?0xff8a1c:0xffc83d,size:.14,grow:.6,life:.3,op:.9,add:true,vel:new V3(0,1.2,0)});}}
-    if(t.alive){const s=toScreen(_lp.set(t.pos.x,t.pos.y+t.c.hy+.55,t.pos.z));t.label.style.transform=`translate(${s.x.toFixed(1)}px,${(s.y-12).toFixed(1)}px) translate(0,-100%)`;}
+    if(t.alive){const s=toScreen(_lp.set(t.pos.x,t.pos.y+t.c.hy+.55,t.pos.z));t.label.style.visibility=s.behind?'hidden':'';t.label.style.transform=`translate(${s.x.toFixed(1)}px,${(s.y-12).toFixed(1)}px) translate(0,-100%)`;}
   }
 }
 function updCamera(dt){
@@ -1113,14 +1143,14 @@ function frame(now){
   const dt=rdt*timeScale;clock+=rdt;
   for(let i=timers.length-1;i>=0;i--){if(i>=timers.length)continue;timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f();}}
   if(state!=='title'&&state!=='over'&&state!=='intro')elapsed+=rdt;
-  if(state==='player'){turnTimer-=rdt;if(turnTimer<=0){aim.dragging=false;hidePreview();state='firing';ai=null;showTiles(null);bands.forEach(b=>b.visible=false);pouch.visible=false;gest=null;banner("TIME'S UP",'red');firstTurn=false;after(1.2,()=>{if(state==='firing')startEnemyTurn();});}}
+  if(state==='player'){turnTimer-=rdt;if(turnTimer<=0){aim.dragging=false;hidePreview();state='firing';ai=null;showTiles(null);exitTPS();bands.forEach(b=>b.visible=false);pouch.visible=false;gest=null;banner("TIME'S UP",'red');firstTurn=false;after(1.2,()=>{if(state==='firing')startEnemyTurn();});}}
   if(state==='enemy')updAI(dt);
   updJoyDrive(dt);
-  updProjs(dt);updFx(dt);updTanks(dt);updCamera(rdt);
+  updProjs(dt);updFx(dt);updTanks(dt);updCamera(rdt);updTPS(rdt);
   const dp=dustGeo.attributes.position.array;for(let i=0;i<dustN;i++){dp[i*3]+=dt*(.25+Math.sin(clock+i)*.1);dp[i*3+1]+=Math.sin(clock*1.3+i)*dt*.05;if(dp[i*3]>HX)dp[i*3]=-HX;}dustGeo.attributes.position.needsUpdate=true;
   TILES.material.opacity=.38+Math.sin(clock*4)*.08;
   syncUI();if(++miniF%3===0)drawMini();
-  renderer.render(scene,camera);
+  renderer.render(scene,curCam());
 }
 // first shot made → tutorial hint retires
 const _fire=fire;fire=function(t,...a){if(t.team===0)firstTurn=false;return _fire(t,...a);};
