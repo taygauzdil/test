@@ -800,7 +800,7 @@ function moveSelected(idx){
 function refreshPreview(){
   if(state!=='player'||!selected){hidePreview();return;}
   selected.aimPitch=aim.pitchDeg*DEG;selected.aimYaw=aim.yaw;
-  const ep=effPitch();selected.aimPitch=ep*DEG;drawPreview(selected,aim.yaw,ep,aim.power,{lead:.16}); // only the first 0.16 s of the arc
+  const ep=effPitch();selected.aimPitch=ep*DEG;drawPreview(selected,aim.yaw,ep,aim.power,{lead:.36}); // only the first part of the arc
 }
 function fire(t,yaw,pitchDeg,power){
   const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;exitTPS();
@@ -1109,10 +1109,11 @@ jbase.addEventListener('pointerup',joyEnd);jbase.addEventListener('pointercancel
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 function blockedAt(t,x,z){const rr=Math.min(t.c.hx,t.c.hz)+.15;
   if(Math.abs(x)>HX-rr-.15||Math.abs(z)>HZ-rr-.15)return true;
-  for(const c of cols){if(c.base||c.nomove)continue;if(c.k==='b'?rectD(x,z,c.mn.x,c.mn.z,c.mx.x,c.mx.z)<rr:Math.hypot(x-c.c.x,z-c.c.z)<c.r+rr*.8)return true;}
+  for(const c of cols){if(c.base||c.nomove)continue;if(c.k==='b'?rectD(x,z,c.mn.x,c.mn.z,c.mx.x,c.mx.z)<rr:Math.hypot(x-c.c.x,z-c.c.z)<c.r+rr*.8)return c.obj||true;} // returns the object in the way, so it can be rammed
   for(const o of tanks){if(o!==t&&rectD(x,z,o.mn.x,o.mn.z,o.mx.x,o.mx.z)<rr+.05)return true;}
   return false;}
 let engG=null,bumpT=0;
+const RAM={heavy:30,mortar:22,rocket:18,sniper:12};
 function engine(level){if(!AC)return;if(!engG){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=46;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;
   engG=AC.createGain();engG.gain.value=0;o.connect(f);f.connect(engG);engG.connect(master);o.start();engG.osc=o;}
   engG.gain.setTargetAtTime(muted?0:level*.17,AC.currentTime,.08);engG.osc.frequency.setTargetAtTime(46+level*22,AC.currentTime,.1);}
@@ -1130,7 +1131,11 @@ function updJoyDrive(dt){
   const sp=t.c.drive*mag*Math.max(0,Math.cos(diff))*(Math.abs(diff)>1.2?0:1);
   let step=Math.min(sp*dt,fuel);const hx=Math.sin(t.heading),hz=Math.cos(t.heading);
   let nx=t.pos.x+hx*step,nz=t.pos.z+hz*step,moved=0;
-  if(step>0){if(!blockedAt(t,nx,nz))moved=step;else if(!blockedAt(t,nx,t.pos.z)){nz=t.pos.z;moved=Math.abs(hx*step);}else if(!blockedAt(t,t.pos.x,nz)){nx=t.pos.x;moved=Math.abs(hz*step);}
+  const ahead=step>0?blockedAt(t,nx,nz):false;
+  if(ahead&&ahead!==true&&ahead.alive){bumpT-=dt;if(bumpT<=0){bumpT=.35; // ramming wears cover down
+    damageObj(ahead,RAM[t.cls],t.pos.clone().addScaledVector(new V3(hx,0,hz),-1));sfx('thud');t.knock.set(-hx*.08,0,-hz*.08);CAM.shake=Math.max(CAM.shake,.12);
+    for(let i=0;i<5;i++)puff(new V3(nx+hx*t.c.hz,t.pos.y+.3,nz+hz*t.c.hz),{lit:true,color:0xcdb58c,size:.18,grow:2,life:.8,op:.6,vel:new V3(R(-1,1),R(.5,1.2),R(-1,1)),drag:2});}}
+  if(step>0){if(!ahead)moved=step;else if(!blockedAt(t,nx,t.pos.z)){nz=t.pos.z;moved=Math.abs(hx*step);}else if(!blockedAt(t,t.pos.x,nz)){nx=t.pos.x;moved=Math.abs(hz*step);}
     else{bumpT-=dt;if(bumpT<=0){bumpT=.6;sfx('thud');t.knock.set(hx*.06,0,hz*.06);}}}
   if(moved>0){setPos(t,nx,nz);fuel=Math.max(0,fuel-moved);
     if(!turnTank){turnTank=t;tanks.forEach(o=>{if(o!==t&&o.ringMode==='selectable')o.ringMode='none';});setCard();}
