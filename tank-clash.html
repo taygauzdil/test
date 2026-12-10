@@ -691,7 +691,7 @@ function drawPreview(t,yaw,pitchDeg,power,opts){
   opts=opts||{};
   const shots=computeShots(t,yaw,pitchDeg,power);
   let n=0;const paths=[];
-  shots.forEach((s,k)=>{const tr=trace(s.p0,s.v0,t,true);paths.push(tr);
+  shots.forEach((s,k)=>{const tr=trace(s.p0,s.v0,t,true);paths.push(tr);if(k>0)return; // one aim line, even for the twin rockets
     let pts=tr.pts;if(opts.partial)pts=pts.slice(0,Math.max(3,Math.floor(pts.length*opts.partial)));
     if(opts.lead)pts=pts.slice(0,Math.ceil(opts.lead*48)+1);
     for(let i=2;i<pts.length&&n<300;i+=2){_mtx.makeTranslation(pts[i].x,pts[i].y,pts[i].z);DOTS.setMatrixAt(n,_mtx);
@@ -704,7 +704,7 @@ function drawPreview(t,yaw,pitchDeg,power,opts){
     marker.visible=true;marker.position.copy(h.p);marker.position.y+=.05;
     mkRing.scale.setScalar(t.c.radius);mkFill.scale.setScalar(t.c.radius);
     [mkRing,mkFill,mkDot].forEach(m=>m.material.color.setHex(colr));
-    if(paths[1]&&paths[1].hit.type!=='void'){marker2.visible=true;marker2.position.copy(paths[1].hit.p);marker2.position.y+=.05;}else marker2.visible=false;
+    marker2.visible=false;
   }else{marker.visible=false;marker2.visible=false;}
   prev={paths};
 }
@@ -1230,7 +1230,7 @@ function syncUI(){
     pw.style.left=s.x+'px';pw.style.top=(s.y-12-W*.17)+'px';
     const cancel=aim.dragging&&!aim.active;$('#powt').textContent=cancel?'Release to cancel':`POWER ${Math.round(aim.power*100)}%`;
     $('#powb').style.width=aim.power*100+'%';
-    if(aim.dragging&&aim.active){const a1=muzzle(t,aim.yaw,0,0);const side=new V3(Math.cos(aim.yaw),0,-Math.sin(aim.yaw)).multiplyScalar(t.c.hx*.9);
+    if(aim.dragging&&aim.active&&!view.k){const a1=muzzle(t,aim.yaw,0,0);const side=new V3(Math.cos(aim.yaw),0,-Math.sin(aim.yaw)).multiplyScalar(t.c.hx*.9);
       const base=new V3(t.pos.x,t.pos.y+.55,t.pos.z),pf=.6+(aim.power-.3)/.7*2.2;aim.pull.set(t.pos.x-Math.sin(aim.yaw)*pf,t.pos.y+.5,t.pos.z-Math.cos(aim.yaw)*pf);
       bandMat.color.setHSL(lerp(.33,0,(aim.power-.3)/.7),1,.55);
       stretch(bands[0],base.clone().add(side),aim.pull);stretch(bands[1],base.clone().sub(side),aim.pull);bands.forEach(b=>b.visible=true);
