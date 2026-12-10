@@ -12,6 +12,7 @@ Controls: drag to aim, hold the ◀ ▶ buttons to drive (limited fuel per turn)
 Desktop: mouse drag or arrow keys to aim, A/D to drive, Space to fire.
 
 Wind: a new random wind (0–10, left or right) every round pushes shells sideways, so aim into it.
+Duel distance is ~75 units (`CFG.ENEMY_POS`); the arena props stretch to match.
 Movement: driving 3+ units in a turn makes the bot's shot less accurate. The bot also repositions on some turns.
 
 Tuning values are in the `CFG` object at the top of the script: aim time, shell speed, gravity, damage per zone, AI accuracy, FOV, move budget/speed, wind strength and drive bounds.

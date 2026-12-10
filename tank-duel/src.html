@@ -366,19 +366,19 @@ const IS_TOUCH = matchMedia('(pointer:coarse)').matches;
 /* ---------------- tuning ---------------- */
 const CFG = {
   AIM_TIME: 10,
-  SHELL_SPEED: 125,
+  SHELL_SPEED: 150,
   GRAVITY: 22,
   DMG: { body: 25, turret: 35, weak: 40 },
   AI_ACCURACY: 0.75,       // chance the bot's shot is aimed at the tank (vs a deliberate near miss)
-  FOV: 32,
+  FOV: 28,
   MOVE_BUDGET: 7,          // units the tank may drive per turn
   MOVE_SPEED: 4,
   WIND_MAX: 10,            // wind levels -10..10
-  WIND_K: 2.6,             // lateral shell acceleration per wind level
+  WIND_K: 2.0,             // lateral shell acceleration per wind level
   EVADE_PENALTY: .12,      // bot accuracy drop when the player moved >= 3 units that turn
   BOUNDS: { blue: [-9, 9], red: [-4, 14] },
   PLAYER_POS: new V3(0, 0, 0),
-  ENEMY_POS: new V3(5, 0, -55),
+  ENEMY_POS: new V3(5, 0, -75),   // duel distance ~75 units
 };
 
 /* ---------------- save / progression ---------------- */
@@ -552,12 +552,13 @@ function segDist(x, z) {
   const dx = bx - ax, dz = bz - az; const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
   return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
 }
+const MID = CFG.PLAYER_POS.clone().lerp(CFG.ENEMY_POS, .5);
 function dunes(x, z) { return 1.25 * Math.sin(x * .045 + 1.3) * Math.cos(z * .038) + .6 * Math.sin(x * .11 + z * .083) + .25 * Math.sin(x * .31 - z * .27); }
 function terrainH(x, z) {
   const f = smooth(13, 30, segDist(x, z));
-  const cx = x - 2.5, cz = z + 27, r = Math.hypot(cx, cz);
+  const cx = x - MID.x, cz = z - MID.z, r = Math.hypot(cx, cz);
   const ang = Math.atan2(cz, cx);
-  const rim = smooth(75, 190, r) * (14 + 9 * Math.sin(ang * 5 + 1) + 5 * Math.sin(ang * 11));
+  const rim = smooth(95, 210, r) * (14 + 9 * Math.sin(ang * 5 + 1) + 5 * Math.sin(ang * 11));
   return (dunes(x, z) + 1.0) * f + rim;
 }
 function buildTerrain() {
@@ -596,13 +597,13 @@ function buildSkyAndLights() {
 
   scene.add(new THREE.HemisphereLight(0xcfe8ff, 0xd9a866, 1.25));
   sunLight = new THREE.DirectionalLight(0xfff0d6, 2.7);
-  const tgt = new V3(2.5, 0, -27);
+  const tgt = MID.clone();
   sunLight.position.copy(tgt).addScaledVector(SUN_DIR, 120);
   sunLight.target.position.copy(tgt);
   sunLight.castShadow = true;
   const sm = IS_TOUCH ? 1536 : 2048;
   sunLight.shadow.mapSize.set(sm, sm);
-  const sc = sunLight.shadow.camera; sc.left = -48; sc.right = 48; sc.top = 48; sc.bottom = -48; sc.near = 20; sc.far = 260;
+  const sc = sunLight.shadow.camera; sc.left = -58; sc.right = 58; sc.top = 58; sc.bottom = -58; sc.near = 20; sc.far = 260;
   sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.03; sunLight.shadow.radius = 3;
   scene.add(sunLight, sunLight.target);
 
@@ -767,7 +768,7 @@ function buildEnvironment() {
 
   // ---- floating dust motes ----
   const n = IS_TOUCH ? 260 : 420, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { pos[i * 3] = rand(-30, 35); pos[i * 3 + 1] = rand(0, 9); pos[i * 3 + 2] = rand(-75, 15); }
+  for (let i = 0; i < n; i++) { pos[i * 3] = rand(-30, 35); pos[i * 3 + 1] = rand(0, 9); pos[i * 3 + 2] = rand(CFG.ENEMY_POS.z - 20, 15); }
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   dustPts = new THREE.Points(dg, new THREE.PointsMaterial({ size: .16, map: TEX.soft, color: 0xfff0d0, transparent: true, opacity: .75, depthWrite: false }));
   dustPts.frustumCulled = false; scene.add(dustPts);
@@ -1208,6 +1209,7 @@ const _m4 = new THREE.Matrix4(), _dp = new V3(), _dq = new Quat(), _look = new V
 function setCam(mode, dur = 0, o = {}) {
   cam.fromP.copy(camera.position); cam.fromQ.copy(camera.quaternion);
   cam.mode = mode; cam.t = 0; cam.dur = dur; cam.ct = 0;
+  if (dur === 0) cam.fov = mode === 'fp' ? CFG.FOV : mode === 'track' ? 50 : 46;  // hard cuts snap the lens too
   Object.keys(o).forEach(k => { if (cam[k] && cam[k].isVector3 && o[k] && o[k].isVector3) cam[k].copy(o[k]); else cam[k] = o[k]; });
   const fp = mode === 'fp';
   if (player) player.fpHide.forEach(m => m.visible = !fp);
@@ -2003,7 +2005,7 @@ function tick(dtR, doRender) {
   // dust motes drift
   if (dustPts) { const a = dustPts.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let x = a.getX(i) + dtR * (wind * .6 + .2), y = a.getY(i) + Math.sin(gameTime + i) * dtR * .2; if (x > 35) x = -30; if (x < -30) x = 35; a.setX(i, x); a.setY(i, y); } a.needsUpdate = true; }
   // ambient blowing sand
-  if (Math.random() < dtR * (1 + Math.abs(wind) * .35)) { const x = rand(-40, 40), z = rand(-80, 10); emit({ p: new V3(x, terrainH(x, z) + .5, z), tex: TEX.smoke, normal: true, life: 4, s0: 2, s1: 6, c0: 0xf0d6a8, a0: .22, v: new V3(wind * .7, .2, rand(-.5, .5)) }); }
+  if (Math.random() < dtR * (1 + Math.abs(wind) * .35)) { const x = rand(-40, 40), z = rand(CFG.ENEMY_POS.z - 25, 10); emit({ p: new V3(x, terrainH(x, z) + .5, z), tex: TEX.smoke, normal: true, life: 4, s0: 2, s1: 6, c0: 0xf0d6a8, a0: .22, v: new V3(wind * .7, .2, rand(-.5, .5)) }); }
 
   updateCamera(dtR);
   updateCrosshair();
@@ -2017,7 +2019,15 @@ function tick(dtR, doRender) {
 resize();
 buildSkyAndLights();
 buildTerrain();
-buildEnvironment();
+{ // the prop layout is authored for a 55-unit duel: stretch everything in front of the player along Z to the actual distance
+  const n0 = scene.children.length; buildEnvironment();
+  const k = CFG.ENEMY_POS.z / -55, m = new THREE.Matrix4();
+  const remap = (x, y, z) => { if (z >= 0 || z < -160) return [y, z]; const nz = z * k; return [y - terrainH(x, z) + terrainH(x, nz), nz]; };
+  for (const o of scene.children.slice(n0)) {
+    if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; [e[13], e[14]] = remap(e[12], e[13], e[14]); o.setMatrixAt(i, m); } o.instanceMatrix.needsUpdate = true; o.boundingSphere = null; o.computeBoundingSphere(); }
+    else if (o !== dustPts) { const [y, z] = remap(o.position.x, o.position.y, o.position.z); o.position.y = y; o.position.z = z; }
+  }
+}
 setMuted(save.muted);
 toMenu();
 requestAnimationFrame(t => { last = t; frame(t); });
