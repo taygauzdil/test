@@ -720,6 +720,28 @@ body,#app{color:var(--txt)}
 .ksDet{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:3cqw;align-items:start}
 .ksDet .ksBig{grid-row:1/4;margin:0}
 .ksDet b{grid-column:2}.ksDet small{grid-column:2;margin:.6cqw 0 1.2cqw}.ksDet .ksMeta{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:.8cqw 3cqw}
+
+/* fuel: gauge only */
+#fuel b,#fuelN{display:none!important}
+/* enemy streak: left-to-right bar under their portraits */
+.bStk{position:absolute;left:1.2cqw;right:1.2cqw;bottom:-6.6cqw;height:5cqw;display:flex;align-items:center;gap:1.4cqw}
+.bStk .bsBar{position:relative;flex:1;height:2.6cqw;display:flex;gap:.45cqw;padding:.45cqw;background:#0c1212;border:.3cqw solid #7d8987;border-radius:.5cqw;box-shadow:0 .6cqw 1cqw rgba(0,0,0,.45)}
+.bStk .bsBar i{flex:1;background:rgba(255,255,255,.1);border-radius:.2cqw}
+.bStk .bsBar i[data-n="3"],.bStk .bsBar i[data-n="5"],.bStk .bsBar i[data-n="7"]{background:rgba(255,120,100,.28)}
+.bStk .bsBar i.on{background:linear-gradient(#ff9a86,#e0402a)!important;box-shadow:0 0 .9cqw rgba(255,90,60,.6)}
+.bStk .bsIc{position:absolute;left:.75cqw;right:calc(6.4cqw + 1.4cqw + .75cqw);top:0;bottom:0;pointer-events:none}
+.bStk .bsIc b{position:absolute;top:-1.2cqw;width:4.4cqw;height:4.4cqw;transform:translateX(-50%);border-radius:50%;background:#1c1212;border:.3cqw solid #7d8987;display:flex;align-items:center;justify-content:center;filter:grayscale(1) brightness(.65);transition:filter .25s,transform .25s;top:-3.2cqw}
+.bStk .bsIc b svg{width:74%;height:74%}
+.bStk .bsIc b.on{filter:none;border-color:#ff6a4a;transform:translateX(-50%) scale(1.15);box-shadow:0 0 1.2cqw rgba(255,90,60,.7)}
+.bStk em{flex:none;width:6.4cqw;font:700 2.4cqw 'Oxanium',sans-serif;font-style:normal;color:#ffc8c0;text-align:center;background:linear-gradient(#3a2222,#1c1212);border:.3cqw solid #7d8987;border-radius:.5cqw;padding:.2cqw 0}
+.bStk.full .bsBar{animation:airPulse 1s infinite}
+/* lobby deck: card colour follows rarity (military-toned) */
+#lbDeck .dc[data-r]{--rc:radial-gradient(circle at 22% 30%,rgba(0,0,0,.16) 0 17%,transparent 18%),radial-gradient(circle at 74% 62%,rgba(0,0,0,.14) 0 22%,transparent 23%),radial-gradient(circle at 40% 86%,rgba(255,255,255,.08) 0 14%,transparent 15%)}
+#lbDeck .dc[data-r=common]{background:var(--rc),linear-gradient(#9aa6a4,#56605e) padding-box,var(--metal) border-box!important}
+#lbDeck .dc[data-r=uncommon]{background:var(--rc),linear-gradient(#79c25e,#2f6e36) padding-box,var(--metal) border-box!important}
+#lbDeck .dc[data-r=rare]{background:var(--rc),linear-gradient(#5aa6dc,#1f4f8e) padding-box,var(--metal) border-box!important}
+#lbDeck .dc[data-r=epic]{background:var(--rc),linear-gradient(#a978e0,#52288c) padding-box,var(--metal) border-box!important}
+#lbDeck .dc[data-r=legendary]{background:var(--rc),linear-gradient(#f2b844,#b4520f) padding-box,var(--metal) border-box!important}
 </style>
 </head>
 <body>
@@ -729,7 +751,7 @@ body,#app{color:var(--txt)}
   <div id="top">
     <div class="team" id="tB"><div class="ports" id="portB"></div></div>
     <div id="turn"><div class="in"><span id="tnum">–</span></div><small id="tcount">1/20</small></div>
-    <div class="team" id="tR"><span class="botAir" id="botAir" title="Enemy hit streak"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><em id="botAirN">0/7</em></span><div class="ports" id="portR"></div></div>
+    <div class="team" id="tR"><div class="bStk" id="botAir" role="img" aria-label="Enemy hit streak"><div class="bsBar"><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i><i data-n="6"></i><i data-n="7"></i></div><div class="bsIc"><b style="left:calc(100%*2.5/7)"><svg viewBox="0 0 48 48"><use href="#i-radar"/></svg></b><b style="left:calc(100%*4.5/7)"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg></b><b style="left:calc(100%*6.5/7)"><svg viewBox="0 0 48 48"><use href="#i-msl"/></svg></b></div><em id="botAirN">0/7</em></div><div class="ports" id="portR"></div></div>
   </div>
   <canvas id="mini" aria-label="Minimap: tap to look there"></canvas>
   <div class="btns"><button class="ib" id="bset" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#fff" stroke="#10204a" stroke-width="1.2" stroke-linejoin="round"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.4" fill="#2f6fd8"/></svg></button></div>
@@ -2135,7 +2157,7 @@ function streakHit(team){
 }
 const mslBtn=$('#msl'),rdrBtn=$('#rdr');
 function airUI(){
-  $('#botAirN').textContent=`${botStreak}/${STK_MAX}`;$('#botAir').classList.toggle('full',botAirT||botMslT);
+  $('#botAirN').textContent=`${botStreak}/${STK_MAX}`;{const bs=$('#botAir');bs.classList.toggle('full',!!(botAirT||botMslT));if(bs._s!==botStreak){bs._s=botStreak;bs.querySelectorAll('.bsBar i').forEach(el=>el.classList.toggle('on',+el.dataset.n<=botStreak));bs.querySelectorAll('.bsIc b').forEach((el,i)=>el.classList.toggle('on',botStreak>=[3,5,7][i]));}}
   const pick=!!strike&&strike.mode!=='fly'&&strike.team!==1,myTurn=state==='player'&&!(aim.dragging&&aim.active);
   $('#abil').classList.toggle('hide',!(myTurn||pick));
   const rOn=radarUntil>=myTurnNo;airBtn.classList.toggle('hide',!(airT||pick));mslBtn.classList.toggle('hide',!mslT||pick);rdrBtn.classList.toggle('hide',!(rdrT||rOn)||pick);
