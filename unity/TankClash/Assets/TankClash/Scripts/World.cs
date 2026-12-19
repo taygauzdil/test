@@ -129,7 +129,7 @@ namespace TankClash
             if (d > 0)
             {
                 float k = Mathf.Clamp01((d - 1.5f) / 12f), k2 = k * k * (3 - 2 * k);
-                h += k2 * (.9f + .8f * Mathf.Sin(x * .16f + Mathf.Cos(z * .07f) * 2.2f) * Mathf.Cos(z * .12f + x * .05f) + d * .05f)
+                h += k2 * .7f * (.9f + .8f * Mathf.Sin(x * .16f + Mathf.Cos(z * .07f) * 2.2f) * Mathf.Cos(z * .12f + x * .05f) + d * .05f)
                      + k2 * .35f * Mathf.Sin(x * .5f + z * .3f) * Mathf.Cos(z * .45f);
             }
             return h;
@@ -168,6 +168,43 @@ namespace TankClash
         const float STEP = .5f;
         static int nx, nz;
 
+        static Vector2 GroundUV(float x, float z) => new Vector2((x + GX) / (2 * GX), (z + GZ) / (2 * GZ));
+
+        static Color Soft(Color c, float k = .14f)
+        {
+            float l = c.r * .3f + c.g * .59f + c.b * .11f;
+            return Color.Lerp(c, new Color(l, l, l), k);
+        }
+
+        static readonly Dictionary<string, Texture2D> groundTex = new Dictionary<string, Texture2D>();
+
+        /// <summary>Painted ground: soft patches of the two biome colours plus fine speckle, covering the detailed area.</summary>
+        static Texture2D GroundTex()
+        {
+            if (groundTex.TryGetValue(biome.key, out var t) && t != null) return t;
+            const int W = 300, Hh = 420;
+            t = new Texture2D(W, Hh, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
+            var px = new Color[W * Hh];
+            var a = Soft(biome.ground); var b = Soft(biome.ground2);
+            var rng = new System.Random(biome.key.GetHashCode());
+            for (int y = 0; y < Hh; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float n = Mathf.PerlinNoise(x * .025f + 3.1f, y * .025f + 7.7f) * .65f + Mathf.PerlinNoise(x * .09f, y * .09f) * .35f;
+                float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.38f, .62f, n));
+                var c = Color.Lerp(a, b, k);
+                float s = (float)rng.NextDouble();
+                c *= .96f + s * .06f;
+                if (s > .985f) c *= .88f;
+                c.a = 1;
+                px[y * W + x] = c;
+            }
+            t.SetPixels(px);
+            t.Apply(true);
+            groundTex[biome.key] = t;
+            return t;
+        }
+
         static Texture2D NoiseTex()
         {
             var t = new Texture2D(64, 64, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
@@ -187,7 +224,6 @@ namespace TankClash
             if (groundGo == null)
             {
                 groundMat = U.NewLit(Color.white);
-                groundMat.mainTexture = NoiseTex();
                 groundGo = new GameObject("Ground") { layer = U.LayerGround };
                 groundGo.AddComponent<MeshFilter>();
                 groundGo.AddComponent<MeshRenderer>().sharedMaterial = groundMat;
@@ -200,7 +236,8 @@ namespace TankClash
                 outerGo.AddComponent<MeshFilter>().sharedMesh = new Mesh { name = "far" };
                 outerGo.AddComponent<MeshRenderer>().sharedMaterial = groundMat;
             }
-            groundMat.color = biome.ground;
+            groundMat.color = Color.white;
+            groundMat.mainTexture = GroundTex();
 
             nx = Mathf.RoundToInt(GX * 2 / STEP) + 1;
             nz = Mathf.RoundToInt(GZ * 2 / STEP) + 1;
@@ -211,7 +248,7 @@ namespace TankClash
             {
                 float x = -GX + i * STEP, z = -GZ + j * STEP;
                 v[j * nx + i] = new Vector3(x, H(x, z), z);
-                uv[j * nx + i] = new Vector2(x * .25f, z * .25f);
+                uv[j * nx + i] = GroundUV(x, z);
             }
             var tri = new int[(nx - 1) * (nz - 1) * 6];
             int k = 0;
@@ -243,7 +280,7 @@ namespace TankClash
             {
                 float x = -FX + i * FS, z = -FZ + j * FS;
                 fv[j * fnx + i] = new Vector3(x, H(x, z) - .06f, z);
-                fuv[j * fnx + i] = new Vector2(x * .25f, z * .25f);
+                fuv[j * fnx + i] = GroundUV(x, z);
             }
             var ft = new List<int>();
             for (int j = 0; j < fnz - 1; j++)
@@ -302,9 +339,9 @@ namespace TankClash
             RenderSettings.fogStartDistance = 110;
             RenderSettings.fogEndDistance = 280;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = biome.ambientSky * .9f;
-            RenderSettings.ambientEquatorColor = Color.Lerp(biome.ambientSky, biome.ambientGround, .5f) * .8f;
-            RenderSettings.ambientGroundColor = biome.ambientGround * .7f;
+            RenderSettings.ambientSkyColor = biome.ambientSky * .62f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(biome.ambientSky, biome.ambientGround, .5f) * .5f;
+            RenderSettings.ambientGroundColor = biome.ambientGround * .4f;
         }
 
         /// <summary>Tank start slots (x, z) per team, ported from LAYOUT.</summary>

@@ -62,7 +62,7 @@ namespace TankClash
             UI.Ring(tm.transform, new Vector2(130, 130), Gold);
             timerT = UI.Label(tm.transform, "30", 54, Color.white);
             turnT = UI.Label(UI.Rect(battle, "turn", top, top, new Vector2(.5f, .5f), new Vector2(0, -185), new Vector2(600, 50)), "YOUR TURN", 32, Gold);
-            hintT = UI.Label(UI.Rect(battle, "hint", top, top, new Vector2(.5f, .5f), new Vector2(0, -232), new Vector2(900, 40)), "", 26, new Color(1, 1, 1, .85f));
+            hintT = UI.Label(UI.Rect(battle, "hint", top, top, new Vector2(.5f, .5f), new Vector2(0, -236), new Vector2(900, 44)), "", 34, new Color(1, 1, 1, .85f));
 
             // cards row
             cardsRow = UI.Rect(battle, "cards", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 30), new Vector2(760, 200));
@@ -149,6 +149,8 @@ namespace TankClash
         public void Tick(Game g)
         {
             float dt = Time.unscaledDeltaTime;
+            // portrait layout: fit height on wide screens (editor Game view), width on very tall phones
+            UI.scaler.matchWidthOrHeight = Screen.width / (float)Mathf.Max(1, Screen.height) > 1080f / 1920f ? 1 : 0;
             var cam = g.Cam.cam;
             // team hp
             float hb = 0, hbm = 0, hr = 0, hrm = 0;
@@ -254,8 +256,10 @@ namespace TankClash
         void BuildStart()
         {
             start = UI.Rect(UI.root, "Start", Vector2.zero, Vector2.one, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
-            var bg = UI.Fill(start, "dim", new Color(.05f, .08f, .16f, .55f));
+            var bg = UI.Fill(start, "dim", new Color(.05f, .08f, .16f, .78f));
             bg.sprite = null;
+            var card = UI.Panel(start, "panel", new Vector2(.5f, .5f), new Vector2(0, 140), new Vector2(1010, 860), U.C(0x1d2a4a, .96f));
+            UI.Fill(card.transform, "inner", U.C(0x2c3e66), 10);
             UI.Block(start);
             var title = UI.Label(UI.Rect(start, "title", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), new Vector2(0, -190), new Vector2(1000, 160)), "TANK CLASH", 130, Gold);
             title.GetComponent<Outline>().effectDistance = new Vector2(5, -6);

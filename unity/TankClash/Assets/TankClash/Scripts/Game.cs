@@ -65,9 +65,10 @@ namespace TankClash
             sun = sg.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = .55f;
-            sun.intensity = 1.15f;
-            sg.transform.rotation = Quaternion.Euler(52, 140, 0);
+            sun.shadowStrength = .45f;
+            sun.intensity = 1.0f;
+            sun.color = U.C(0xfff4e0);
+            sg.transform.rotation = Quaternion.Euler(58, 150, 0);
             QualitySettings.shadowDistance = 90;
 
             BuildPreview();

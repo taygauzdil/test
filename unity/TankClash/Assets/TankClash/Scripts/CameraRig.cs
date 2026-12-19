@@ -60,12 +60,12 @@ namespace TankClash
                     float y = mode == Mode.Aim ? aimYaw : target.heading;
                     var d = new Vector3(Mathf.Sin(y), 0, Mathf.Cos(y));
                     var tp = target.Pos;
-                    float back = mode == Mode.Aim ? 6.6f : 6.8f, up = mode == Mode.Aim ? 4.6f : 5.2f;
+                    float back = mode == Mode.Aim ? 7.2f : 7.4f, up = mode == Mode.Aim ? 4.8f : 5.6f;
                     wantPos = tp - d * back + Vector3.up * up;
                     // keep the camera above the terrain
                     float gh = World.H(wantPos.x, wantPos.z) + 1.2f;
                     if (wantPos.y < gh) wantPos.y = gh;
-                    var look = tp + d * (mode == Mode.Aim ? 12f : 8f) + Vector3.up * (mode == Mode.Aim ? .4f + aimPitch * 2.2f : 0);
+                    var look = tp + d * (mode == Mode.Aim ? 9.5f : 7f) + Vector3.up * (mode == Mode.Aim ? .4f + aimPitch * 2.2f : 0);
                     wantRot = Quaternion.LookRotation(look - wantPos);
                     wantFov = mode == Mode.Aim ? 52 : 50;
                     k = 1 - Mathf.Exp(-dt * (mode == Mode.Aim ? 7 : 4));

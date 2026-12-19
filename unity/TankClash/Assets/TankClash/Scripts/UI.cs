@@ -103,6 +103,7 @@ namespace TankClash
     public static class UI
     {
         public static Canvas canvas;
+        public static CanvasScaler scaler;
         public static RectTransform root;
         public static Font font;
         static Sprite round, circle, ring;
@@ -123,6 +124,7 @@ namespace TankClash
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             var sc = go.AddComponent<CanvasScaler>();
+            scaler = sc;
             sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             sc.referenceResolution = new Vector2(1080, 1920);
             sc.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
