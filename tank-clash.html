@@ -1522,7 +1522,8 @@ function schedStep(song,st,t){const sd=60/song.bpm/4,bar=Math.floor(st/16)%4,b=s
 // recorded tracks (looped from a file); anything else falls back to the generated score
 const MUSIC_FILES={menu:'assets/menu-music.mp3'},musicBuf={};
 function loadTrack(name){if(!musicBuf[name])musicBuf[name]=fetch(MUSIC_FILES[name]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);return musicBuf[name];}
-function musicPlay(name){musicWant=name;if(!AC)return;if(music.cur===name)return;
+function musicPlay(name){name='menu'; // one soundtrack for the whole game (menu, battle, results) until a battle track arrives
+  musicWant=name;if(!AC)return;if(music.cur===name)return;
   const old=music.gain,oldSrc=music.src;music.src=null;if(old){old.gain.setTargetAtTime(.0001,AC.currentTime,.25);setTimeout(()=>{try{old.disconnect();}catch(e){}try{oldSrc&&oldSrc.stop();}catch(e){}},1500);}
   clearInterval(music.timer);music.cur=name;if(!name){music.gain=null;return;}
   music.gain=AC.createGain();music.gain.gain.setValueAtTime(.0001,AC.currentTime);music.gain.gain.setTargetAtTime(muted?.0001:1,AC.currentTime,.4);music.gain.connect(musicBus);
