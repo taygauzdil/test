@@ -401,6 +401,58 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
 .uc.sel{border-color:#ffd21f;background:linear-gradient(#8ccaff,#3c86f0);box-shadow:0 0 0 .5cqw var(--navyD),0 .8cqw 0 rgba(0,0,0,.28)}
 .ib{border:.45cqw solid var(--navyD);background:linear-gradient(#4f8ff0,#2457c4 55%,#1b3d86);box-shadow:inset 0 .6cqw 0 rgba(255,255,255,.25),inset 0 -.9cqw 0 rgba(0,0,0,.2),0 .8cqw 0 rgba(0,0,0,.3)}
 .ib svg{filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.35))}
+
+/* battle HUD v2: portraits + streak abilities + missile cam */
+#tR.team{background:linear-gradient(rgba(214,62,58,.94),rgba(150,30,40,.94))}
+.team{padding:1.2cqw 1.3cqw 1.1cqw!important;position:relative}
+.ports{display:flex;gap:1cqw}
+.pt{flex:1;min-width:0;position:relative}
+.pt .im{position:relative;aspect-ratio:1;border-radius:1.4cqw;background:rgba(0,0,0,.28);overflow:hidden;border:.35cqw solid rgba(16,32,74,.7)}
+.pt img{width:100%;height:100%;object-fit:cover;transform:scale(1.45) translateY(4%);display:block}
+.pt .hb{height:1.2cqw;margin-top:.6cqw;border-radius:1cqw;background:rgba(0,0,0,.5);overflow:hidden}
+.pt .hb i{display:block;height:100%;transition:width .35s}
+#tB .pt .hb i{background:linear-gradient(#a6dcff,#2f86ff)}#tR .pt .hb i{background:linear-gradient(#ffc0b0,#ff4a3d)}
+.pt .hn{display:block;text-align:center;font:400 2.3cqw 'Lilita One',sans-serif;line-height:1.15;margin-top:.2cqw;text-shadow:0 .2cqw 0 rgba(0,0,0,.45)}
+.pt.dead .im{filter:grayscale(1);opacity:.5}.pt.dead .hn,.pt.dead .hb{opacity:.4}
+.pt.dead .im::after{content:"";position:absolute;inset:14%;background:linear-gradient(45deg,transparent 44%,#ff5a4a 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#ff5a4a 44% 56%,transparent 56%)}
+#turn{position:relative}
+#tcount{position:absolute;left:50%;bottom:-3.4cqw;transform:translateX(-50%);background:#10204a;border-radius:2cqw;padding:.25cqw 1.6cqw;font:400 2.6cqw 'Lilita One',sans-serif;white-space:nowrap;opacity:1!important;letter-spacing:0}
+#tcount.last{background:#d23a1a}
+#units.away{opacity:0;transform:translateY(70%);pointer-events:none}
+.btns{top:calc(env(safe-area-inset-top) + 25cqw)!important}
+#mini{display:none;pointer-events:none;top:calc(env(safe-area-inset-top) + 38cqw)!important;width:19cqw!important;height:38cqw!important;border-color:#7dffa8!important;box-shadow:0 0 0 .5cqw rgba(16,32,74,.8),0 0 4cqw rgba(125,255,168,.45)!important}
+#mini.on{display:block}
+#abil{position:absolute;right:4cqw;bottom:calc(env(safe-area-inset-bottom) + 34cqw);display:flex;flex-direction:column;align-items:center;gap:5cqw;z-index:6;transition:opacity .25s}
+#abil.hide{opacity:0;pointer-events:none}
+#abil .ab{position:relative;right:auto;bottom:auto;width:16cqw;height:16cqw;background:rgba(10,20,45,.55)!important;animation:airPulse 1s ease-in-out infinite}
+#abil .ab.hide{display:none}#abil .ab.dim{filter:grayscale(.8);opacity:.55;animation:none}
+#abil .ab.on{animation:none}
+#msl::before{content:"";position:absolute;inset:1.4cqw;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff6a5a,#b8141e);border:.6cqw solid #10204a}
+#msl svg{position:absolute;inset:3.2cqw;width:calc(100% - 6.4cqw);height:calc(100% - 6.4cqw);filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.35))}
+#msl span{position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);background:#10204a;color:#fff;border-radius:2cqw;padding:.5cqw 1.6cqw;font:400 2.8cqw 'Lilita One',sans-serif;white-space:nowrap}
+#msl{border:0;padding:0;border-radius:50%;cursor:pointer;box-shadow:0 1.2cqw 0 rgba(0,0,0,.3)}
+#air.ab::before{background:radial-gradient(circle at 50% 35%,#ff9a3d,#d2501a)}
+#stk{position:relative;width:17cqw;height:17cqw;border-radius:50%;background:rgba(10,20,45,.55);box-shadow:0 1.2cqw 0 rgba(0,0,0,.3)}
+#stk::before{content:"";position:absolute;inset:1.8cqw;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c4f8a,#152a55);border:.6cqw solid #10204a}
+#stk svg{position:absolute;inset:3.8cqw;width:calc(100% - 7.6cqw);height:calc(100% - 7.6cqw)}
+#stk span{position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);background:#10204a;color:#fff;border-radius:2cqw;padding:.4cqw 1.6cqw;font:400 2.8cqw 'Lilita One',sans-serif;white-space:nowrap}
+#stk.pop{animation:stkPop .5s}@keyframes stkPop{40%{transform:scale(1.18)}}
+#stk.reset{animation:airShake .45s}
+#game.bw #c{filter:grayscale(1) contrast(1.35) brightness(1.08)}
+#mhud{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:'Lilita One',sans-serif;color:#fff}
+#mhud.hide{display:none}
+#mhud::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+#mhud .mtop{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30cqw);transform:translateX(-50%);background:rgba(0,0,0,.55);border:.4cqw solid #fff;border-radius:1.5cqw;padding:.6cqw 2.4cqw;font-size:3.6cqw;letter-spacing:.06em;white-space:nowrap}
+#mhud.enemy .mtop{border-color:#ff5a4a;color:#ffd0c8}
+#mhud .mx{position:absolute;left:50%;top:50%;width:16cqw;height:16cqw;transform:translate(-50%,-50%);border:.5cqw solid rgba(255,255,255,.9);border-radius:50%}
+#mhud .mx::before,#mhud .mx::after{content:"";position:absolute;background:rgba(255,255,255,.9)}
+#mhud .mx::before{left:50%;top:-5cqw;bottom:-5cqw;width:.5cqw;transform:translateX(-50%)}
+#mhud .mx::after{top:50%;left:-5cqw;right:-5cqw;height:.5cqw;transform:translateY(-50%)}
+#mhud .mbot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10cqw);display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
+#malt{background:rgba(0,0,0,.55);border-radius:1.5cqw;padding:.5cqw 2cqw;font-size:4.4cqw}
+#mhint{font:800 3.2cqw Nunito,sans-serif;text-shadow:0 .3cqw 0 rgba(0,0,0,.7)}
+#mtg i{position:absolute;width:9cqw;height:9cqw;transform:translate(-50%,-50%);border:.6cqw solid #ff3b2f;border-radius:1cqw;box-shadow:0 0 2cqw rgba(255,59,47,.8)}
+#mtg i::after{content:"";position:absolute;left:50%;top:50%;width:1.4cqw;height:1.4cqw;transform:translate(-50%,-50%);border-radius:50%;background:#ff3b2f}
 </style>
 </head>
 <body>
@@ -408,16 +460,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
   <canvas id="c"></canvas>
   <div id="labels"></div>
   <div id="top">
-    <div class="team" id="tB"><div class="row"><span>YOU</span><b id="hpB">440</b></div><div class="tot"><i id="barB"></i></div><div class="pips" id="pipB"></div></div>
-    <div id="turn"><div class="in"><span id="tnum">–</span><small id="tlab">READY</small></div></div>
-    <div class="team" id="tR"><span class="botAir" id="botAir" title="Enemy airstrike charge"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><em id="botAirN">0/4</em></span><div class="row"><span>BOT</span><b id="hpR">440</b></div><div class="tot"><i id="barR"></i></div><div class="pips" id="pipR"></div></div>
+    <div class="team" id="tB"><div class="ports" id="portB"></div></div>
+    <div id="turn"><div class="in"><span id="tnum">–</span></div><small id="tcount">1/20</small></div>
+    <div class="team" id="tR"><span class="botAir" id="botAir" title="Enemy hit streak"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><em id="botAirN">0/7</em></span><div class="ports" id="portR"></div></div>
   </div>
   <canvas id="mini" aria-label="Minimap: tap to look there"></canvas>
-  <div class="btns">
-      <button class="ib" id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path id="mwave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
-      <button class="ib" id="zoomb" aria-label="Zoom out to the whole map, or back in"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path id="zplus" d="M10.5 7.5v6" style="display:none"/></svg></button>
-      <button class="ib" id="restart" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h4.2v-5.5h3.6v5.5H18V10" fill="rgba(255,255,255,.25)"/></svg></button>
-    </div>
+  <div class="btns"><button class="ib" id="bset" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#fff" stroke="#10204a" stroke-width="1.2" stroke-linejoin="round"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.4" fill="#2f6fd8"/></svg></button></div>
   <div id="angle" class="hide">
     <div class="lab">ANGLE</div>
     <div id="atrack" role="slider" aria-label="Cannon elevation" aria-valuemin="5" aria-valuemax="75" aria-valuenow="30" tabindex="0">
@@ -429,7 +477,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
   </div>
   <div id="pow"><span id="powt">70%</span><div class="pb"><i id="powb"></i></div></div>
   <div id="banner"></div>
-  <button id="air" class="hide" aria-label="Airstrike"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><span id="airN">0/8</span></button>
+  <div id="abil" class="hide">
+    <button id="msl" class="ab hide" aria-label="Guided missile"><svg viewBox="0 0 48 48"><use href="#i-msl"/></svg><span>MISSILE</span></button>
+    <button id="air" class="ab hide" aria-label="Airstrike"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><span id="airN">AIRSTRIKE</span></button>
+    <div id="stk" role="img" aria-label="Hit streak: 3 radar, 5 airstrike, 7 missile"><svg viewBox="0 0 48 48"><use id="stkI" href="#i-radar"/></svg><span id="stkN">0/7</span></div>
+  </div>
+  <div id="mhud" class="hide"><div class="mtop" id="mtop">GUIDED MISSILE</div><div class="mx" id="mx"></div><div id="mtg"></div><div class="mbot"><span id="malt">ALT 34m</span><span id="mhint">Swipe to steer onto a target</span></div></div>
   <div id="joy" class="hide"><div id="jbase"><div id="jknob"></div></div></div>
   <div id="fuel" class="hide" aria-label="Fuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-12.5-7-12.5z" fill="#ffb21a" stroke="#10204a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 14.5a3 3 0 0 0 3 3" fill="none" stroke="#fff6c8" stroke-width="1.8" stroke-linecap="round"/></svg><div class="fb"><i id="fuelF"></i></div><b id="fuelN">100%</b></div>
   <div id="bottom">
@@ -450,6 +503,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
 <path d="M24 11.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.9-3.4 1.9.7-3.8-2.8-2.6 3.8-.5z" fill="#fff6c8" stroke="#c46a00" stroke-width="1"/>
 <path d="M20.5 30h7l1.2 6h-9.4z" fill="url(#gGoldD)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><rect x="14" y="36" width="20" height="7" rx="2" fill="#6b3a1e" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><rect x="18" y="38.2" width="12" height="2.6" rx="1" fill="#ffc627"/></symbol>
 <symbol id="i-jet" viewBox="0 0 48 48"><path d="M24 3c2 0 3.2 2.6 3.2 6.5V18l15 9v4.6l-15-4.2v8.4l5 3.8V44l-8.2-2.4L15.8 44v-4.4l5-3.8v-8.4l-15 4.2V27l15-9V9.5C20.8 5.6 22 3 24 3z" fill="#eef4ff" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 7.5v9" stroke="#7ab0ff" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-msl" viewBox="0 0 48 48"><path d="M24 44c-3-3-5.2-7-5.2-11.5V12.5L24 4l5.2 8.5v20c0 4.5-2.2 8.5-5.2 11.5z" fill="#eef4ff" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round" transform="rotate(180 24 24)"/><path d="M18.8 13l-6 7v6l6-2.5M29.2 13l6 7v6l-6-2.5" fill="#ff5a3d" stroke="#10204a" stroke-width="2.4" stroke-linejoin="round"/><path d="M20.5 30h7" stroke="#ff5a3d" stroke-width="3"/><path d="M24 4.5c-1.6 2-2.4 4-2.4 6.5M24 4.5c1.6 2 2.4 4 2.4 6.5" fill="none" stroke="#ffb21a" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-radar" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#1d6b3a" stroke="#10204a" stroke-width="2.6"/><circle cx="24" cy="24" r="12.5" fill="none" stroke="#7dffa8" stroke-width="1.6" opacity=".6"/><circle cx="24" cy="24" r="6" fill="none" stroke="#7dffa8" stroke-width="1.6" opacity=".6"/><path d="M24 24L37.5 10.5A19 19 0 0 1 43 24z" fill="#7dffa8" opacity=".55"/><path d="M24 24l13.5-13.5" stroke="#d8ffe6" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="30" r="2.4" fill="#ff5a3d"/></symbol>
 <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="26" r="19" fill="#c46a00" stroke="#10204a" stroke-width="2.6"/><circle cx="24" cy="23" r="19" fill="url(#gGold)" stroke="#10204a" stroke-width="2.6"/>
 <circle cx="24" cy="23" r="13.5" fill="none" stroke="#e88a00" stroke-width="2.4"/><path d="M24 14.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L24 27.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fff3a6" stroke="#d27a00" stroke-width="1.4" stroke-linejoin="round"/>
 <path d="M11.5 17a14 14 0 0 1 8-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></symbol>
@@ -497,6 +552,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101a30;touch-action:n
     <div class="srow"><span>🔊 Sound effects</span><button class="tog" data-k="sfx" aria-label="Sound effects"><i></i></button></div>
     <div class="srow"><span>🎵 Music</span><button class="tog" data-k="music" aria-label="Music"><i></i></button></div>
     <div class="srow"><span>📳 Haptics</span><button class="tog" data-k="haptic" aria-label="Haptics"><i></i></button></div>
+    <div class="ubtns hide" id="spQuitW"><button class="ybtn sm" id="spQuit">QUIT BATTLE</button></div>
     <p class="snote" id="spNote"></p></div></div>
   <div id="ppop" class="hide"><div class="ucard pcard" role="dialog" aria-label="Edit profile"><div class="ht"><h3>EDIT PROFILE</h3><button class="xbtn" id="ppX" aria-label="Close">✕</button></div>
     <label class="plab" for="ppName">NAME</label><input id="ppName" maxlength="14" autocomplete="off" spellcheck="false">
@@ -1023,7 +1079,7 @@ function spawnTanks(){
       mem:{yaw:yaw0,power:.7,pitch:c.defAngle},ringMode:'none',fly:null,smokeT:0});
     v.turret.rotation.y=yaw0; orientBody(t); updCol(t); tanks.push(t);
   }));
-  $('#pipB').innerHTML='<i class="pip"></i>'.repeat(tanks.filter(t=>t.team===0).length);$('#pipR').innerHTML='<i class="pip"></i>'.repeat(tanks.filter(t=>t.team===1).length);
+
 }
 const alive=team=>tanks.filter(t=>t.alive&&t.team===team);
 // Collider follows position and heading (AABB of the rotated hull).
@@ -1399,10 +1455,11 @@ const view={k:0,dir:0,t:null};
 const curCam=()=>view.k>0?pcam:camera;
 function enterTPS(t){if(!t)return;if(state==='player'&&t.team===0&&!turnTank){turnTank=t;tanks.forEach(o=>{if(o!==t&&o.ringMode==='selectable')o.ringMode='none';});}view.t=t;if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}sfx('blip');setCard();refreshPreview();}
 function exitTPS(){if(view.k>0)view.dir=-1;setCard();if(state==='player')hidePreview();}
-function resetTPS(){view.k=0;view.dir=0;view.t=null;view.chase=null;view.drive=false;view.camYaw=null;}
+function resetTPS(){view.k=0;view.dir=0;view.t=null;view.chase=null;view.over=null;view.drive=false;view.camYaw=null;view.sp=null;view.key='';}
+function camOn(t,drive){if(!t)return;if(!view.t||view.t.team!==t.team)view.camYaw=null;view.t=t;view.drive=!!drive;view.chase=null;view.over=null;if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}}
 // After the player fires, the third-person camera rides behind the shell / rockets, holds on the impact, then swoops back to the map.
 function startChase(t){
-  if(view.dir!==1||!view.k){view.t=t;view.dir=1;view.k=Math.max(view.k,.0001);}
+  if(view.dir!==1||!view.k){view.t=t;view.dir=1;view.k=Math.max(view.k,.0001);}view.over=null;view.t=t;
   const y=t.yaw,dx=Math.sin(y),dz=Math.cos(y);
   view.chase={t,live:false,p:t.pos.clone(),d:new V3(dx,0,dz),cp:view.k>0?_to.clone():new V3(t.pos.x-dx*5.6,t.pos.y+3.3,t.pos.z-dz*5.6),cl:view.k>0?_tl.clone():new V3(t.pos.x+dx*12,t.pos.y-.2,t.pos.z+dz*12)}; // start from the aiming pose
 }
@@ -1419,30 +1476,44 @@ function updChase(ch,dt){
 const _po=new V3(),_pl=new V3(),_to=new V3(),_tl=new V3();
 function updTPS(dt){
   if(!view.dir&&!view.k)return;
-  view.k=clamp(view.k+view.dir*dt/.5,0,1);if(view.k===0){view.dir=0;view.chase=null;view.drive=false;view.camYaw=null;scene.fog.near=95;scene.fog.far=170;return;}
+  view.k=clamp(view.k+view.dir*dt/.5,0,1);if(view.k===0){view.dir=0;view.chase=null;view.over=null;view.drive=false;view.camYaw=null;view.sp=null;scene.fog.near=95;scene.fog.far=170;return;}
   const t=view.t;if(view.drive&&aim.dragging&&aim.active){view.drive=false;refreshPreview();}
-  const ty=view.drive?t.heading:t.yaw;view.camYaw=view.camYaw==null?ty:angLerp(view.camYaw,ty,1-Math.exp(-dt*(view.drive?3.2:12)));
-  const y=view.camYaw,dx=Math.sin(y),dz=Math.cos(y);
-  if(view.chase){if(view.dir===1)updChase(view.chase,dt);_to.copy(view.chase.cp);_tl.copy(view.chase.cl);}
-  else{// tilt the view up for high arcs so the apex of the aim line stays on screen
-    let up=0;if(state==='player'&&selected===t){const v=t.c.speed*aim.power*Math.sin(effPitch()*DEG);up=clamp(v*v/(2*G)*.3,0,3.5);}
-    view.up=lerp(view.up||0,up,1-Math.exp(-dt*6));
-    const sh=0; // tank centred horizontally in the aim view
-    const bk=view.drive?9:6.6,ht=view.drive?7.4:5.4;_to.set(t.pos.x-dx*bk-dz*sh,t.pos.y+ht,t.pos.z-dz*bk+dx*sh);const la=view.drive?6:13,ly=view.drive?-2.2:-.6;_tl.set(t.pos.x+dx*la+dz*sh*1.1,t.pos.y+ly+view.up,t.pos.z+dz*la-dx*sh*1.1);} // raised so the ground ahead reads better
-  // pose that matches the current map view, so the swoop starts where the eye already is
+  const mode=view.over?(view.over.missile?'m':'o'):view.chase?'c':'t',key=mode+(t?tanks.indexOf(t):'');
+  if(key!==view.key){view.key=key;view.swT=mode==='c'?0:1;}
+  view.swT=Math.max(0,(view.swT||0)-dt);
+  let dx=0,dz=1;
+  if(view.over&&view.over.missile&&missile){const M=missile;
+    if(!M.done){_to.set(M.pos.x,M.pos.y+8.5,M.pos.z+4.2);_tl.set(M.pos.x,M.pos.y-14,M.pos.z-3.6);}
+    else{_to.set(M.hit.x,M.hit.y+9,M.hit.z+8);_tl.copy(M.hit);}}
+  else if(view.over&&view.over.p){_to.copy(view.over.p);_tl.copy(view.over.l);}
+  else if(t){
+    const ty=view.drive?t.heading:t.yaw;view.camYaw=view.camYaw==null?ty:angLerp(view.camYaw,ty,1-Math.exp(-dt*(view.drive?3.2:12)));
+    const y=view.camYaw;dx=Math.sin(y);dz=Math.cos(y);
+    if(view.chase){if(view.dir===1)updChase(view.chase,dt);_to.copy(view.chase.cp);_tl.copy(view.chase.cl);}
+    else{// tilt the view up for high arcs so the apex of the aim line stays on screen
+      let up=0;if(state==='player'&&selected===t){const v=t.c.speed*aim.power*Math.sin(effPitch()*DEG);up=clamp(v*v/(2*G)*.3,0,3.5);}
+      view.up=lerp(view.up||0,up,1-Math.exp(-dt*6));
+      const bk=view.drive?9:6.6,ht=view.drive?7.4:5.4;_to.set(t.pos.x-dx*bk,t.pos.y+ht,t.pos.z-dz*bk);const la=view.drive?6:13,ly=view.drive?-2.2:-.6;_tl.set(t.pos.x+dx*la,t.pos.y+ly+view.up,t.pos.z+dz*la);}}
+  else return;
+  // smoothed pose: tank switches and turn changes glide instead of cutting
+  if(!view.sp){view.sp=_to.clone();view.sl=_tl.clone();}
+  const live=view.chase||(view.over&&view.over.missile&&missile&&!missile.done);
+  const rate=view.swT>0?lerp(16,2.4,view.swT):(live?60:16),kk=1-Math.exp(-dt*rate);view.sp.lerp(_to,kk);view.sl.lerp(_tl,kk);
+  // pose that matches the intro map view, so the first swoop starts where the eye already is
   const tgt=CAM.pan,dist=(viewH/camera.zoom)/2/Math.tan(pcam.fov*DEG/2),ce=Math.cos(CAM.el);
   _po.set(tgt.x+Math.sin(CAM.orb)*ce*dist,tgt.y+Math.sin(CAM.el)*dist,tgt.z+Math.cos(CAM.orb)*ce*dist);_pl.copy(tgt);
-  const e=view.k*view.k*(3-2*view.k);
-  scene.fog.near=lerp(95,30,e);scene.fog.far=lerp(170,95,e);
-  pcam.position.lerpVectors(_po,_to,e);const look=_pl.clone().lerp(_tl,e);pcam.lookAt(look);
+  const e=view.k*view.k*(3-2*view.k),wide=!!view.over;
+  scene.fog.near=lerp(95,wide?70:30,e);scene.fog.far=lerp(170,wide?180:95,e);
+  pcam.position.lerpVectors(_po,view.sp,e);const look=_pl.clone().lerp(view.sl,e);pcam.lookAt(look);
   if(CAM.shake>.002){pcam.translateX((Math.random()-.5)*CAM.shake*.5);pcam.translateY((Math.random()-.5)*CAM.shake*.5);}
   pcam.updateMatrixWorld();pcam.matrixWorldInverse.copy(pcam.matrixWorld).invert();
-  if(view.dir===1&&!view.chase)focus(t.pos.x+dx*6,t.pos.z+dz*6,true); // keeps shadows centred ahead of the tank
+  if(view.dir===1&&!view.chase){if(view.over)focus(view.sl.x,view.sl.z,true);else if(t)focus(t.pos.x+dx*6,t.pos.z+dz*6,true);} // keeps shadows centred where we look
 }
 const _sv=new V3();
 function toScreen(v){_sv.copy(v).project(curCam());return {x:(_sv.x+1)/2*W,y:(1-_sv.y)/2*Hh,behind:_sv.z>1};}
 
 /* ================= GAME STATE ================= */
+const MAX_TURNS=20,STK_MAX=7;let turnCount=0,myTurnNo=0,radarUntil=-1,streak=0,airT=false,mslT=false,botStreak=0,botAirT=false,botMslT=false,missile=null,enemyTimer=30,lastMine=null;
 let state='title', selected=null, projs=[], timers=[], turnTimer=TURN_TIME, pending=0, ai=null, timeScale=1, slowT=0, elapsed=0, stats=null, firstTurn=true, turnSide=0, turnTank=null;
 const aim={yaw:Math.PI,power:.7,pitchDeg:30,dragging:false,pid:null,active:false,pull:new V3(),start:null};
 function after(s,fn){timers.push({t:s,fn});}
@@ -1453,7 +1524,7 @@ function resetMatch(){
   timers=[];projs.forEach(p=>scene.remove(p.mesh));projs=[];clearFx();hidePreview();
   resetTPS();teamLast=null;resetWorld();matchTut=(PROF.battles||0)===0;genMap((Math.random()*4e9)>>>0);applyBiome(matchBiome);clearTracks();clearVox();spawnTanks();buildUnitCards();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
   stats={shots:0,hits:0,dealt:0,taken:0,start:0};
-  endStrike();clearStrikeLines();airCharge=0;botAir=0;shotCounted=true;botShotCounted=true;for(const j of jets)scene.remove(j.m);jets.length=0;for(const b of bombs)scene.remove(b.m);bombs.length=0;
+  endStrike();clearStrikeLines();endMissile();streak=0;botStreak=0;airT=mslT=botAirT=botMslT=false;turnCount=0;myTurnNo=0;radarUntil=-1;lastMine=null;shotCounted=true;botShotCounted=true;for(const j of jets)scene.remove(j.m);jets.length=0;for(const b of bombs)scene.remove(b.m);bombs.length=0;
   aim.dragging=false;updHUD();
 }
 function startMatch(){
@@ -1462,20 +1533,24 @@ function startMatch(){
   after(1.7,startPlayerTurn);
 }
 function startPlayerTurn(){
-  if(!botShotCounted){botShotCounted=true;if(botAir<AIR_MAX)botAir=0;}
+  if(!botShotCounted){botShotCounted=true;botStreak=0;}
+  turnCount++;myTurnNo++;
   state='player';turnSide=0;turnTank=null;alive(0).forEach(o=>o.fuel=o.c.move); // every tank gets a full tank of fuel each turn
-  CAM.zGoal=CAM.zMin;resetTPS();turnTimer=TURN_TIME;selected=null;ai=null;showTiles(null);
-  focus(0,0,true); // turn start: zoomed all the way out so every unit is in view
+  turnTimer=TURN_TIME;selected=null;ai=null;showTiles(null);
   tanks.forEach(t=>t.ringMode=t.alive&&t.team===0?'selectable':'none');
-  banner('YOUR TURN','blue');sfx('turn');setCard();updHUD();
+  const pick=lastMine&&lastMine.alive?lastMine:alive(0)[0];if(pick)select(pick); // straight into the third-person view of a unit
+  banner(turnCount>=MAX_TURNS?'LAST TURN!':'YOUR TURN','blue');sfx('turn');setCard();updHUD();
 }
 function startEnemyTurn(){
-  if(!shotCounted){shotCounted=true;if(airCharge>0&&airCharge<AIR_MAX){airCharge=0;airBtn.classList.remove('reset');void airBtn.offsetWidth;airBtn.classList.add('reset');}} // missed: the hit streak starts over
+  if(!shotCounted){shotCounted=true;if(streak>0){streak=0;const sk=$('#stk');sk.classList.remove('reset');void sk.offsetWidth;sk.classList.add('reset');}} // missed: the hit streak starts over
   if(strike&&strike.mode!=='fly')endStrike();
-  state='enemy';turnSide=1;selected=null;CAM.zGoal=CAM.zMin;showTiles(null);tanks.forEach(t=>t.ringMode='none');
-  focus(0,0,true);
-  banner('ENEMY TURN','red');sfx('turn');setCard();updHUD();
-  if(botAir>=AIR_MAX&&alive(0).length&&Math.random()<.85){ai=null;after(1.1,botStrike);return;}
+  turnCount++;enemyTimer=TURN_TIME;
+  state='enemy';turnSide=1;selected=null;showTiles(null);tanks.forEach(t=>t.ringMode='none');
+  const es=alive(1);camOn(es[Math.floor(Math.random()*es.length)],true);
+  banner(turnCount>=MAX_TURNS?'LAST TURN!':'ENEMY TURN','red');sfx('turn');setCard();updHUD();
+  if(alive(0).length){
+    if(botMslT&&Math.random()<.9){ai=null;after(1.1,()=>startMissile(1));return;}
+    if(botAirT&&Math.random()<.85){ai=null;after(1.1,botStrike);return;}}
   ai={phase:'think',gen:aiDecide(),plan:null,t:0,prevShown:false};
 }
 // Bot airstrike: pick the line through the player's tanks that covers the most of them, telegraph it, then call the jets.
@@ -1489,7 +1564,7 @@ function botStrike(){if(state!=='enemy')return;
   if(!best){endTurn();return;}
   const err=DIFF[difficulty].err||0,jit=()=>R(-1,1)*1.2;best[0].x+=jit();best[0].z+=jit();best[1].x+=jit();best[1].z+=jit();
   strike={mode:'tele',team:1};strikeLine(best[0],best[1]);banner('ENEMY AIRSTRIKE!','red');setCard('Enemy airstrike incoming!');
-  CAM.goal.set((best[0].x+best[1].x)/2,0,(best[0].z+best[1].z)/2);CAM.manual=4;
+  {const mx=(best[0].x+best[1].x)/2,mz=(best[0].z+best[1].z)/2;view.chase=null;view.over={p:new V3(mx,21,mz+15),l:new V3(mx,0,mz)};}
   after(1.2,()=>launchStrike(best[0],best[1],1));}
 function focusTank(t){const fz=t.team?3.5:-2;focus(t.pos.x*.7,t.pos.z+fz,true);}
 function snapCamera(){CAM.uzoom=CAM.zGoal;CAM.pan.copy(clampPan(CAM.goal.clone()));placeCamera();}
@@ -1498,7 +1573,7 @@ function select(t,snap){
   if(selected===t)return true;
   if(state==='player'&&turnTank&&t!==turnTank&&t.team===0){setCard(turnTank.c.name+' is committed this turn: it must fire.');sfx('blip');return false;}selected=t;sfx('blip');
   CAM.zGoal=Math.max(CAM.zGoal,1);focusTank(t);if(snap)snapCamera();
-  if(t.team===0&&state==='player'){view.t=t;view.drive=true;view.camYaw=view.dir===1&&view.camYaw!=null?view.camYaw:t.yaw;if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}}else if(view.dir===1)view.t=t; // close-up camera for driving and aiming
+  if(t.team===0&&state==='player'){view.camYaw=view.dir===1&&view.camYaw!=null&&view.t&&view.t.team===0&&!view.over?view.camYaw:t.heading;view.t=t;view.drive=true;view.chase=null;view.over=null;if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}}else if(view.dir===1)view.t=t; // close-up camera for driving and aiming
   aim.yaw=t.mem.yaw;aim.power=t.mem.power;aim.pitchDeg=t.c.defAngle;
   tanks.forEach(o=>o.ringMode=o.alive&&o.team===0?(o===t?'selected':turnTank?'none':'selectable'):'none');
   t.aimYaw=aim.yaw;t.aimPitch=aim.pitchDeg*DEG;drawAngle();setCard();refreshPreview();return true;
@@ -1516,7 +1591,7 @@ function refreshPreview(){
 }
 function fire(t,yaw,pitchDeg,power){
   view.drive=false;
-  const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;if(side===0)startChase(t);else exitTPS();
+  const side=t.team;state='firing';hidePreview();showTiles(null);CAM.manual=0;CAM.zGoal=1;startChase(t);if(side===0)lastMine=t;
   t.aimYaw=t.yaw=yaw;t.aimPitch=t.pitch=pitchDeg*DEG;t.turret.rotation.y=yaw;t.pivot.rotation.x=-t.pitch;
   tanks.forEach(o=>o.ringMode=o===t?(side?'enemy':'selected'):'none');
   const shots=computeShots(t,yaw,pitchDeg,power);pending=shots.length;
@@ -1578,8 +1653,8 @@ function impact(p,hit){
   if(matchTut&&sh.team===1)list.forEach(d=>d.d=Math.max(1,Math.round(d.d*.35))); // training battle: the bot hits softly
   for(const d of list){const was=d.t.alive;applyDamage(d.t,d.d,d.direct,hit.p);dealt+=d.d;if(sh.team!==d.t.team){sh.dmgDone=(sh.dmgDone||0)+d.d;if(was&&!d.t.alive)sh.kills=(sh.kills||0)+1;}
     if(d.direct||d.d>8){const C=TEAMCOL[d.t.team];voxBurst(new V3(d.t.pos.x,d.t.pos.y+d.t.c.hy*.7,d.t.pos.z),d.direct?28:12,5,[C.main,C.dark,C.light,0x3c4048,0x5a616b],{embers:d.direct?10:3});}}
-  if(sh.team===0&&dealt>0){stats.hits++;stats.dealt+=dealt;if(!sh.air&&!shotCounted){shotCounted=true;airAdd();}}
-  if(sh.team===1&&dealt>0&&!sh.air&&!botShotCounted){botShotCounted=true;botAir=Math.min(AIR_MAX,botAir+1);}else if(sh.team===1)stats.taken+=dealt;
+  if(sh.team===0&&dealt>0){stats.hits++;stats.dealt+=dealt;if(!sh.air&&!shotCounted){shotCounted=true;streakHit(0);}}
+  if(sh.team===1){stats.taken+=dealt;if(dealt>0&&!sh.air&&!botShotCounted){botShotCounted=true;streakHit(1);}}
   if(hit.type==='tank'&&list.some(d=>d.direct)){CAM.kick=Math.max(CAM.kick,.05);if(c.dmg>=35)banner('DIRECT HIT!','gold');}
   else if(hit.type==='tank'&&hit.tank.team===sh.team)floatText(hit.p,'BLOCKED','miss');
   else if(!list.length&&hit.type!=='void')floatText(hit.p,'MISS','miss');
@@ -1604,22 +1679,24 @@ function killTank(t){
   if(!alive(t.team).length){timeScale=.35;slowT=1.1;}
 }
 function endTurn(){
-  if(view.chase)exitTPS();
   if(state==='over')return;
   const pa=alive(0).length,ea=alive(1).length;
   if(!ea||!pa){gameOver(!ea);return;}
+  if(turnCount>=MAX_TURNS){const hp=tm=>{const ts=tanks.filter(t=>t.team===tm);return ts.reduce((a,t)=>a+t.hp,0)/Math.max(1,ts.reduce((a,t)=>a+t.c.hp,0));},a=hp(0),b=hp(1); /* turn limit: most health left wins */
+    gameOver(Math.abs(a-b)<.005?'draw':a>b);return;}
   if(turnSide===1)startPlayerTurn();
   else startEnemyTurn();
 }
 function gameOver(win){
+  const draw=win==='draw';if(draw)win=false;endMissile();
   musicPlay(null);
   state='over';hidePreview();setCard(win?'Victory! All enemy tanks destroyed.':'Defeat. Your team was wiped out.');updHUD();
-  banner(win?'VICTORY!':'DEFEAT','gold');
+  banner(draw?'DRAW':win?'VICTORY!':'DEFEAT','gold');
   after(1.6,()=>{sfx(win?'win':'lose');
     const nT=tanks.filter(t=>t.team===0).length,left=alive(0).length,stars=win?(left>=nT?3:left*2>=nT?2:1):0;
-    $('#resT').textContent=win?'VICTORY!':'DEFEAT!';$('#resT').className='res '+(win?'win':'lose');$('#over').classList.toggle('lose',!win);
+    $('#resT').textContent=draw?'DRAW!':win?'VICTORY!':'DEFEAT!';$('#resT').className='res '+(win?'win':'lose');$('#over').classList.toggle('lose',!win);
     const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${on?'#ffc83d':'rgba(90,42,8,.25)'}" stroke="#5a2a08" stroke-width="1.4"/></svg>`;
-    const dT=win?20+stars*5:-12,dC=win?60+stars*20:15,dG=win&&stars===3?2:0;PROF.tro=Math.max(0,PROF.tro+dT);PROF.coin+=dC;PROF.gem+=dG;PROF.battles=(PROF.battles||0)+1;const newU=PROF.battles>=1&&grantUnit('sniper')?'sniper':null;saveProf();buildMenus();
+    const dT=win?20+stars*5:draw?0:-12,dC=win?60+stars*20:draw?30:15,dG=win&&stars===3?2:0;PROF.tro=Math.max(0,PROF.tro+dT);PROF.coin+=dC;PROF.gem+=dG;PROF.battles=(PROF.battles||0)+1;const newU=PROF.battles>=1&&grantUnit('sniper')?'sniper':null;saveProf();buildMenus();
     // MVP: the player's tank that dealt the most damage
     const mine=tanks.filter(t=>t.team===0),m=mine.slice().sort((a,b)=>(b.dmgDone||0)-(a.dmgDone||0)||(b.kills||0)-(a.kills||0))[0];
     $('#mvp').innerHTML=`<div class="pic" style="background:${({common:'linear-gradient(#b7c4d4,#7a8ca3)',uncommon:'linear-gradient(#8ff07a,#33a84a)',rare:'linear-gradient(#6fc6ff,#2468e0)',epic:'linear-gradient(#d39bff,#7a2fd8)',legendary:'linear-gradient(#ffd35a,#f07a16)'})[RARITY[m.cls]]}">${THUMBS[m.cls]?`<img src="${THUMBS[m.cls]}" alt="">`:''}</div><div class="who"><i>MVP</i><b>${m.c.name}</b></div><div class="kv"><span>Damage</span><b>${m.dmgDone||0}</b><span>Kills</span><b>${m.kills||0}</b></div>`;
@@ -1729,14 +1806,14 @@ function* aiDecide(){
 function aimPhase(p){const D=DIFF[difficulty];
   p.yaw+=gauss()*D.sy*DEG;p.pw=clamp(p.pw*(1+gauss()*D.sp),PMIN,1);p.el=p.sh.c.defAngle;
   p.sh.turnRate=4.5;p.sh.aimYaw=p.yaw;p.sh.aimPitch=p.el*DEG;tanks.forEach(o=>o.ringMode=o===p.sh?'enemy':'none');
-  CAM.zGoal=1.35;focusTank(p.sh);ai.plan=p;ai.phase='aim';ai.t=0;setCard();}
+  camOn(p.sh,false);ai.plan=p;ai.phase='aim';ai.t=0;setCard();}
 function updAI(dt){
   if(!ai)return;ai.t+=dt;
   if(ai.phase==='think'||ai.phase==='think2'){
     const t0=performance.now();while(!ai.res&&performance.now()-t0<7){const r=ai.gen.next();if(r.done)ai.res=r.value||{};}
     if(ai.res&&ai.t>.9){const res=ai.res;ai.res=null;
       if(ai.phase==='think2'){aimPhase(res.sh?res:fallbackPlan(ai.mover));}
-      else if(res.move){const m=res.move;ai.mover=m.t;ai.phase='drive';tanks.forEach(o=>o.ringMode=o===m.t?'enemy':'none');
+      else if(res.move){const m=res.move;ai.mover=m.t;camOn(m.t,true);ai.phase='drive';tanks.forEach(o=>o.ringMode=o===m.t?'enemy':'none');
         focus(m.t.pos.x*.5,m.t.pos.z+4,true);ai.plan={sh:m.t};setCard();
         startDrive(m.t,pathTo(m.rc,m.idx),()=>{if(!ai||state!=='enemy')return;ai.gen=aiShots([m.t],false);ai.phase='think2';ai.t=.5;});}
       else aimPhase(res.plan);}
@@ -1750,19 +1827,36 @@ function updAI(dt){
 /* ================= INPUT ================= */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new V3(0,1,0),0);
 function pointerWorld(e,y){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
-  ray.setFromCamera(ndc,camera);gplane.constant=-y;const o=new V3();return ray.ray.intersectPlane(gplane,o)?o:null;}
+  ray.setFromCamera(ndc,curCam());gplane.constant=-y;const o=new V3();return ray.ray.intersectPlane(gplane,o)?o:null;}
 
 /* ================= AIRSTRIKE ================= */
 // Every player shot that damages an enemy adds one charge; at 8 the round button lights up.
 // Tap it, drag a line on the map, and three jets carpet-bomb along it. Using it takes the turn.
 const AIR_MAX=3,AIR_LEN=11,BOMBER={team:0,air:true,cls:'air',c:{name:'Airstrike',dmg:42,radius:1.75,crater:[.9,.42],proj:'heavy',shots:1}};
-let airCharge=0,shotCounted=true,strike=null,botAir=0,botShotCounted=true;const BOMBER_R={team:1,air:true,cls:'air',c:BOMBER.c}; // strike: {mode:'pick'|'draw'|'fly', a,b, line}
+let shotCounted=true,strike=null,botShotCounted=true;const BOMBER_R={team:1,air:true,cls:'air',c:BOMBER.c}; // strike: {mode:'pick'|'draw'|'fly', a,b, line}
 const airBtn=$('#air');
-function airAdd(){if(airCharge>=AIR_MAX)return;airCharge++;if(airCharge===AIR_MAX){banner('AIRSTRIKE READY!','gold');sfx('turn');}}
-function airUI(){$('#botAirN').textContent=`${botAir}/${AIR_MAX}`;$('#botAir').classList.toggle('full',botAir>=AIR_MAX);const vis=(state==='player'||(!!strike&&strike.mode!=='fly'))&&view.dir!==1&&state!=='over'&&state!=='title';airBtn.classList.toggle('hide',!vis);
-  {const g=7,seg=360/AIR_MAX,on='#ffd23d',off='rgba(255,255,255,.18)',gap='rgba(10,20,45,.0)';let st=[];for(let i=0;i<AIR_MAX;i++){const a=i*seg,c=i<airCharge?on:off;st.push(`${gap} ${a}deg ${a+g/2}deg`,`${c} ${a+g/2}deg ${a+seg-g/2}deg`,`${gap} ${a+seg-g/2}deg ${a+seg}deg`);}
-   const bg=`conic-gradient(${st.join(',')})`;if(airBtn._bg!==bg){airBtn._bg=bg;airBtn.style.background=bg;}}$('#airN').textContent=strike?'CANCEL':airCharge>=AIR_MAX?'READY':`${airCharge}/${AIR_MAX}`;
-  airBtn.classList.toggle('ready',airCharge>=AIR_MAX&&!strike);airBtn.classList.toggle('on',!!strike);airBtn.classList.toggle('lock',airCharge<AIR_MAX&&!strike);}
+// Hit streak: consecutive damaging shots. 3 = radar for a turn, 5 = airstrike, 7 = guided missile. A miss resets it.
+function streakHit(team){
+  if(team===0){if(streak>=STK_MAX)streak=0;streak++;let msg=null;
+    if(streak===3){radarUntil=myTurnNo+1;msg='RADAR ONLINE!';}else if(streak===5){airT=true;msg='AIRSTRIKE READY!';}else if(streak===7){mslT=true;msg='MISSILE READY!';}
+    const sk=$('#stk');sk.classList.remove('pop');void sk.offsetWidth;sk.classList.add('pop');
+    if(msg)after(.9,()=>{if(state!=='over'){banner(msg,'gold');sfx('turn');}});}
+  else{if(botStreak>=STK_MAX)botStreak=0;botStreak++;if(botStreak===5)botAirT=true;else if(botStreak===7)botMslT=true;}
+}
+const mslBtn=$('#msl');
+function airUI(){
+  $('#botAirN').textContent=`${botStreak}/${STK_MAX}`;$('#botAir').classList.toggle('full',botAirT||botMslT);
+  const pick=!!strike&&strike.mode!=='fly'&&strike.team!==1,myTurn=state==='player'&&!(aim.dragging&&aim.active);
+  $('#abil').classList.toggle('hide',!(myTurn||pick));
+  airBtn.classList.toggle('hide',!(airT||pick));mslBtn.classList.toggle('hide',!mslT||pick);
+  airBtn.classList.toggle('on',pick);$('#airN').textContent=pick?'CANCEL':'AIRSTRIKE';
+  airBtn.classList.toggle('dim',!!turnTank&&!pick);mslBtn.classList.toggle('dim',!!turnTank);
+  const seg=360/STK_MAX,g=7;let st=[];for(let i=0;i<STK_MAX;i++){const a=i*seg,ms=i===2||i===4||i===6,c=i<streak?(ms?'#ff9a1a':'#ffd23d'):(ms?'rgba(255,190,70,.42)':'rgba(255,255,255,.2)');
+    st.push(`transparent ${a}deg ${a+g/2}deg`,`${c} ${a+g/2}deg ${a+seg-g/2}deg`,`transparent ${a+seg-g/2}deg ${a+seg}deg`);}
+  const bg=`conic-gradient(${st.join(',')})`,sk=$('#stk');if(sk._bg!==bg){sk._bg=bg;sk.style.background=bg;}
+  const nx=streak<3?'radar':streak<5?'jet':'msl',ic=$('#stkI');if(ic._n!==nx){ic._n=nx;ic.setAttribute('href','#i-'+nx);}
+  $('#stkN').textContent=`${streak}/${STK_MAX}`;
+}
 const lineMat=new THREE.MeshBasicMaterial({color:0xff3b2f,transparent:true,opacity:.75,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
 function strikeLine(a,b){if(strike.line){scene.remove(strike.line);strike.line.geometry.dispose();}
   const d=new V3().subVectors(b,a);d.y=0;const L0=d.length();if(L0<.05){strike.line=null;return;}
@@ -1773,9 +1867,10 @@ function strikeLine(a,b){if(strike.line){scene.remove(strike.line);strike.line.g
 function clearStrikeLines(){for(const o of scene.children.filter(o=>o.isMesh&&o.material===lineMat)){scene.remove(o);o.geometry.dispose();}}
 function endStrike(){if(!strike)return;CAM.manual=0;if(strike.line){scene.remove(strike.line);strike.line.geometry.dispose();}strike=null;airUI();}
 airBtn.addEventListener('click',()=>{initAudio();
-  if(strike&&strike.mode!=='fly'){endStrike();setCard();sfx('blip');return;}
-  if(state!=='player'||airCharge<AIR_MAX||turnTank){if(turnTank)setCard(turnTank.c.name+' is committed this turn.');sfx('blip');return;}
-  strike={mode:'pick'};selected=null;tanks.forEach(o=>o.ringMode='none');CAM.zGoal=CAM.zMin;CAM.goal.set(0,0,0);CAM.manual=999;
+  if(strike&&strike.mode!=='fly'){endStrike();view.over=null;const pk=lastMine&&lastMine.alive?lastMine:alive(0)[0];if(pk&&state==='player')select(pk);setCard();sfx('blip');return;}
+  if(state!=='player'||!airT||turnTank){if(turnTank)banner(turnTank.c.name+' is committed','red');sfx('blip');return;}
+  strike={mode:'pick'};selected=null;tanks.forEach(o=>o.ringMode='none');hidePreview();
+  {const f=alive(1);let cx=0,cz=0;f.forEach(o=>{cx+=o.pos.x;cz+=o.pos.z;});cx/=Math.max(1,f.length);cz/=Math.max(1,f.length);view.chase=null;view.over={p:new V3(cx*.6,24,cz+17),l:new V3(cx*.6,0,cz+1)};}
   setCard('Drag a line on the map: the jets bomb along it.');sfx('turn');airUI();});
 canvas.addEventListener('pointerdown',e=>{if(!strike||(strike.mode!=='pick'&&strike.mode!=='draw'))return;e.stopImmediatePropagation();e.preventDefault();
   const w=pointerWorld(e,0);if(!w)return;strike.mode='draw';strike.pid=e.pointerId;strike.a=w;strike.b=w.clone();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},{capture:true});
@@ -1793,7 +1888,7 @@ const jetGeo=(()=>{const g=new THREE.Group(),m=L(0x5b6b82),d=L(0x2f3a4a),r=L(0x2
 const jetGeoR=jetGeo.clone();jetGeoR.traverse(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===0x2f86ff){o.material=o.material.clone();o.material.color.setHex(0xf0453c);}});
 const jets=[],bombs=[];
 function launchStrike(a,b,team=0){
-  if(!strike)strike={};const tl=strike.line;strike.line=null;if(tl)after(.25,()=>{scene.remove(tl);tl.geometry.dispose();});strike.mode='fly';strike.team=team;state='firing';if(team)botAir=0;else airCharge=0;turnTank=null;airUI();setCard(team?'Enemy airstrike incoming!':'Airstrike inbound!');sfx('turn');sfx('jet');
+  if(!strike)strike={};const tl=strike.line;strike.line=null;if(tl)after(.25,()=>{scene.remove(tl);tl.geometry.dispose();});strike.mode='fly';strike.team=team;state='firing';if(team)botAirT=false;else airT=false;turnTank=null;airUI();setCard(team?'Enemy airstrike incoming!':'Airstrike inbound!');sfx('turn');sfx('jet');
   const d=new V3().subVectors(b,a);d.y=0;const L0=d.length();d.normalize();const side=new V3(-d.z,0,d.x),hY=8;
   const N=6;pending=N;if(!team)stats.shots++;
   [-1.6,0,1.6].forEach((o,k)=>{const j=(team?jetGeoR:jetGeo).clone();scene.add(j);const start=a.clone().addScaledVector(d,-28-k*1.2).addScaledVector(side,o);start.y=hY+k*.3;
@@ -1812,6 +1907,61 @@ function updAir(dt){
       if(!bombs.length&&!pending)strike=null;}}
   if(strike&&strike.mode==='fly'&&!bombs.length&&!jets.length&&pending<=0){strike=null;clearStrikeLines();}
 }
+/* ================= GUIDED MISSILE ================= */
+// 7-hit streak: a missile drops from high above the enemy; the view goes black & white and you swipe to steer it.
+const MISSILE={team:0,air:true,cls:'missile',c:{name:'Missile',dmg:95,radius:2.6,crater:[1.4,.62],proj:'heavy',shots:1}},MISSILE_R={team:1,air:true,cls:'missile',c:MISSILE.c};
+const mslGeo=(()=>{const g=new THREE.Group(),w=L(0xe9edf2),d=L(0x3a3f48),r=L(0xd8283a);
+  g.add(new THREE.Mesh(cyl(.24,.24,1.5,12,'z'),w));const n=new THREE.Mesh(new THREE.ConeGeometry(.24,.6,12).rotateX(Math.PI/2),r);n.position.z=1.05;g.add(n);
+  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.45),d);const a=i*Math.PI/2;f.position.set(Math.sin(a)*.28,Math.cos(a)*.28,-.55);f.rotation.z=-a;g.add(f);}
+  const fl=new THREE.Mesh(new THREE.ConeGeometry(.2,.8,10).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb43d,transparent:true,opacity:.9}));fl.position.z=-1.1;fl.name='flame';g.add(fl);
+  g.scale.setScalar(.7);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;})();
+const mtgEl=$('#mtg'),mhudEl=$('#mhud');
+function startMissile(team){
+  if(state==='over'||missile)return;
+  const foes=alive(team?0:1);if(!foes.length){endTurn();return;}
+  if(team)botMslT=false;else mslT=false;
+  turnTank=null;selected=null;hidePreview();showTiles(null);tanks.forEach(o=>o.ringMode='none');ai=null;
+  let cx=0,cz=0;foes.forEach(f=>{cx+=f.pos.x;cz+=f.pos.z;});cx/=foes.length;cz/=foes.length;
+  const start=new V3(cx+R(-3.5,3.5),34,cz+(team?-1:1)*R(3,6)),m=mslGeo.clone();m.position.copy(start);scene.add(m);
+  const tg=team?foes.slice().sort((a,b)=>a.hp-b.hp)[0]:null,e=DIFF[difficulty].sy*.8;
+  missile={team,m,fl:m.getObjectByName('flame'),pos:start.clone(),prev:start.clone(),vy:-6.5,steer:new V3(),pid:null,lx:0,ly:0,tg,err:new V3(gauss()*e,0,gauss()*e),t:0,trailT:0,done:false,hold:0,hit:null};
+  state='missile';pending=1;if(!team)stats.shots++;
+  gameEl.classList.add('bw');mhudEl.classList.remove('hide');mhudEl.classList.toggle('enemy',!!team);
+  $('#mtop').textContent=team?'ENEMY MISSILE':'GUIDED MISSILE';$('#mhint').textContent=team?'Incoming!':'Swipe to steer onto a target';
+  banner(team?'ENEMY MISSILE!':'MISSILE AWAY!','red');sfx('whistle');sfx('jet');haptic(40);
+  view.chase=null;view.over={missile:true};if(view.dir!==1){view.dir=1;view.k=Math.max(view.k,.0001);}
+  setCard();
+}
+function endMissile(){if(!missile)return;scene.remove(missile.m);missile=null;gameEl.classList.remove('bw');mhudEl.classList.add('hide');mtgEl.innerHTML='';}
+function updMissile(dt){
+  const M=missile;if(!M)return;M.t+=dt;
+  if(M.done){M.hold-=dt;if(M.hold<=0){scene.remove(M.m);missile=null;mtgEl.innerHTML='';}return;}
+  if(M.team===1&&M.tg){const want=new V3(M.tg.pos.x+M.err.x-M.pos.x,0,M.tg.pos.z+M.err.z-M.pos.z),tl=Math.max(.35,(M.pos.y-H(M.pos.x,M.pos.z))/Math.max(1,-M.vy));
+    want.multiplyScalar(1/tl);if(want.length()>9)want.setLength(9);M.steer.lerp(want,1-Math.exp(-dt*2.2));}
+  else{const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+    if(kx||kz){M.steer.x+=kx*14*dt;M.steer.z+=kz*14*dt;}else if(M.pid===null)M.steer.multiplyScalar(Math.exp(-dt*.7));
+    if(M.steer.length()>9)M.steer.setLength(9);}
+  M.vy=Math.max(-15,M.vy-dt*2.4);M.prev.copy(M.pos);
+  M.pos.x=clamp(M.pos.x+M.steer.x*dt,-HX-3,HX+3);M.pos.z=clamp(M.pos.z+M.steer.z*dt,-HZ-3,HZ+3);M.pos.y+=M.vy*dt;
+  M.m.position.copy(M.pos);M.m.lookAt(M.pos.x+M.steer.x*.12,M.pos.y-1,M.pos.z+M.steer.z*.12);M.fl.scale.setScalar(.8+Math.random()*.5);
+  M.trailT-=dt;if(M.trailT<=0){M.trailT=.03;puff(M.pos.clone().add(new V3(0,1.1,0)),{lit:true,color:0xdedad2,size:.16,grow:3,life:1.3,op:.6});puff(M.pos.clone().add(new V3(0,.9,0)),{color:0xffb43d,size:.14,grow:.5,life:.12,op:.9,add:true});}
+  let hit=segHit(M.prev,M.pos,null);if(!hit&&(M.pos.y<-3||M.t>14))hit={type:'ground',s:1};
+  // HUD: altitude + target brackets on the other team
+  const alt=Math.max(0,M.pos.y-H(M.pos.x,M.pos.z));$('#malt').textContent='ALT '+Math.round(alt)+'m';
+  {const v0=-M.vy,tf=(-v0+Math.sqrt(v0*v0+4.8*alt))/2.4,lp=new V3(M.pos.x+M.steer.x*tf,0,M.pos.z+M.steer.z*tf);lp.y=inField(lp.x,lp.z)?H(lp.x,lp.z):0;const sp=toScreen(lp),mx=$('#mx');mx.style.left=sp.x+'px';mx.style.top=sp.y+'px';} // crosshair = where it will come down
+  const foes=tanks.filter(t=>t.alive&&t.team!==M.team);while(mtgEl.children.length<foes.length)mtgEl.appendChild(document.createElement('i'));
+  [...mtgEl.children].forEach((el,i)=>{const f=foes[i];if(!f){el.style.display='none';return;}const p=toScreen(new V3(f.pos.x,f.pos.y+.5,f.pos.z));el.style.display=p.behind?'none':'';el.style.left=p.x+'px';el.style.top=p.y+'px';});
+  if(hit){hit.p=M.prev.clone().lerp(M.pos,hit.s);if(hit.p.y<H(hit.p.x,hit.p.z))hit.p.y=H(hit.p.x,hit.p.z);
+    M.done=true;M.hold=1.6;M.hit=hit.p.clone();M.m.visible=false;gameEl.classList.remove('bw');mhudEl.classList.add('hide');
+    CAM.shake=Math.max(CAM.shake,.8);haptic(90);impact({t:M.team?MISSILE_R:MISSILE},hit);}
+}
+canvas.addEventListener('pointerdown',e=>{const M=missile;if(!M||M.team!==0||M.done)return;e.stopImmediatePropagation();e.preventDefault();M.pid=e.pointerId;M.lx=e.clientX;M.ly=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}},{capture:true});
+canvas.addEventListener('pointermove',e=>{const M=missile;if(!M||M.team!==0||M.done||e.pointerId!==M.pid)return;e.stopImmediatePropagation();
+  const k=16/Math.max(260,W);M.steer.x+=(e.clientX-M.lx)*k;M.steer.z+=(e.clientY-M.ly)*k;if(M.steer.length()>9)M.steer.setLength(9);M.lx=e.clientX;M.ly=e.clientY;},{capture:true});
+const mslUp=e=>{const M=missile;if(!M||e.pointerId!==M.pid)return;e.stopImmediatePropagation();M.pid=null;};
+canvas.addEventListener('pointerup',mslUp,{capture:true});canvas.addEventListener('pointercancel',mslUp,{capture:true});
+mslBtn.addEventListener('click',()=>{initAudio();if(state!=='player'||!mslT||turnTank||strike){if(turnTank)banner(turnTank.c.name+' is committed','red');sfx('blip');return;}
+  aim.dragging=false;gest=null;startMissile(0);});
 const DEAD=16, maxPx=()=>Math.min(W*.34,170);
 function tankAt(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,ppu=Hh/viewH;let best=null,bd=1e9;
   for(const t of tanks){if(!t.alive||t.team!==0)continue;const s=toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=t;}}
@@ -1954,14 +2104,10 @@ function updJoyDrive(dt){
 }
 
 /* ================= HUD ================= */
-$('#pipB').innerHTML=$('#pipR').innerHTML='<i class="pip"></i>'.repeat(4);
 void Object.values(CLASSES).map(c=>`<div class="rc"><h4>${c.name}</h4><p>HP ${c.hp}<br>DMG ${c.dmg}${c.shots>1?' ×2':''}<br>${c.rLab} blast<br>Move ${c.mLab}</p></div>`).join('');
 function updHUD(){
-  for(const [team,hp,bar,pip] of [[0,'#hpB','#barB','#pipB'],[1,'#hpR','#barR','#pipR']]){
-    const ts=tanks.filter(t=>t.team===team),cur=ts.reduce((a,t)=>a+t.hp,0),max=ts.reduce((a,t)=>a+t.c.hp,0);
-    $(hp).textContent=cur;$(bar).style.width=(max?cur/max*100:0)+'%';
-    $(pip).querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('dead',!!ts[i]&&!ts[i].alive));
-  }
+  for(const [team,id] of [[0,'#portB'],[1,'#portR']]){const ts=tanks.filter(t=>t.team===team),els=$(id).children;
+    ts.forEach((t,i)=>{const el=els[i];if(!el)return;el.classList.toggle('dead',!t.alive);el.querySelector('.hb i').style.width=(t.hp/t.c.hp*100)+'%';el.querySelector('.hn').textContent=t.hp;});}
 }
 // Unit cards: one per player tank, with a rendered portrait; tap to switch units.
 const THUMBS=(()=>{const out={};try{const W2=200,H2=160,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W2,H2,false);
@@ -2206,13 +2352,17 @@ function heroDraw(ts){heroFx.raf=0;const lobby=!$('#title').classList.contains('
   img.style.filter='';
 }
 function heroStart(){if(!heroFx.raf)heroFx.raf=requestAnimationFrame(heroDraw);}
-function syncMuteIcons(){$('#mwave').style.display=muted?'none':'';$('#mx').style.display=muted?'':'none';}
+function syncMuteIcons(){}
 /* settings: sound effects, music, haptics (saved with the profile) */
 if(!PROF.settings||typeof PROF.settings!=='object')PROF.settings={sfx:true,music:true,haptic:true};
 function applySettings(){const S=PROF.settings;if(AC){sfxBus.gain.setTargetAtTime(S.sfx?.75:0,AC.currentTime,.05);musicBus.gain.setTargetAtTime(S.music?.34:0,AC.currentTime,.1);}
   document.querySelectorAll('#spop .tog').forEach(b=>{b.classList.toggle('on',!!S[b.dataset.k]);b.setAttribute('aria-pressed',S[b.dataset.k]?'true':'false');});}
 function haptic(ms){if(PROF.settings.haptic&&!muted&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
-$('#lbSet').addEventListener('click',e=>{e.stopPropagation();initAudio();sfx('blip');applySettings();$('#spNote').textContent=navigator.vibrate?'':'Haptics need a phone that supports vibration.';$('#spop').classList.remove('hide');});
+const spopEl=$('#spop');
+function openSettings(battle){initAudio();sfx('blip');applySettings();$('#spNote').textContent=navigator.vibrate?'':'Haptics need a phone that supports vibration.';$('#spQuitW').classList.toggle('hide',!battle);spopEl.classList.remove('hide');}
+$('#lbSet').addEventListener('click',e=>{e.stopPropagation();openSettings(false);});
+$('#bset').addEventListener('click',e=>{e.stopPropagation();if(state==='title')return;openSettings(true);});
+$('#spQuit').addEventListener('click',e=>{e.stopPropagation();spopEl.classList.add('hide');if(state==='title')return;resetMatch();CAM.uzoom=CAM.zGoal=1;state='title';hidePreview();setCard('Get ready…');toLobby();});
 $('#spop').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b){PROF.settings[b.dataset.k]=!PROF.settings[b.dataset.k];saveProf();applySettings();if(b.dataset.k==='haptic')haptic(30);sfx('blip');return;}
   if(e.target.id==='spop'||e.target.id==='spX')$('#spop').classList.add('hide');});
 const BOT_NAMES=['Storm','Ironclad','Dusty','Major Boom','Sgt. Rust','Viper'];
@@ -2236,6 +2386,7 @@ function buildUnitCards(){
   const mine=tanks.filter(t=>t.team===0);
   $('#units').innerHTML=mine.map((t,i)=>`<button class="uc" data-r="${RARITY[t.cls]}" data-i="${i}" aria-label="${t.c.name} tank">${THUMBS[t.cls]?`<img src="${THUMBS[t.cls]}" alt="">`:`<span class="ph">${t.c.name[0]}</span>`}<span class="uh">${t.hp}</span><b>${t.c.name}</b><div class="ub"><i style="width:100%"></i></div></button>`).join('');
   unitKey='';
+  for(const [team,id,pre] of [[0,'#portB',''],[1,'#portR','r_']])$(id).innerHTML=tanks.filter(t=>t.team===team).map(t=>`<div class="pt"><div class="im">${THUMBS[pre+t.cls]?`<img src="${THUMBS[pre+t.cls]}" alt="${t.c.name}">`:''}</div><div class="hb"><i style="width:${t.hp/t.c.hp*100}%"></i></div><span class="hn">${t.hp}</span></div>`).join('');
 }
 $('#units').addEventListener('click',e=>{const b=e.target.closest('.uc');if(!b)return;initAudio();const t=tanks.filter(t=>t.team===0)[+b.dataset.i];
   if(!t||!t.alive||state!=='player')return;if(select(t))focusTank(t);});
@@ -2261,14 +2412,14 @@ function syncUI(){
   airUI();
   const want=state==='player'&&!!selected;if(!angleShown){angleShown=true;$('#angle').classList.add('hide');} // angle bar removed
   const jw=want&&(view.dir!==1||view.drive); // joystick and unit cards hide while aiming, so a stray finger can't hit them
-  $('#units').classList.toggle('aiming',view.dir===1&&!view.drive);joyEl.classList.toggle('hide',!jw);
+  $('#units').classList.toggle('aiming',view.dir===1&&!view.drive&&state==='player');$('#units').classList.toggle('away',(state!=='player'&&state!=='moving')||!!strike);
+  mini.classList.toggle('on',radarUntil>=myTurnNo&&state!=='title'&&state!=='over'&&state!=='intro');joyEl.classList.toggle('hide',!jw);
   $('#fuel').classList.toggle('hide',!jw);
   if(jw){const fu=selected.fuel||0,f=clamp(fu/selected.c.move,0,1);joyEl.classList.toggle('empty',fu<=0);$('#fuelF').style.width=(f*100).toFixed(1)+'%';$('#fuelN').textContent=fu>0?Math.round(f*100)+'%':'EMPTY';$('#fuel').classList.toggle('low',f<.25);$('#fuel').classList.toggle('empty',fu<=0);}
-  const tu=$('#turn');
-  if(state==='player'||state==='moving'){tu.style.setProperty('--c','var(--blue)');tu.style.setProperty('--p',clamp(turnTimer/TURN_TIME,0,1));$('#tnum').textContent=Math.ceil(turnTimer);$('#tlab').textContent='YOUR TURN';}
-  else if(state==='enemy'||(state==='firing'&&turnSide===1)){tu.style.setProperty('--c','var(--red)');tu.style.setProperty('--p',1);$('#tnum').textContent='BOT';$('#tlab').textContent='AIMING';}
-  else if(state==='firing'){tu.style.setProperty('--c','var(--gold)');tu.style.setProperty('--p',1);$('#tnum').textContent='FIRE';$('#tlab').textContent='YOUR SHOT';}
-  else{tu.style.setProperty('--p',0);$('#tnum').textContent='–';$('#tlab').textContent=state==='over'?'GAME OVER':'READY';}
+  const tu=$('#turn'),mine=turnSide===0;
+  if(state==='title'||state==='intro'||state==='over'){tu.style.setProperty('--p',0);$('#tnum').textContent='–';}
+  else{const v=mine?turnTimer:enemyTimer;tu.style.setProperty('--c',mine?'var(--blue)':'var(--red)');tu.style.setProperty('--p',clamp(v/TURN_TIME,0,1));$('#tnum').textContent=Math.max(0,Math.ceil(v));}
+  const tc=$('#tcount');tc.textContent=`${Math.min(MAX_TURNS,Math.max(1,turnCount))}/${MAX_TURNS}`;tc.classList.toggle('last',turnCount>=MAX_TURNS);
   // power indicator + sling
   const pw=$('#pow');
   if(view.drive)pw.style.display='none';
@@ -2287,10 +2438,6 @@ function syncUI(){
 $('#play').addEventListener('click',showVersus);
 $('#menu').addEventListener('click',toLobby);
 buildMenus();musicWant='menu';heroStart();setTimeout(()=>autoClaim(),600);document.addEventListener('pointerdown',()=>initAudio(),{once:true});
-$('#restart').addEventListener('click',()=>{if(state==='title')return;resetMatch();CAM.uzoom=CAM.zGoal=1;state='title';hidePreview();setCard('Get ready…');toLobby();}); // the in-battle menu button goes back to the lobby
-$('#zoomb').addEventListener('click',()=>{if(view.dir===1&&!view.chase){exitTPS();if(state==='player'&&!turnTank){selected=null;tanks.forEach(o=>o.ringMode=o.alive&&o.team===0?'selectable':'none');}CAM.zGoal=CAM.zMin;CAM.goal.set(0,0,0);CAM.manual=8;$('#zplus').style.display='';return;}const out=CAM.zGoal>CAM.zMin+.04;
-  if(out){CAM.zGoal=CAM.zMin;CAM.goal.set(0,0,0);CAM.manual=8;}else{CAM.zGoal=1;CAM.manual=0;if(selected)focusTank(selected);}
-  $('#zplus').style.display=out?'':'none';});
 // minimap
 const mini=$('#mini'),mctx=mini.getContext('2d');let miniF=0;
 function miniWorld(e){const r=mini.getBoundingClientRect();return {x:((e.clientX-r.left)/r.width-.5)*HX*2,z:((e.clientY-r.top)/r.height-.5)*HZ*2};}
@@ -2317,7 +2464,6 @@ function drawMini(){
   [[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([a,b],i)=>{_ndc.set(a,b);ray.setFromCamera(_ndc,camera);gplane.constant=0;const o=new V3();if(ray.ray.intersectPlane(gplane,o)){i?g.lineTo(X(o.x),Z(o.z)):g.moveTo(X(o.x),Z(o.z));}});
   g.closePath();g.stroke();
 }
-$('#mute').addEventListener('click',()=>{initAudio();muted=!muted;if(music.gain&&AC)music.gain.gain.setTargetAtTime(muted?.0001:1,AC.currentTime,.1);if(engG&&muted)engine(0);syncMuteIcons();$('#mwave').style.display=muted?'none':'';$('#mx').style.display=muted?'':'none';});
 
 /* ================= DUST ================= */
 const dustN=280,dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(dustN*3);
@@ -2372,8 +2518,10 @@ function frame(now){
   const dt=rdt*timeScale;clock+=rdt;
   for(let i=timers.length-1;i>=0;i--){if(i>=timers.length)continue;timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f();}}
   if(state!=='title'&&state!=='over'&&state!=='intro')elapsed+=rdt;
-  if(state==='player'){turnTimer-=rdt;if(turnTimer<=0){aim.dragging=false;hidePreview();state='firing';ai=null;showTiles(null);exitTPS();bands.forEach(b=>b.visible=false);pouch.visible=false;gest=null;banner("TIME'S UP",'red');firstTurn=false;after(1.2,()=>{if(state==='firing')startEnemyTurn();});}}
+  const paused=!spopEl.classList.contains('hide');if(state==='enemy'&&!paused)enemyTimer=Math.max(0,enemyTimer-rdt);
+  if(state==='player'&&!paused){turnTimer-=rdt;if(turnTimer<=0){aim.dragging=false;hidePreview();state='firing';ai=null;showTiles(null);bands.forEach(b=>b.visible=false);pouch.visible=false;gest=null;banner("TIME'S UP",'red');firstTurn=false;after(1.2,()=>{if(state==='firing')endTurn();});}}
   if(state==='enemy')updAI(dt);
+  updMissile(dt);
   updJoyDrive(dt);
   updProjs(dt);updFx(dt);updObjFx(dt);updAir(dt);updVox(dt);updTanks(dt);updCamera(rdt);updTPS(rdt);
   // turret can go all the way round: holding the finger near a screen edge keeps turning it
@@ -2382,13 +2530,13 @@ function frame(now){
     if(k){aim.start.yaw+=k*2.4*rdt;aim.yaw=aim.start.yaw+(aim.px-aim.dx)*.0075;drawAngle();refreshPreview();}}
   const dp=dustGeo.attributes.position.array,snowy=BIOMES[biome].snow;for(let i=0;i<dustN;i++){dp[i*3]+=dt*(.25+Math.sin(clock+i)*.1);dp[i*3+1]+=snowy?-dt*(.6+(i%5)*.12):Math.sin(clock*1.3+i)*dt*.05;if(dp[i*3]>HX)dp[i*3]=-HX;if(dp[i*3+1]<0)dp[i*3+1]=R(3.5,5);}dustGeo.attributes.position.needsUpdate=true;
   TILES.material.opacity=.38+Math.sin(clock*4)*.08;
-  syncUI();syncUnits();if(++miniF%3===0)drawMini();
+  syncUI();syncUnits();if(mini.classList.contains('on')&&++miniF%3===0)drawMini();
   renderer.render(scene,curCam());
 }
 // first shot made → tutorial hint retires
 const _fire=fire;fire=function(t,...a){if(t.team===0)firstTurn=false;return _fire(t,...a);};
 layout();resetMatch();drawAngle();setCard('Get ready…');placeCamera();requestAnimationFrame(frame);
-window.__tc={get state(){return state;},crater:addCrater,info:()=>({craters:craters.length,dead:objs.filter(o=>!o.alive).map(o=>o.type),cols:cols.length}),tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle,air:n=>{airCharge=n;},botAir:n=>{botAir=n;},get music(){return music.cur+' AC:'+(AC&&AC.state)+' botAir:'+botAir;},get strike(){return strike?strike.mode+strike.team:'-';},get turnTank(){return turnTank;},end:w=>gameOver(w),range:(t,pw)=>{const s=computeShots(t,Math.PI,t.c.defAngle,pw)[0],hh=trace(s.p0,s.v0,null,false).hit,h=hh.p;return Math.hypot(h.x-s.p0.x,h.z-s.p0.z).toFixed(1)+(hh.type[0]);},last:()=>teamLast};
+window.__tc={get state(){return state;},crater:addCrater,info:()=>({craters:craters.length,dead:objs.filter(o=>!o.alive).map(o=>o.type),cols:cols.length}),tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle,streak:(n,b)=>{if(b)botStreak=n;else streak=n;},tokens:o=>{if('air' in o)airT=o.air;if('msl' in o)mslT=o.msl;if('bair' in o)botAirT=o.bair;if('bmsl' in o)botMslT=o.bmsl;},missile:()=>missile,view,get turn(){return turnCount;},setTurn:n=>{turnCount=n;},get music(){return music.cur+' AC:'+(AC&&AC.state)+' botStreak:'+botStreak;},get strike(){return strike?strike.mode+strike.team:'-';},get turnTank(){return turnTank;},end:w=>gameOver(w),range:(t,pw)=>{const s=computeShots(t,Math.PI,t.c.defAngle,pw)[0],hh=trace(s.p0,s.v0,null,false).hit,h=hh.p;return Math.hypot(h.x-s.p0.x,h.z-s.p0.z).toFixed(1)+(hh.type[0]);},last:()=>teamLast};
 })();
 </script>
 </body>
