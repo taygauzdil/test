@@ -711,6 +711,15 @@ body,#app{color:var(--txt)}
 .ksOk{font-style:normal;color:var(--lime);font:800 4cqw 'Oxanium',sans-serif}
 .ksLk{width:4.2cqw;height:4.2cqw;color:#6d7a78}
 .ksNote{margin:2cqw 0 0;font:500 2.6cqw/1.35 'Oxanium',sans-serif;color:#86a093}
+
+/* equipped strip on top, full-width detail, track grows upward */
+.ksEq{width:auto!important;flex-direction:row!important;align-items:center;gap:2cqw!important;padding:1.4cqw 2cqw!important;margin-bottom:2.2cqw}
+.ksEqH{flex:none;margin-right:1cqw}
+.ksEqR{flex:1;justify-content:center;padding:.8cqw 1.2cqw!important}
+.ksEqR svg:last-child{width:8.5cqw!important;height:8.5cqw!important;margin-left:1cqw!important}
+.ksDet{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:3cqw;align-items:start}
+.ksDet .ksBig{grid-row:1/4;margin:0}
+.ksDet b{grid-column:2}.ksDet small{grid-column:2;margin:.6cqw 0 1.2cqw}.ksDet .ksMeta{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:.8cqw 3cqw}
 </style>
 </head>
 <body>
@@ -830,7 +839,7 @@ body,#app{color:var(--txt)}
   <div id="leagueScr" class="scr bg-red hide"><div class="hdr"><h2 class="stk">LEAGUE</h2></div><div class="soon"><svg ><use href="#i-tro"/></svg><b class="stk">COMING SOON...</b></div></div>
   <div id="clanScr" class="scr bg-clan hide"><div class="hdr"><h2 class="stk">CLAN</h2></div>
     <div class="cream ksBox"><h3>STREAKS</h3>
-      <div class="ksTop"><div class="ksDet" id="ksDet"></div><div class="ksEq" id="ksEq"></div></div>
+      <div class="ksEq" id="ksEq"></div><div class="ksTop"><div class="ksDet" id="ksDet"></div></div>
       <div class="ksTrack" id="ksTrack"></div>
       <p class="ksNote">Hit the enemy on consecutive turns without missing. A miss resets the streak; earned rewards are kept until you use them.</p></div></div>
   <div id="shopScr" class="scr bg-orange hide"><div class="hdr"><h2 class="stk">SHOP</h2></div><div class="soon"><svg ><use href="#i-shop"/></svg><b class="stk">COMING SOON...</b></div></div>
@@ -2510,7 +2519,7 @@ function renderStreaks(){const S=PROF.streaks||{},sel=KS.find(x=>x.h===ksSel)||K
   $('#ksDet').innerHTML=sel.ic?`<div class="ksBig k-${sel.ic}"><svg viewBox="0 0 48 48"><use href="#i-${sel.ic}"/></svg></div><b>${sel.n}</b><small>${sel.d}</small><div class="ksMeta"><span>${skull}${sel.h} Hits</span><span>Earned ${S[sel.k]||0} · Used ${S[sel.u]||0}</span></div>`
     :`<div class="ksBig lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/></svg></div><b>CLASSIFIED</b><small>A new streak reward will be deployed here in a future update.</small><div class="ksMeta"><span>${skull}${sel.h} Hits</span><span>🔒 Locked</span></div>`;
   $('#ksEq').innerHTML=`<div class="ksEqH">EQUIPPED <em>3/3</em></div>`+KS.filter(x=>x.ic).reverse().map(x=>`<div class="ksEqR${x.h===ksSel?' on':''}" data-h="${x.h}">${skull}<span>${x.h}</span><svg viewBox="0 0 48 48"><use href="#i-${x.ic}"/></svg></div>`).join('');
-  $('#ksTrack').innerHTML=KS.map(x=>`<button class="ksRow${x.ic?'':' locked'}${x.h===ksSel?' on':''}" data-h="${x.h}"><span class="ksH">${x.h} HITS</span><span class="ksTile${x.ic?' k-'+x.ic:''}">${x.ic?`<svg viewBox="0 0 48 48"><use href="#i-${x.ic}"/></svg>`:'<i></i>'}</span><span class="ksName">${x.ic?x.n:'LOCKED'}</span>${x.ic?'<em class="ksOk">✓</em>':'<svg class="ksLk" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/></svg>'}</button>`).join('');}
+  const tr=$('#ksTrack'),first=!tr.children.length;tr.innerHTML=KS.slice().reverse().map(x=>`<button class="ksRow${x.ic?'':' locked'}${x.h===ksSel?' on':''}" data-h="${x.h}"><span class="ksH">${x.h} HITS</span><span class="ksTile${x.ic?' k-'+x.ic:''}">${x.ic?`<svg viewBox="0 0 48 48"><use href="#i-${x.ic}"/></svg>`:'<i></i>'}</span><span class="ksName">${x.ic?x.n:'LOCKED'}</span>${x.ic?'<em class="ksOk">✓</em>':'<svg class="ksLk" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/></svg>'}</button>`).join('');if(first)tr.scrollTop=tr.scrollHeight;}
 $('#clanScr').addEventListener('click',e=>{const r=e.target.closest('[data-h]');if(!r)return;ksSel=+r.dataset.h;sfx('blip');renderStreaks();});
 function renderStreaksOld(){const S=PROF.streaks||{},rows=[['radar','RADAR',3,'Shows every tank on a minimap for a turn.',S.radar,S.radarU],['jet','AIRSTRIKE',5,'Draw a line; three jets bomb along it.',S.air,S.airU],['msl','MISSILE',7,'Steer a guided missile from the sky.',S.msl,S.mslU]];
   if(!$('#skList'))return;$('#skList').innerHTML=rows.map(([ic,n,h,d,e,u])=>`<div class="skr"><div class="skI k-${ic}"><svg viewBox="0 0 48 48"><use href="#i-${ic}"/></svg></div><div class="skT"><b>${n}</b><small>${d}</small><div class="skP">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=h?'on':''}"></i>`).join('')}<em>${h} HITS</em></div></div><div class="skN"><span>EARNED</span><b>${e||0}</b><span>USED</span><b>${u||0}</b></div></div>`).join('');
