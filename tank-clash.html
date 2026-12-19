@@ -583,6 +583,28 @@ body,#app{color:var(--txt)}
 .rMe{border-color:#6d7a78!important;background:#1c2626!important}
 .scT{-webkit-text-stroke:0!important;text-shadow:0 .6cqw 0 #0b1010!important;font-weight:800!important}
 #spQuitW.hide{display:none!important}
+
+#rdr::before{content:"";position:absolute;inset:1.4cqw;border-radius:50%;background:var(--camoB);border:.6cqw solid #10204a}
+#rdr svg{position:absolute;inset:3.2cqw;width:calc(100% - 6.4cqw);height:calc(100% - 6.4cqw);filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.35))}
+#rdr span{position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);padding:.5cqw 1.6cqw;font-size:2.8cqw;white-space:nowrap}
+#rdr{border:0;padding:0;border-radius:50%;cursor:pointer}
+#abil{gap:4.4cqw!important}#abil .ab{width:14.5cqw!important;height:14.5cqw!important}
+#banner.two{line-height:1}#banner small{display:block;font-size:.42em;letter-spacing:.14em;color:#fff;margin-bottom:1.2cqw;text-shadow:0 .5cqw 0 #0b1010}
+.skl{display:flex;flex-direction:column;gap:2cqw}
+.skr{display:flex;align-items:center;gap:2.4cqw;background:rgba(10,16,16,.6);border:.35cqw solid #4c6157;border-radius:.8cqw;padding:1.6cqw}
+.skI{flex:none;width:15cqw;height:15cqw;border-radius:1.2cqw;background:var(--camo) padding-box,var(--metal) border-box;border:.8cqw solid transparent;box-shadow:inset 0 0 0 .4cqw #0c1111;display:grid;place-items:center}
+.skI.k-radar{background:var(--camoB) padding-box,var(--metal) border-box}.skI.k-msl{background:var(--camoR) padding-box,var(--metal) border-box}
+.skI svg{width:10cqw;height:10cqw;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.4))}
+.skT{flex:1;min-width:0}.skT b{display:block;font:800 4.2cqw 'Oxanium',sans-serif;color:var(--mint);letter-spacing:.06em}
+.skT small{display:block;font:500 2.7cqw/1.3 'Oxanium',sans-serif;color:#9db8a8;margin:.4cqw 0 1cqw}
+.skP{display:flex;align-items:center;gap:.6cqw}.skP i{width:3.2cqw;height:1.6cqw;background:#2a3634;border:.25cqw solid #4c5a57}.skP i.on{background:var(--lime);border-color:#7da04a}
+.skP em{font:700 2.6cqw 'Oxanium',sans-serif;font-style:normal;color:var(--lime);margin-left:1cqw}
+.skN{flex:none;display:grid;grid-template-columns:auto auto;gap:.2cqw 1.6cqw;align-items:baseline;text-align:right}
+.skN span{font:600 2.3cqw 'Oxanium',sans-serif;color:#8fae9a}.skN b{font:800 4.4cqw 'Oxanium',sans-serif;color:var(--txt)}
+.skRec{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.skRec>div{background:rgba(10,16,16,.6);border:.35cqw solid #4c6157;border-radius:.8cqw;padding:1.6cqw;text-align:center}
+.skRec span{display:block;font:600 2.4cqw 'Oxanium',sans-serif;color:#8fae9a}.skRec b{display:block;font:800 7cqw/1.1 'Oxanium',sans-serif;color:var(--lime)}
+#clanScr .cream{margin-top:3cqw}
 </style>
 </head>
 <body>
@@ -608,7 +630,8 @@ body,#app{color:var(--txt)}
   <div id="pow"><span id="powt">70%</span><div class="pb"><i id="powb"></i></div></div>
   <div id="banner"></div>
   <div id="abil" class="hide">
-    <button id="msl" class="ab hide" aria-label="Guided missile"><svg viewBox="0 0 48 48"><use href="#i-msl"/></svg><span>MISSILE</span></button>
+    <button id="msl" class="ab hide" aria-label="Guided missile"><svg viewBox="0 0 48 48"><use href="#i-msl"/></svg><span id="mslN">MISSILE</span></button>
+    <button id="rdr" class="ab hide" aria-label="Radar"><svg viewBox="0 0 48 48"><use href="#i-radar"/></svg><span id="rdrN">RADAR</span></button>
     <button id="air" class="ab hide" aria-label="Airstrike"><svg viewBox="0 0 48 48"><use href="#i-jet"/></svg><span id="airN">AIRSTRIKE</span></button>
     <div id="stk" role="img" aria-label="Hit streak: 3 radar, 5 airstrike, 7 missile"><svg viewBox="0 0 48 48"><use id="stkI" href="#i-radar"/></svg><span id="stkN">0/7</span></div>
   </div>
@@ -635,6 +658,9 @@ body,#app{color:var(--txt)}
 <symbol id="i-jet" viewBox="0 0 48 48"><path d="M24 3c2 0 3.2 2.6 3.2 6.5V18l15 9v4.6l-15-4.2v8.4l5 3.8V44l-8.2-2.4L15.8 44v-4.4l5-3.8v-8.4l-15 4.2V27l15-9V9.5C20.8 5.6 22 3 24 3z" fill="#eef4ff" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 7.5v9" stroke="#7ab0ff" stroke-width="2.6" stroke-linecap="round"/></symbol>
 <symbol id="i-msl" viewBox="0 0 48 48"><path d="M24 44c-3-3-5.2-7-5.2-11.5V12.5L24 4l5.2 8.5v20c0 4.5-2.2 8.5-5.2 11.5z" fill="#eef4ff" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round" transform="rotate(180 24 24)"/><path d="M18.8 13l-6 7v6l6-2.5M29.2 13l6 7v6l-6-2.5" fill="#ff5a3d" stroke="#10204a" stroke-width="2.4" stroke-linejoin="round"/><path d="M20.5 30h7" stroke="#ff5a3d" stroke-width="3"/><path d="M24 4.5c-1.6 2-2.4 4-2.4 6.5M24 4.5c1.6 2 2.4 4 2.4 6.5" fill="none" stroke="#ffb21a" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="i-radar" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#1d6b3a" stroke="#10204a" stroke-width="2.6"/><circle cx="24" cy="24" r="12.5" fill="none" stroke="#7dffa8" stroke-width="1.6" opacity=".6"/><circle cx="24" cy="24" r="6" fill="none" stroke="#7dffa8" stroke-width="1.6" opacity=".6"/><path d="M24 24L37.5 10.5A19 19 0 0 1 43 24z" fill="#7dffa8" opacity=".55"/><path d="M24 24l13.5-13.5" stroke="#d8ffe6" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="30" r="2.4" fill="#ff5a3d"/></symbol>
+<symbol id="i-helmet" viewBox="0 0 48 48"><path d="M5 31c0-12 8.5-21 19-21s19 9 19 21z" fill="#6f8f4a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M11 22c3-6 7.5-8.5 13-8.5" fill="none" stroke="#b5d17f" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><circle cx="17" cy="20" r="2.6" fill="#4d6634"/><circle cx="29" cy="17" r="3" fill="#4d6634"/><circle cx="35" cy="24" r="2.4" fill="#4d6634"/><circle cx="22" cy="26" r="2.2" fill="#4d6634"/>
+<path d="M2.5 31h43l-2 5.5H4.5z" fill="#56703a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 36.5c0 3.5 4.5 6 10 6s10-2.5 10-6" fill="none" stroke="#10204a" stroke-width="2.6" stroke-linecap="round"/><path d="M14 36.5c0 3.5 4.5 6 10 6s10-2.5 10-6" fill="none" stroke="#8a6a3a" stroke-width="1.2" stroke-linecap="round"/></symbol>
 <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="26" r="19" fill="#c46a00" stroke="#10204a" stroke-width="2.6"/><circle cx="24" cy="23" r="19" fill="url(#gGold)" stroke="#10204a" stroke-width="2.6"/>
 <circle cx="24" cy="23" r="13.5" fill="none" stroke="#e88a00" stroke-width="2.4"/><path d="M24 14.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L24 27.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fff3a6" stroke="#d27a00" stroke-width="1.4" stroke-linejoin="round"/>
 <path d="M11.5 17a14 14 0 0 1 8-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></symbol>
@@ -645,9 +671,10 @@ body,#app{color:var(--txt)}
 <symbol id="i-swords" viewBox="0 0 48 48"><g stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"><path d="M7 5l3.5-.5L33 27l-4 4L6.5 8.5z" fill="url(#gSteel)"/><path d="M41 5l-3.5-.5L15 27l4 4L41.5 8.5z" fill="url(#gSteel)"/>
 <path d="M11 26.5l10.5 10.5-2.8 2.8L8.2 29.3zM37 26.5L26.5 37l2.8 2.8 10.5-10.5z" fill="url(#gGold)"/><path d="M12.5 35.5l-5 5 2.5 2.5 5-5zM35.5 35.5l5 5-2.5 2.5-5-5z" fill="#6b3a1e"/></g>
 <circle cx="7.5" cy="42" r="2.8" fill="url(#gGold)" stroke="#10204a" stroke-width="1.8"/><circle cx="40.5" cy="42" r="2.8" fill="url(#gGold)" stroke="#10204a" stroke-width="1.8"/></symbol>
-<symbol id="i-units" viewBox="0 0 48 48"><rect x="13" y="3" width="27" height="36" rx="4" fill="#5d2fb8" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round" transform="rotate(10 26 21)"/><rect x="8" y="7" width="27" height="37" rx="4" fill="url(#gPurp)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/>
-<rect x="11.5" y="10.5" width="20" height="20" rx="2.5" fill="#e9ddff"/><path d="M13.5 26h16l-1.5 2.5h-13z" fill="#3b2a6e"/><rect x="15.5" y="21.5" width="12" height="4.5" rx="1.2" fill="#2f86ff" stroke="#10204a" stroke-width="1.2"/><rect x="18" y="18.5" width="7" height="3.5" rx="1" fill="#2f86ff" stroke="#10204a" stroke-width="1.2"/><path d="M24.5 20h5.5" stroke="#10204a" stroke-width="1.6" stroke-linecap="round"/>
-<rect x="12" y="34" width="19" height="5.5" rx="2" fill="#ffc627" stroke="#10204a" stroke-width="1.6"/></symbol>
+<symbol id="i-units" viewBox="0 0 48 48"><path d="M24 17.5h9.5l1.5 2.5H43" fill="none" stroke="#10204a" stroke-width="5" stroke-linecap="round"/><path d="M24 17.5h9.5l1.5 2.5H43" fill="none" stroke="#c9d2d0" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M14 14.5h13l4 5.5v4H11v-5.5z" fill="#6f8f4a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 17h9" stroke="#a9c77a" stroke-width="2" stroke-linecap="round"/>
+<path d="M4.5 24h39l-3.5 5H8z" fill="#56703a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="6" y="29" width="36" height="10" rx="5" fill="#2e3634" stroke="#10204a" stroke-width="2.6"/><g fill="#8a9694" stroke="#10204a" stroke-width="1.4"><circle cx="12" cy="34" r="2.6"/><circle cx="19.5" cy="34" r="2.6"/><circle cx="27" cy="34" r="2.6"/><circle cx="34.5" cy="34" r="2.6"/></g></symbol>
 <symbol id="i-shop" viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="23" rx="2.5" fill="#f9e3b8" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><rect x="13" y="27" width="10" height="16" rx="1.5" fill="#9b5a2e" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/><rect x="26" y="26" width="10" height="8" rx="1.5" fill="#8fd8ff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="M4 20l5-14h30l5 14z" fill="url(#gRed)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 6l-2.5 14M24 6v14M33 6l2.5 14" stroke="#fff" stroke-width="4.4"/><path d="M4 20h40v2.5a4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-4.5 4.5" fill="none"/>
 <path d="M4 20h10v2a5 5 0 0 1-10 0zM14 20h10v2a5 5 0 0 1-10 0zM24 20h10v2a5 5 0 0 1-10 0zM34 20h10v2a5 5 0 0 1-10 0z" fill="#fff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -689,12 +716,14 @@ body,#app{color:var(--txt)}
     <div class="plab">AVATAR</div><div class="avg" id="ppAva"></div>
     <div class="ubtns"><button class="ybtn sm" id="ppSave">SAVE</button></div></div></div>
   <div id="leagueScr" class="scr bg-red hide"><div class="hdr"><h2 class="stk">LEAGUE</h2></div><div class="soon"><svg ><use href="#i-tro"/></svg><b class="stk">COMING SOON...</b></div></div>
-  <div id="clanScr" class="scr bg-clan hide"><div class="hdr"><h2 class="stk">CLAN</h2></div><div class="soon"><svg ><use href="#i-clan"/></svg><b class="stk">COMING SOON...</b></div></div>
+  <div id="clanScr" class="scr bg-clan hide"><div class="hdr"><h2 class="stk">CLAN</h2></div>
+    <div class="cream"><h3>STREAKS</h3><div class="skl" id="skList"></div><p>Damage the enemy on consecutive turns without missing. A miss resets the streak. Rewards are kept until you use them.</p></div>
+    <div class="cream"><h3>RECORD</h3><div class="skRec" id="skRec"></div></div></div>
   <div id="shopScr" class="scr bg-orange hide"><div class="hdr"><h2 class="stk">SHOP</h2></div><div class="soon"><svg ><use href="#i-shop"/></svg><b class="stk">COMING SOON...</b></div></div>
   <nav id="tabs" aria-label="Menu">
     <button data-s="leagueScr" aria-label="League"><svg ><use href="#i-tro"/></svg><span>LEAGUE</span></button>
     <button data-s="clanScr" aria-label="Clan"><svg ><use href="#i-clan"/></svg><span>CLAN</span></button>
-    <button data-s="title" class="on" aria-label="Battle"><svg ><use href="#i-swords"/></svg><span>BATTLE</span></button>
+    <button data-s="title" class="on" aria-label="Battle"><svg ><use href="#i-helmet"/></svg><span>BATTLE</span></button>
     <button data-s="unitsScr" aria-label="Units"><svg ><use href="#i-units"/></svg><span>UNITS</span></button>
     <button data-s="shopScr" aria-label="Shop"><svg ><use href="#i-shop"/></svg><span>SHOP</span></button>
   </nav>
@@ -1643,18 +1672,18 @@ const _sv=new V3();
 function toScreen(v){_sv.copy(v).project(curCam());return {x:(_sv.x+1)/2*W,y:(1-_sv.y)/2*Hh,behind:_sv.z>1};}
 
 /* ================= GAME STATE ================= */
-const MAX_TURNS=20,STK_MAX=7;let turnCount=0,myTurnNo=0,radarUntil=-1,streak=0,airT=false,mslT=false,botStreak=0,botAirT=false,botMslT=false,missile=null,enemyTimer=30,lastMine=null;
+const MAX_TURNS=20,STK_MAX=7;let turnCount=0,myTurnNo=0,radarUntil=-1,streak=0,airT=0,mslT=0,rdrT=0,botStreak=0,botAirT=0,botMslT=0,missile=null,enemyTimer=30,lastMine=null;
 let state='title', selected=null, projs=[], timers=[], turnTimer=TURN_TIME, pending=0, ai=null, timeScale=1, slowT=0, elapsed=0, stats=null, firstTurn=true, turnSide=0, turnTank=null;
 const aim={yaw:Math.PI,power:.7,pitchDeg:30,dragging:false,pid:null,active:false,pull:new V3(),start:null};
 function after(s,fn){timers.push({t:s,fn});}
-function banner(txt,cls){const b=$('#banner');b.className='';void b.offsetWidth;b.textContent=txt;b.className='show '+(cls||'');}
+function banner(txt,cls,sub){const b=$('#banner');b.className='';void b.offsetWidth;b.textContent=txt;if(sub){const s0=document.createElement('small');s0.textContent=sub;b.prepend(s0);}b.className='show '+(cls||'')+(sub?' two':'');}
 function floatText(p,txt,cls){const s=toScreen(p),e=document.createElement('div');e.className='ft '+(cls||'');e.textContent=txt;e.style.left=s.x+'px';e.style.top=s.y+'px';labelsEl.appendChild(e);setTimeout(()=>e.remove(),1300);}
 
 function resetMatch(){
   timers=[];projs.forEach(p=>scene.remove(p.mesh));projs=[];clearFx();hidePreview();
   resetTPS();teamLast=null;resetWorld();matchTut=(PROF.battles||0)===0;genMap((Math.random()*4e9)>>>0);applyBiome(matchBiome);clearTracks();clearVox();spawnTanks();buildUnitCards();showTiles(null);turnTank=null;selected=null;ai=null;pending=0;timeScale=1;slowT=0;elapsed=0;firstTurn=true;
   stats={shots:0,hits:0,dealt:0,taken:0,start:0};
-  endStrike();clearStrikeLines();endMissile();streak=0;botStreak=0;airT=mslT=botAirT=botMslT=false;turnCount=0;myTurnNo=0;radarUntil=-1;lastMine=null;shotCounted=true;botShotCounted=true;for(const j of jets)scene.remove(j.m);jets.length=0;for(const b of bombs)scene.remove(b.m);bombs.length=0;
+  endStrike();clearStrikeLines();endMissile();streak=0;botStreak=0;airT=mslT=rdrT=botAirT=botMslT=0;turnCount=0;myTurnNo=0;radarUntil=-1;lastMine=null;shotCounted=true;botShotCounted=true;for(const j of jets)scene.remove(j.m);jets.length=0;for(const b of bombs)scene.remove(b.m);bombs.length=0;
   aim.dragging=false;updHUD();
 }
 function startMatch(){
@@ -1967,20 +1996,21 @@ let shotCounted=true,strike=null,botShotCounted=true;const BOMBER_R={team:1,air:
 const airBtn=$('#air');
 // Hit streak: consecutive damaging shots. 3 = radar for a turn, 5 = airstrike, 7 = guided missile. A miss resets it.
 function streakHit(team){
-  if(team===0){if(streak>=STK_MAX)streak=0;streak++;let msg=null;
-    if(streak===3){radarUntil=myTurnNo+1;msg='RADAR ONLINE!';}else if(streak===5){airT=true;msg='AIRSTRIKE READY!';}else if(streak===7){mslT=true;msg='MISSILE READY!';}
+  if(team===0){if(streak>=STK_MAX)streak=0;streak++;let msg=null;const S=PROF.streaks;S.best=Math.max(S.best||0,streak);
+    if(streak===3){rdrT++;S.radar=(S.radar||0)+1;msg='RADAR';}else if(streak===5){airT++;S.air=(S.air||0)+1;msg='AIRSTRIKE';}else if(streak===7){mslT++;S.msl=(S.msl||0)+1;msg='MISSILE';}
+    if(msg)saveProf();
     const sk=$('#stk');sk.classList.remove('pop');void sk.offsetWidth;sk.classList.add('pop');
-    if(msg)after(.9,()=>{if(state!=='over'){banner(msg,'gold');sfx('turn');}});}
-  else{if(botStreak>=STK_MAX)botStreak=0;botStreak++;if(botStreak===5)botAirT=true;else if(botStreak===7)botMslT=true;}
+    if(msg){const n=streak;after(.9,()=>{if(state!=='over'){banner(msg+' READY!','gold',n+' HIT STREAK');sfx('turn');}});}}
+  else{if(botStreak>=STK_MAX)botStreak=0;botStreak++;if(botStreak===5)botAirT++;else if(botStreak===7)botMslT++;}
 }
-const mslBtn=$('#msl');
+const mslBtn=$('#msl'),rdrBtn=$('#rdr');
 function airUI(){
   $('#botAirN').textContent=`${botStreak}/${STK_MAX}`;$('#botAir').classList.toggle('full',botAirT||botMslT);
   const pick=!!strike&&strike.mode!=='fly'&&strike.team!==1,myTurn=state==='player'&&!(aim.dragging&&aim.active);
   $('#abil').classList.toggle('hide',!(myTurn||pick));
-  airBtn.classList.toggle('hide',!(airT||pick));mslBtn.classList.toggle('hide',!mslT||pick);
-  airBtn.classList.toggle('on',pick);$('#airN').textContent=pick?'CANCEL':'AIRSTRIKE';
-  airBtn.classList.toggle('dim',!!turnTank&&!pick);mslBtn.classList.toggle('dim',!!turnTank);
+  const rOn=radarUntil>=myTurnNo;airBtn.classList.toggle('hide',!(airT||pick));mslBtn.classList.toggle('hide',!mslT||pick);rdrBtn.classList.toggle('hide',!(rdrT||rOn)||pick);
+  airBtn.classList.toggle('on',pick);$('#airN').textContent=pick?'CANCEL':'AIRSTRIKE'+(airT>1?' x'+airT:'');$('#mslN').textContent='MISSILE'+(mslT>1?' x'+mslT:'');$('#rdrN').textContent=rOn?'RADAR ON':'RADAR'+(rdrT>1?' x'+rdrT:'');
+  airBtn.classList.toggle('dim',!!turnTank&&!pick);mslBtn.classList.toggle('dim',!!turnTank);rdrBtn.classList.toggle('on',rOn);rdrBtn.classList.toggle('dim',rOn);
   const seg=360/STK_MAX,g=7;let st=[];for(let i=0;i<STK_MAX;i++){const a=i*seg,ms=i===2||i===4||i===6,c=i<streak?(ms?'#ff9a1a':'#ffd23d'):(ms?'rgba(255,190,70,.42)':'rgba(255,255,255,.2)');
     st.push(`transparent ${a}deg ${a+g/2}deg`,`${c} ${a+g/2}deg ${a+seg-g/2}deg`,`transparent ${a+seg-g/2}deg ${a+seg}deg`);}
   const bg=`conic-gradient(${st.join(',')})`,sk=$('#stk');if(sk._bg!==bg){sk._bg=bg;sk.style.background=bg;}
@@ -2018,7 +2048,7 @@ const jetGeo=(()=>{const g=new THREE.Group(),m=L(0x5b6b82),d=L(0x2f3a4a),r=L(0x2
 const jetGeoR=jetGeo.clone();jetGeoR.traverse(o=>{if(o.isMesh&&o.material.color&&o.material.color.getHex()===0x2f86ff){o.material=o.material.clone();o.material.color.setHex(0xf0453c);}});
 const jets=[],bombs=[];
 function launchStrike(a,b,team=0){
-  if(!strike)strike={};const tl=strike.line;strike.line=null;if(tl)after(.25,()=>{scene.remove(tl);tl.geometry.dispose();});strike.mode='fly';strike.team=team;state='firing';if(team)botAirT=false;else airT=false;turnTank=null;airUI();setCard(team?'Enemy airstrike incoming!':'Airstrike inbound!');sfx('turn');sfx('jet');
+  if(!strike)strike={};const tl=strike.line;strike.line=null;if(tl)after(.25,()=>{scene.remove(tl);tl.geometry.dispose();});strike.mode='fly';strike.team=team;state='firing';if(team)botAirT=Math.max(0,botAirT-1);else{airT=Math.max(0,airT-1);PROF.streaks.airU=(PROF.streaks.airU||0)+1;}turnTank=null;airUI();setCard(team?'Enemy airstrike incoming!':'Airstrike inbound!');sfx('turn');sfx('jet');
   const d=new V3().subVectors(b,a);d.y=0;const L0=d.length();d.normalize();const side=new V3(-d.z,0,d.x),hY=8;
   const N=6;pending=N;if(!team)stats.shots++;
   [-1.6,0,1.6].forEach((o,k)=>{const j=(team?jetGeoR:jetGeo).clone();scene.add(j);const start=a.clone().addScaledVector(d,-28-k*1.2).addScaledVector(side,o);start.y=hY+k*.3;
@@ -2049,7 +2079,7 @@ const mtgEl=$('#mtg'),mhudEl=$('#mhud');
 function startMissile(team){
   if(state==='over'||missile)return;
   const foes=alive(team?0:1);if(!foes.length){endTurn();return;}
-  if(team)botMslT=false;else mslT=false;
+  if(team)botMslT=Math.max(0,botMslT-1);else{mslT=Math.max(0,mslT-1);PROF.streaks.mslU=(PROF.streaks.mslU||0)+1;}
   turnTank=null;selected=null;hidePreview();showTiles(null);tanks.forEach(o=>o.ringMode='none');ai=null;
   let cx=0,cz=0;foes.forEach(f=>{cx+=f.pos.x;cz+=f.pos.z;});cx/=foes.length;cz/=foes.length;
   const start=new V3(cx+R(-3.5,3.5),34,cz+(team?-1:1)*R(3,6)),m=mslGeo.clone();m.position.copy(start);scene.add(m);
@@ -2090,6 +2120,7 @@ canvas.addEventListener('pointermove',e=>{const M=missile;if(!M||M.team!==0||M.d
   const k=16/Math.max(260,W);M.steer.x+=(e.clientX-M.lx)*k;M.steer.z+=(e.clientY-M.ly)*k;if(M.steer.length()>9)M.steer.setLength(9);M.lx=e.clientX;M.ly=e.clientY;},{capture:true});
 const mslUp=e=>{const M=missile;if(!M||e.pointerId!==M.pid)return;e.stopImmediatePropagation();M.pid=null;};
 canvas.addEventListener('pointerup',mslUp,{capture:true});canvas.addEventListener('pointercancel',mslUp,{capture:true});
+rdrBtn.addEventListener('click',()=>{initAudio();if(state!=='player'||!rdrT||radarUntil>=myTurnNo){sfx('blip');return;}rdrT--;radarUntil=myTurnNo;PROF.streaks.radarU=(PROF.streaks.radarU||0)+1;saveProf();banner('RADAR ONLINE!','gold');sfx('turn');haptic(30);});
 mslBtn.addEventListener('click',()=>{initAudio();if(state!=='player'||!mslT||turnTank||strike){if(turnTank)banner(turnTank.c.name+' is committed','red');sfx('blip');return;}
   aim.dragging=false;gest=null;startMissile(0);});
 const DEAD=16, maxPx=()=>Math.min(W*.34,170);
@@ -2284,7 +2315,7 @@ const ISLANDS=(()=>{const out={};try{const W2=560,H2=448,r=new THREE.WebGLRender
     for(const [cls,team,x,z,ry] of [['heavy',0,-.7,1.0,2.6],['rocket',1,1.1,-.5,-.6]]){const v=makeTank(cls,team);v.root.scale.setScalar(.42);v.root.position.set(x,.27,z);v.root.rotation.y=ry;v.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});isl.add(v.root);}
     if(key==='snow')for(let i=0;i<26;i++){const m=add(new THREE.SphereGeometry(.03,5,4),new THREE.MeshBasicMaterial({color:0xffffff}),RR(-3,3),RR(.6,3.2),RR(-3,3),false);}
     // wooden arena sign at the front of the island (text drawn by setHero)
-    let sign=null;{const sg=new THREE.Group();sg.position.set(.8,.27,2.4);sg.rotation.y=.35;sg.scale.setScalar(1.3);isl.add(sg);
+    let sign=null;if(false){const sg=new THREE.Group();sg.position.set(.8,.27,2.4);sg.rotation.y=.35;sg.scale.setScalar(1.3);isl.add(sg);
       const wood=F(0x8a5a2e),woodD=F(0x6a4220);
       for(const x of [-.82,.82]){const po=new THREE.Mesh(new THREE.BoxGeometry(.11,.95,.11),woodD);po.position.set(x,.47,-.12);po.castShadow=true;sg.add(po);}
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.1,.62,.09),wood);back.position.set(0,.78,-.03);back.castShadow=true;sg.add(back);
@@ -2298,6 +2329,7 @@ const ISLANDS=(()=>{const out={};try{const W2=560,H2=448,r=new THREE.WebGLRender
 
 /* ================= MENUS (lobby, units, coming-soon tabs, versus, rewards) ================= */
 const PROF=(()=>{let p={name:'Commander',tro:0,coin:500,gem:20,deck:['heavy'],owned:null,battles:0,ava:'heavy',claimed:[]};try{const j=JSON.parse(localStorage.getItem('tc_profile')||'null');if(j)p=Object.assign(p,j);}catch(e){}return p;})();
+if(!PROF.streaks||typeof PROF.streaks!=='object')PROF.streaks={};
 function saveProf(){try{localStorage.setItem('tc_profile',JSON.stringify(PROF));}catch(e){}}
 const ARENAS=[[0,'Green Valley','grass'],[100,'Frost Ridge','snow'],[250,'Dune Outpost','desert'],[500,'Pine Hollow','grass'],[900,'Glacier Peak','snow'],[1400,'Canyon Front','desert']];
 const arenaIdx=()=>{let ai=0;for(let i=0;i<ARENAS.length;i++)if(PROF.tro>=ARENAS[i][0])ai=i;return ai;};
@@ -2353,7 +2385,10 @@ $('#upE').addEventListener('click',()=>{const k=$('#upE').dataset.u;if(!k||!PROF
   if(PROF.deck.length<4){PROF.deck.push(k);saveProf();sfx('turn');buildMenus();showTab('unitsScr');return;}showTab('unitsScr');setSwap(k);});
 $('#upop').addEventListener('click',e=>{if(e.target.id==='upop')$('#upop').classList.add('hide');});
 const MENU_SCR=['title','unitsScr','leagueScr','clanScr','shopScr','roadScr'];
-function showTab(id){if(id!=='unitsScr')setSwap(null);if(id==='title')setTimeout(heroStart,30);MENU_SCR.forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
+function renderStreaks(){const S=PROF.streaks||{},rows=[['radar','RADAR',3,'Shows every tank on a minimap for a turn.',S.radar,S.radarU],['jet','AIRSTRIKE',5,'Draw a line; three jets bomb along it.',S.air,S.airU],['msl','MISSILE',7,'Steer a guided missile from the sky.',S.msl,S.mslU]];
+  $('#skList').innerHTML=rows.map(([ic,n,h,d,e,u])=>`<div class="skr"><div class="skI k-${ic}"><svg viewBox="0 0 48 48"><use href="#i-${ic}"/></svg></div><div class="skT"><b>${n}</b><small>${d}</small><div class="skP">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=h?'on':''}"></i>`).join('')}<em>${h} HITS</em></div></div><div class="skN"><span>EARNED</span><b>${e||0}</b><span>USED</span><b>${u||0}</b></div></div>`).join('');
+  $('#skRec').innerHTML=`<div><span>BEST STREAK</span><b>${S.best||0}</b></div><div><span>REWARDS EARNED</span><b>${(S.radar||0)+(S.air||0)+(S.msl||0)}</b></div><div><span>BATTLES</span><b>${PROF.battles||0}</b></div>`;}
+function showTab(id){if(id==='clanScr')renderStreaks();if(id!=='unitsScr')setSwap(null);if(id==='title')setTimeout(heroStart,30);MENU_SCR.forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;initAudio();sfx('blip');showTab(b.dataset.s);});
 function hideMenus(){$('#ppop').classList.add('hide');clearInterval(heroCycle);MENU_SCR.forEach(x=>$('#'+x).classList.add('hide'));$('#tabs').classList.add('hide');$('#upop').classList.add('hide');}
 function toLobby(){setTimeout(()=>{if(state==='title')autoClaim();},450);setHero();musicPlay('menu');setTimeout(heroStart,50);$('#over').classList.add('hide');$('#vs').classList.add('hide');$('#tabs').classList.remove('hide');showTab('title');state='title';refreshProfile();}
@@ -2666,7 +2701,7 @@ function frame(now){
 // first shot made → tutorial hint retires
 const _fire=fire;fire=function(t,...a){if(t.team===0)firstTurn=false;return _fire(t,...a);};
 layout();resetMatch();drawAngle();setCard('Get ready…');placeCamera();requestAnimationFrame(frame);
-window.__tc={get state(){return state;},crater:addCrater,info:()=>({craters:craters.length,dead:objs.filter(o=>!o.alive).map(o=>o.type),cols:cols.length}),tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle,streak:(n,b)=>{if(b)botStreak=n;else streak=n;},tokens:o=>{if('air' in o)airT=o.air;if('msl' in o)mslT=o.msl;if('bair' in o)botAirT=o.bair;if('bmsl' in o)botMslT=o.bmsl;},missile:()=>missile,view,get turn(){return turnCount;},setTurn:n=>{turnCount=n;},get music(){return music.cur+' AC:'+(AC&&AC.state)+' botStreak:'+botStreak;},get strike(){return strike?strike.mode+strike.team:'-';},get turnTank(){return turnTank;},end:w=>gameOver(w),range:(t,pw)=>{const s=computeShots(t,Math.PI,t.c.defAngle,pw)[0],hh=trace(s.p0,s.v0,null,false).hit,h=hh.p;return Math.hypot(h.x-s.p0.x,h.z-s.p0.z).toFixed(1)+(hh.type[0]);},last:()=>teamLast};
+window.__tc={get state(){return state;},crater:addCrater,info:()=>({craters:craters.length,dead:objs.filter(o=>!o.alive).map(o=>o.type),cols:cols.length}),tanks:()=>tanks,reach:t=>reach(t),move:i=>moveSelected(i),cam:CAM,scr:t=>toScreen(new V3(t.pos.x,t.pos.y+.45,t.pos.z)),select:t=>select(t),fire:(...a)=>fire(...a),aim,setAngle,streak:(n,b)=>{if(b)botStreak=n;else streak=n;},hit:()=>streakHit(0),tokens:o=>{if('rdr' in o)rdrT=o.rdr;if('air' in o)airT=o.air;if('msl' in o)mslT=o.msl;if('bair' in o)botAirT=o.bair;if('bmsl' in o)botMslT=o.bmsl;},missile:()=>missile,view,get turn(){return turnCount;},setTurn:n=>{turnCount=n;},get music(){return music.cur+' AC:'+(AC&&AC.state)+' botStreak:'+botStreak;},get strike(){return strike?strike.mode+strike.team:'-';},get turnTank(){return turnTank;},end:w=>gameOver(w),range:(t,pw)=>{const s=computeShots(t,Math.PI,t.c.defAngle,pw)[0],hh=trace(s.p0,s.v0,null,false).hit,h=hh.p;return Math.hypot(h.x-s.p0.x,h.z-s.p0.z).toFixed(1)+(hh.type[0]);},last:()=>teamLast};
 })();
 </script>
 </body>
