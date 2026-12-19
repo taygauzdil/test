@@ -150,7 +150,7 @@ namespace TankClash
         {
             float dt = Time.unscaledDeltaTime;
             // portrait layout: fit height on wide screens (editor Game view), width on very tall phones
-            UI.scaler.matchWidthOrHeight = Screen.width / (float)Mathf.Max(1, Screen.height) > 1080f / 1920f ? 1 : 0;
+            UI.scaler.matchWidthOrHeight = UnityEngine.Screen.width / (float)Mathf.Max(1, UnityEngine.Screen.height) > 1080f / 1920f ? 1 : 0;
             var cam = g.Cam.cam;
             // team hp
             float hb = 0, hbm = 0, hr = 0, hrm = 0;
