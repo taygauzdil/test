@@ -1520,7 +1520,7 @@ function schedStep(song,st,t){const sd=60/song.bpm/4,bar=Math.floor(st/16)%4,b=s
   if(song===SONGS.battle&&b===15&&bar===3)for(let k=0;k<3;k++){const o=AC.createOscillator(),g=AC.createGain(),tt=t-sd*(2-k)*.66;o.frequency.setValueAtTime(160-k*25,tt);o.frequency.exponentialRampToValueAtTime(70,tt+.2);g.gain.setValueAtTime(.4,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.25);o.connect(g);g.connect(music.gain);o.start(tt);o.stop(tt+.3);}
 }
 // recorded tracks (looped from a file); anything else falls back to the generated score
-const MUSIC_FILES={menu:'assets/menu-music.m4a'},musicBuf={};
+const MUSIC_FILES={menu:'assets/menu-music.mp3'},musicBuf={};
 function loadTrack(name){if(!musicBuf[name])musicBuf[name]=fetch(MUSIC_FILES[name]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);return musicBuf[name];}
 function musicPlay(name){musicWant=name;if(!AC)return;if(music.cur===name)return;
   const old=music.gain,oldSrc=music.src;music.src=null;if(old){old.gain.setTargetAtTime(.0001,AC.currentTime,.25);setTimeout(()=>{try{old.disconnect();}catch(e){}try{oldSrc&&oldSrc.stop();}catch(e){}},1500);}
