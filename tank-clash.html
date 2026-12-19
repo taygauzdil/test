@@ -605,6 +605,35 @@ body,#app{color:var(--txt)}
 .skRec>div{background:rgba(10,16,16,.6);border:.35cqw solid #4c6157;border-radius:.8cqw;padding:1.6cqw;text-align:center}
 .skRec span{display:block;font:600 2.4cqw 'Oxanium',sans-serif;color:#8fae9a}.skRec b{display:block;font:800 7cqw/1.1 'Oxanium',sans-serif;color:var(--lime)}
 #clanScr .cream{margin-top:3cqw}
+
+/* trophy road v3: diagonal square tiles, tank on a track beside them */
+.rpath .pTrk{stroke:#0e1514;stroke-width:6.4;stroke-linejoin:round;fill:none;opacity:.9}
+.rpath .pAll{stroke:#3a4a44!important;stroke-width:4.6!important;stroke-dasharray:1.1 1.3!important;stroke-linecap:butt!important;fill:none}
+.rpath .pDone{stroke:var(--lime)!important;stroke-width:1.4!important;stroke-dasharray:none!important;fill:none;opacity:.9}
+.rTile{position:absolute;transform:translate(-50%,-50%);width:22cqw;height:22cqw;padding:0;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;color:#f0f5e8;
+  background:var(--camoB) padding-box,var(--metal) border-box;border:1cqw solid transparent;border-radius:1.4cqw;box-shadow:inset 0 0 0 .45cqw #0c1111,0 1.2cqw 2cqw rgba(0,0,0,.5);font:800 3.6cqw/1 'Oxanium',sans-serif}
+.rTile.unit{background:var(--camo) padding-box,var(--metal) border-box}
+.rTile .ti{display:flex;align-items:center;justify-content:center;height:11cqw}
+.rTile .ti svg{width:10cqw;height:10cqw;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.4))}.rTile .ti svg.g2{width:7cqw;height:7cqw;margin-left:-3cqw;margin-top:4cqw}
+.rTile .ti img{width:17cqw;height:13cqw;object-fit:contain;filter:drop-shadow(0 .6cqw .4cqw rgba(0,0,0,.45))}
+.rTile.unit .ti{border-radius:.8cqw;box-shadow:inset 0 0 0 .5cqw var(--rc,transparent);padding:0 .4cqw}
+.rTile b{text-shadow:0 .4cqw 0 rgba(0,0,0,.6);font-size:3.3cqw;max-width:20cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rTile .tl{position:absolute;left:50%;bottom:-4.6cqw;transform:translateX(-50%);display:flex;align-items:center;gap:.5cqw;background:#141c1b;border:.3cqw solid #5d6b68;border-radius:.6cqw;padding:.2cqw 1.4cqw;font:700 2.8cqw 'Oxanium',sans-serif;color:var(--mint);white-space:nowrap}
+.rTile .tl svg{width:3.2cqw;height:3.2cqw}
+.rTile.lock{filter:grayscale(.8) brightness(.7)}.rTile .lk{position:absolute;top:-2cqw;right:-2cqw;font-style:normal;font-size:4cqw;filter:none}
+.rTile.cl{filter:saturate(.55) brightness(.8)}.rTile .ok{position:absolute;top:-2.2cqw;right:-2.2cqw;width:6.4cqw;height:6.4cqw;border-radius:50%;background:#3d8a4f;border:.5cqw solid #0b1010;display:grid;place-items:center;font:800 3.6cqw 'Oxanium',sans-serif;font-style:normal;color:#eaffef}
+.rTile.ready{cursor:pointer;box-shadow:inset 0 0 0 .45cqw #0c1111,0 0 0 .6cqw var(--lime),0 0 4cqw rgba(185,227,106,.6);animation:rPulse 1.2s ease-in-out infinite}
+.rTile .cTag{display:none}.rTile.ready .cTag{display:block;position:absolute;top:-3.4cqw;left:50%;transform:translateX(-50%);background:var(--lime);color:#18220c;border-radius:.6cqw;padding:.3cqw 1.6cqw;font:800 2.8cqw 'Oxanium',sans-serif}
+.rBan{position:absolute;left:4cqw;right:4cqw;transform:translateY(-50%);display:flex;align-items:center;gap:2cqw;padding:1.2cqw 3cqw;z-index:1;
+  background:var(--bolts) border-box,linear-gradient(#2a3534,#141b1b) padding-box,var(--metal) border-box;border:1cqw solid transparent;border-radius:1.2cqw;box-shadow:inset 0 0 0 .35cqw #0a0f0f,0 1cqw 1.8cqw rgba(0,0,0,.5)}
+.rBan small{font:700 2.8cqw 'Oxanium',sans-serif;color:#8fae9a;letter-spacing:.1em}.rBan b{flex:1;font:800 5cqw 'Oxanium',sans-serif;color:var(--mint);letter-spacing:.04em}
+.rBan em{display:flex;align-items:center;gap:.6cqw;font:700 3.4cqw 'Oxanium',sans-serif;font-style:normal;color:var(--lime)}.rBan em svg{width:4cqw;height:4cqw}
+.rBan.lock{filter:grayscale(.6) brightness(.8)}.rBan.lock em::before{content:"🔒";font-size:3cqw}
+.road .rMe{position:absolute;width:auto;height:auto;margin:0;border:0!important;background:none!important;box-shadow:none;border-radius:0;transform:translate(-50%,-50%);z-index:3;animation:none}
+.rTank{width:11cqw;height:14.3cqw;filter:drop-shadow(0 1cqw .6cqw rgba(0,0,0,.6));animation:tkRum .35s steps(2) infinite}
+.rTank svg{width:100%;height:100%;display:block}.rTank .tread{animation:tread .5s linear infinite}
+@keyframes tkRum{50%{margin-top:.25cqw}}@keyframes tread{to{transform:translateY(6px)}}
+.road .rMe span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.6cqw;background:#3f86c8;border:.35cqw solid #0b1010;border-radius:.6cqw;padding:0 1.2cqw;font:800 2.6cqw 'Oxanium',sans-serif;color:#fff;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -666,8 +695,10 @@ body,#app{color:var(--txt)}
 <path d="M11.5 17a14 14 0 0 1 8-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></symbol>
 <symbol id="i-gem" viewBox="0 0 48 48"><path d="M14 6h20l10 12-20 25L4 18z" fill="url(#gGem)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 18h40M14 6l5 12 5-12 5 12 5-12M19 18l5 25 5-25" fill="none" stroke="#7a0fa8" stroke-width="1.6" stroke-linejoin="round" opacity=".7"/>
 <path d="M14 6l5 12H4z" fill="#ffc6fa" opacity=".75"/><path d="M24 6l5 12h-10z" fill="#ffe0fc" opacity=".55"/><path d="M8 20h8l5 15z" fill="#fff" opacity=".35"/></symbol>
-<symbol id="i-clan" viewBox="0 0 48 48"><path d="M24 3l18 6.5v12.5c0 11.5-8 18.5-18 23-10-4.5-18-11.5-18-23V9.5z" fill="url(#gBlue)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 8.5l13 4.6v9c0 8.4-5.7 13.6-13 17.2-7.3-3.6-13-8.8-13-17.2v-9z" fill="url(#gGold)" stroke="#c46a00" stroke-width="1.4"/>
-<circle cx="24" cy="19" r="4.2" fill="#fff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 32c.8-5 3.8-7.5 7.5-7.5s6.7 2.5 7.5 7.5" fill="#fff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="22" r="2.6" fill="#ffe7b0"/><circle cx="32" cy="22" r="2.6" fill="#ffe7b0"/></symbol>
+<symbol id="i-clan" viewBox="0 0 48 48"><path d="M17 4.5c0 4 3 6.5 7 6.5" fill="none" stroke="#10204a" stroke-width="4.4" stroke-linecap="round"/><path d="M17 4.5c0 4 3 6.5 7 6.5" fill="none" stroke="#c9d2d0" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 1.2"/>
+<g transform="rotate(-12 26 28)"><rect x="12" y="9" width="27" height="36" rx="7" fill="#7f8b88" stroke="#10204a" stroke-width="2.6"/><rect x="12" y="9" width="27" height="36" rx="7" fill="url(#gSteel)" opacity=".85"/>
+<circle cx="25.5" cy="14.5" r="2.4" fill="#2e3634" stroke="#10204a" stroke-width="1.4"/><rect x="16" y="20.5" width="19" height="20" rx="3" fill="none" stroke="#5d6967" stroke-width="1.3"/>
+<g stroke="#2e3634" stroke-width="2" stroke-linecap="round"><path d="M18.5 25h13M18.5 29.5h9.5M18.5 34h12M18.5 38h7"/></g></g></symbol>
 <symbol id="i-swords" viewBox="0 0 48 48"><g stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"><path d="M7 5l3.5-.5L33 27l-4 4L6.5 8.5z" fill="url(#gSteel)"/><path d="M41 5l-3.5-.5L15 27l4 4L41.5 8.5z" fill="url(#gSteel)"/>
 <path d="M11 26.5l10.5 10.5-2.8 2.8L8.2 29.3zM37 26.5L26.5 37l2.8 2.8 10.5-10.5z" fill="url(#gGold)"/><path d="M12.5 35.5l-5 5 2.5 2.5 5-5zM35.5 35.5l5 5-2.5 2.5-5-5z" fill="#6b3a1e"/></g>
 <circle cx="7.5" cy="42" r="2.8" fill="url(#gGold)" stroke="#10204a" stroke-width="1.8"/><circle cx="40.5" cy="42" r="2.8" fill="url(#gGold)" stroke="#10204a" stroke-width="1.8"/></symbol>
@@ -675,9 +706,13 @@ body,#app{color:var(--txt)}
 <path d="M14 14.5h13l4 5.5v4H11v-5.5z" fill="#6f8f4a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 17h9" stroke="#a9c77a" stroke-width="2" stroke-linecap="round"/>
 <path d="M4.5 24h39l-3.5 5H8z" fill="#56703a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/>
 <rect x="6" y="29" width="36" height="10" rx="5" fill="#2e3634" stroke="#10204a" stroke-width="2.6"/><g fill="#8a9694" stroke="#10204a" stroke-width="1.4"><circle cx="12" cy="34" r="2.6"/><circle cx="19.5" cy="34" r="2.6"/><circle cx="27" cy="34" r="2.6"/><circle cx="34.5" cy="34" r="2.6"/></g></symbol>
-<symbol id="i-shop" viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="23" rx="2.5" fill="#f9e3b8" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><rect x="13" y="27" width="10" height="16" rx="1.5" fill="#9b5a2e" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/><rect x="26" y="26" width="10" height="8" rx="1.5" fill="#8fd8ff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/>
-<path d="M4 20l5-14h30l5 14z" fill="url(#gRed)" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 6l-2.5 14M24 6v14M33 6l2.5 14" stroke="#fff" stroke-width="4.4"/><path d="M4 20h40v2.5a4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-9 0 4.5 4.5 0 0 1-4.5 4.5" fill="none"/>
-<path d="M4 20h10v2a5 5 0 0 1-10 0zM14 20h10v2a5 5 0 0 1-10 0zM24 20h10v2a5 5 0 0 1-10 0zM34 20h10v2a5 5 0 0 1-10 0z" fill="#fff" stroke="#10204a" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-shop" viewBox="0 0 48 48"><path d="M4 19L9 9h30l5 10z" fill="#56703a" stroke="#10204a" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M4 19h40v4.5c-2.5 2.6-5.5 2.6-8 0-2.5 2.6-5.5 2.6-8 0-2.5 2.6-5.5 2.6-8 0-2.5 2.6-5.5 2.6-8 0-2.5 2.6-5.5 2.6-8 0z" fill="#8aa35a" stroke="#10204a" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M12 19l2-10M20 19l1-10M28 19l-1-10M36 19l-2-10" stroke="#3e5228" stroke-width="1.6"/>
+<rect x="7" y="25" width="34" height="18" fill="#6b7268" stroke="#10204a" stroke-width="2.6"/><path d="M7 30h34M7 35h34M7 40h34" stroke="#575d55" stroke-width="1.2"/>
+<rect x="11" y="29" width="12" height="14" fill="#2e3634" stroke="#10204a" stroke-width="2"/><path d="M11 33h12M11 37h12" stroke="#5d6967" stroke-width="1.4"/>
+<rect x="26.5" y="29" width="11" height="8" fill="#9fd6ff" stroke="#10204a" stroke-width="2"/><path d="M28.5 35l3-4" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+<circle cx="24" cy="14" r="3.6" fill="#ffc627" stroke="#10204a" stroke-width="1.8"/><path d="M24 12v4M22.6 13.2h2.4M22.6 14.8h2.8" stroke="#8a4a08" stroke-width="1.1"/></symbol>
 </defs></svg>
   <div id="title" class="scr bg-blue">
     <div class="lbTop">
@@ -2415,32 +2450,38 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{setHe
 function roadClaimable(){return ROAD.some(r=>r.t<=PROF.tro&&!PROF.claimed.includes(r.t))||Object.keys(ARENA_UNITS).some(i=>PROF.tro>=ARENAS[i][0]&&!PROF.claimed.includes('A'+i));}
 function rewardHTML(r){return r.coin&&r.gem?`<svg ><use href="#i-coin"/></svg><b>${r.coin} + ${r.gem}<svg style="width:5cqw;height:5cqw;vertical-align:-1cqw;margin-left:1cqw"><use href="#i-gem"/></svg></b>`:r.gem?`<svg ><use href="#i-gem"/></svg><b>${r.gem} Gems</b>`:`<svg ><use href="#i-coin"/></svg><b>${r.coin} Coins</b>`;}
 function buildRoad(){
-  // nodes bottom-up: arena badge, then its milestones
-  const nodes=[];for(let i=0;i<ARENAS.length;i++){const a=ARENAS[i],nx=ARENAS[i+1]?ARENAS[i+1][0]:1e9;nodes.push({arena:a,i,t:a[0]});for(const r of ROAD)if(r.t>a[0]&&r.t<=nx&&!(ARENAS[i+1]&&r.t===nx))nodes.push(r);}
-  const MW=88,STEP=21,ASTEP=44,PAD=26;let y=PAD,k=0;
-  for(const n of nodes){if(n.arena){y+=n.i?ASTEP*.5:12;n.x=MW/2;n.y=y;y+=ASTEP*.5;}else{n.x=MW/2+Math.sin(k*1.05)*28;n.y=y;y+=STEP;k++;}}
-  const Ht=y+PAD;nodes.forEach(n=>n.y=Ht-n.y); // flip: first arena at the bottom
-  const path=pts=>{let d=`M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i],my=(p0.y+p1.y)/2;d+=` C${p0.x.toFixed(1)} ${my.toFixed(1)} ${p1.x.toFixed(1)} ${my.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;}return d;};
-  // progress point along the path
-  let pi=0;for(let i=0;i<nodes.length;i++)if(PROF.tro>=nodes[i].t)pi=i;const A=nodes[pi],B=nodes[pi+1];
-  const f=B?clamp((PROF.tro-A.t)/Math.max(1,B.t-A.t),0,1):0,me={x:B?A.x+(B.x-A.x)*f:A.x,y:B?A.y+(B.y-A.y)*f:A.y};
-  const donePts=nodes.slice(0,pi+1).concat(B?[me]:[]);
-  let h=`<div class="rmap" style="height:${Ht}cqw"><svg class="rpath" viewBox="0 0 ${MW} ${Ht}" style="height:${Ht}cqw"><path d="${path(nodes)}" class="pAll"/>${donePts.length>1?`<path d="${path(donePts)}" class="pDone"/>`:''}</svg>`;
-  for(const n of nodes){const pos=`left:${n.x}cqw;top:${n.y}cqw`;
-    if(n.arena){const lk=PROF.tro<n.t,u=ARENA_UNITS[n.i];let ub='';
-      if(u){const cl=PROF.claimed.includes('A'+n.i),st=cl?'cl':lk?'lock':'ready';ub=`<button class="aUnit ${st}" data-r="${RARITY[u]}" ${st==='ready'?`data-claim="A${n.i}"`:''} aria-label="${CLASSES[u].name} unit reward"><img src="${THUMBS[u]||''}" alt=""><b>${CLASSES[u].name}</b>${cl?'<i class="ok">✓</i>':st==='ready'?'<span class="cTag">CLAIM</span>':''}</button>`;}
-      h+=`<div class="rIsl${lk?' lock':''}" style="${pos}"><img src="${ISLANDS[n.arena[2]]||''}" alt="">${ub}<div class="rib"><small>ARENA ${n.i+1}</small>${n.arena[1]}</div><em>${lk?'🔒 ':''}<svg><use href="#i-tro"/></svg>${n.t}</em></div>`;continue;}
-    const done=PROF.tro>=n.t,cl=PROF.claimed.includes(n.t),st=cl?'cl':done?'ready':'lock',ic=n.gem?'i-gem':'i-coin',amt=n.coin&&n.gem?n.gem:n.gem||n.coin;
-    if(n.unit){h+=`<button class="rNode unit ${st}" style="${pos}" ${st==='ready'?`data-claim="${n.t}"`:''} aria-label="${CLASSES[n.unit].name} unit at ${n.t} trophies"><span class="bub" data-r="${RARITY[n.unit]}"><img src="${THUMBS[n.unit]||''}" alt=""><b>${CLASSES[n.unit].name}</b>${cl?'<i class="ok">✓</i>':''}</span><span class="tl"><svg><use href="#i-tro"/></svg>${n.t}</span>${st==='ready'?'<span class="cTag">CLAIM</span>':''}</button>`;continue;}
-    h+=`<button class="rNode ${st}${n.coin&&n.gem?' big':''}" style="${pos}" ${st==='ready'?`data-claim="${n.t}"`:''} aria-label="${n.t} trophies reward"><span class="bub"><svg><use href="#${ic}"/></svg><b>${n.coin&&n.gem?n.coin+'+'+n.gem:amt}</b>${cl?'<i class="ok">✓</i>':''}</span><span class="tl"><svg><use href="#i-tro"/></svg>${n.t}</span>${st==='ready'?'<span class="cTag">CLAIM</span>':''}</button>`;}
-  const mx=me.x-12<7?me.x+12:me.x-12;h+=`<div class="rMe" style="left:${mx}cqw;top:${me.y+5}cqw"><img src="${THUMBS[PROF.ava]||''}" alt=""></div></div>`;
+  // bottom-up: arena banner, its unit (if any), then the milestones of that arena; square tiles climb diagonally, a tank drives up a track beside them
+  const nodes=[];for(let i=0;i<ARENAS.length;i++){const a=ARENAS[i],nx=ARENAS[i+1]?ARENAS[i+1][0]:1e9;nodes.push({arena:a,i,t:a[0]});
+    if(ARENA_UNITS[i])nodes.push({t:a[0],aunit:ARENA_UNITS[i],ai:i});
+    for(const r of ROAD)if(r.t>a[0]&&r.t<=nx&&!(ARENAS[i+1]&&r.t===nx))nodes.push(r);}
+  const road=$('#road'),vis=Math.max(90,(road.clientHeight||480)/(road.clientWidth||360)*88); // visible height in cqw → three rewards on screen
+  const MW=88,STEP=vis/3.1,BAN=STEP*.62,PAD=STEP*.55,XS=[36,54,72,54],TX=-19;let y=PAD,k=0;
+  for(const n of nodes){if(n.arena){y+=n.i?BAN*.5:0;n.y=y;n.x=MW/2;y+=BAN*.5+STEP*.5;continue;}n.x=XS[k%4];n.tx=n.x+TX;n.y=y;y+=STEP;k++;}
+  const Ht=y+PAD*.4;nodes.forEach(n=>n.y=Ht-n.y);
+  const tiles=nodes.filter(n=>!n.arena),trk=[{x:tiles[0].tx,y:Ht},...tiles.map(n=>({x:n.tx,y:n.y,t:n.t})),{x:tiles[tiles.length-1].tx,y:0,t:1e9}];trk[0].t=0;
+  // tank position: between the last reached milestone and the next one, by trophies
+  let pi=0;for(let i=1;i<trk.length;i++)if(PROF.tro>=trk[i].t)pi=i;const A=trk[pi],B=trk[pi+1]||A;
+  const f=B===A?0:clamp((PROF.tro-A.t)/Math.max(1,B.t-A.t),0,1),me={x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f},ang=Math.atan2(B.x-A.x,-(B.y-A.y))*180/Math.PI;
+  const pl=pts=>pts.map((q,i)=>(i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)).join(' ');
+  const done=trk.slice(0,pi+1).concat([me]);
+  let h=`<div class="rmap" style="height:${Ht}cqw"><svg class="rpath" viewBox="0 0 ${MW} ${Ht}" style="height:${Ht}cqw"><path d="${pl(trk)}" class="pTrk"/><path d="${pl(trk)}" class="pAll"/><path d="${pl(done)}" class="pDone"/></svg>`;
+  const tile=(n,st,inner,key,lab)=>`<button class="rTile ${st}" style="left:${n.x}cqw;top:${n.y}cqw" ${st==='ready'?`data-claim="${key}"`:''} aria-label="${lab}">${inner}${st==='cl'?'<i class="ok">✓</i>':st==='lock'?'<i class="lk">🔒</i>':'<span class="cTag">CLAIM</span>'}<span class="tl"><svg><use href="#i-tro"/></svg>${n.t}</span></button>`;
+  for(const n of nodes){
+    if(n.arena){const lk=PROF.tro<n.t;h+=`<div class="rBan${lk?' lock':''}" style="top:${n.y}cqw"><small>ARENA ${n.i+1}</small><b>${n.arena[1]}</b><em><svg><use href="#i-tro"/></svg>${n.t}</em></div>`;continue;}
+    if(n.aunit){const key='A'+n.ai,cl=PROF.claimed.includes(key),st=cl?'cl':PROF.tro<n.t?'lock':'ready';
+      h+=tile(n,st+' unit',`<span class="ti" data-r="${RARITY[n.aunit]}"><img src="${THUMBS[n.aunit]||''}" alt=""></span><b>${CLASSES[n.aunit].name}</b>`,key,CLASSES[n.aunit].name+' unit, arena reward');continue;}
+    const cl=PROF.claimed.includes(n.t),st=cl?'cl':PROF.tro>=n.t?'ready':'lock';
+    if(n.unit){h+=tile(n,st+' unit',`<span class="ti" data-r="${RARITY[n.unit]}"><img src="${THUMBS[n.unit]||''}" alt=""></span><b>${CLASSES[n.unit].name}</b>`,n.t,CLASSES[n.unit].name+' unit at '+n.t+' trophies');continue;}
+    const ic=n.gem&&!n.coin?'i-gem':'i-coin',amt=n.coin&&n.gem?n.coin+'+'+n.gem:n.gem||n.coin;
+    h+=tile(n,st+(n.coin&&n.gem?' big':''),`<span class="ti"><svg><use href="#${ic}"/></svg>${n.coin&&n.gem?'<svg class="g2"><use href="#i-gem"/></svg>':''}</span><b>${amt}</b>`,n.t,n.t+' trophies reward');}
+  h+=`<div class="rMe" style="left:${me.x}cqw;top:${me.y}cqw"><div class="rTank" style="transform:rotate(${ang.toFixed(1)}deg)"><svg viewBox="0 0 40 52"><rect x="3" y="6" width="9" height="42" rx="3" fill="#2e3634" stroke="#0b1010" stroke-width="2"/><rect x="28" y="6" width="9" height="42" rx="3" fill="#2e3634" stroke="#0b1010" stroke-width="2"/><g stroke="#5d6967" stroke-width="1.6" class="tread"><path d="M4 12h7M4 18h7M4 24h7M4 30h7M4 36h7M4 42h7M29 12h7M29 18h7M29 24h7M29 30h7M29 36h7M29 42h7"/></g><rect x="9" y="10" width="22" height="34" rx="4" fill="#3f86c8" stroke="#0b1010" stroke-width="2"/><rect x="18" y="0" width="4" height="22" rx="1.5" fill="#cfd8d6" stroke="#0b1010" stroke-width="1.6"/><circle cx="20" cy="28" r="8" fill="#5aa6e8" stroke="#0b1010" stroke-width="2"/><circle cx="20" cy="28" r="2.6" fill="#0b1010"/></svg></div><span>${PROF.tro}</span></div></div>`;
   $('#road').innerHTML=h;{const na=ARENAS[arenaIdx()+1];$('#roadTro').textContent=PROF.tro+(na?' / '+na[0]:'');}
   const ai2=arenaIdx();$('#roadArena').textContent='ARENA '+(ai2+1)+' · '+ARENAS[ai2][1];
   const nx=ROAD.find(r=>!PROF.claimed.includes(r.t));
   $('#roadNext').innerHTML=nx?`<span class="nw">${nx.t<=PROF.tro?'READY!':'NEXT'}</span>${nx.unit?`<img class="nu" src="${THUMBS[nx.unit]||''}" alt=""><b>${CLASSES[nx.unit].name}</b>`:`<svg><use href="#${nx.gem?'i-gem':'i-coin'}"/></svg><b>${nx.coin&&nx.gem?nx.coin+' + '+nx.gem:nx.gem||nx.coin}</b>`}<small><svg><use href="#i-tro"/></svg>${nx.t}</small>`:'<b>All claimed!</b>';
 }
 function openRoad(){initAudio();sfx('blip');buildRoad();showTab('roadScr');
-  requestAnimationFrame(()=>{const road=$('#road'),m=road.querySelector('.rMe');if(m){road.style.scrollBehavior='auto';road.scrollTop=m.offsetTop-road.clientHeight*.6;road.style.scrollBehavior='';}});}
+  requestAnimationFrame(()=>{const road=$('#road'),m=road.querySelector('.rMe');if(m){road.style.scrollBehavior='auto';road.scrollTop=m.offsetTop-road.clientHeight*.7;road.style.scrollBehavior='';}});}
 $('#lbArena').addEventListener('click',openRoad);$('#lbArena').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openRoad();});
 $('#roadX').addEventListener('click',()=>{sfx('blip');showTab('title');refreshProfile();});
 $('#road').addEventListener('click',e=>{const b=e.target.closest('[data-claim]');if(!b)return;const key=b.dataset.claim,y=$('#road').scrollTop;let unit=null;
