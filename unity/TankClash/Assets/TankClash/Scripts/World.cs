@@ -327,12 +327,25 @@ namespace TankClash
 
         // ---------------- map generation ----------------
         static Transform mapRoot;
+        static Material sky;
 
         public static void ApplyBiome(string key)
         {
             biome = Biomes.ContainsKey(key) ? Biomes[key] : Biomes["grass"];
             var cam = Camera.main;
             if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = biome.sky; }
+            var skyShader = Shader.Find("Skybox/Procedural");
+            if (cam != null && skyShader != null)
+            {
+                if (sky == null) sky = new Material(skyShader);
+                sky.SetColor("_SkyTint", Color.Lerp(biome.sky, U.C(0x6aaee8), .35f));
+                sky.SetColor("_GroundColor", biome.fog);
+                sky.SetFloat("_AtmosphereThickness", .7f);
+                sky.SetFloat("_Exposure", 1.25f);
+                sky.SetFloat("_SunSize", .02f);
+                RenderSettings.skybox = sky;
+                cam.clearFlags = CameraClearFlags.Skybox;
+            }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = biome.fog;

@@ -35,9 +35,9 @@ namespace TankClash
         {
             float aspect = Mathf.Max(.3f, cam.aspect);
             float hHalf = Mathf.Atan(Mathf.Tan(fovV * .5f * Mathf.Deg2Rad) * aspect);
-            float w = World.HX * World.shapeK * 1.25f;
+            float w = World.HX * World.shapeK * 1.08f;
             float byW = w / Mathf.Tan(hHalf);
-            float byH = World.HZ * World.shapeK * 1.25f * Mathf.Sin(TILT * Mathf.Deg2Rad) / Mathf.Tan(fovV * .5f * Mathf.Deg2Rad);
+            float byH = World.HZ * World.shapeK * 1.12f * Mathf.Sin(TILT * Mathf.Deg2Rad) / Mathf.Tan(fovV * .5f * Mathf.Deg2Rad);
             return Mathf.Max(byW, byH);
         }
 
@@ -98,7 +98,8 @@ namespace TankClash
                 {
                     float dist = FitDistance(30) * Mathf.Clamp(zoom, .35f, 1);
                     float t = TILT * Mathf.Deg2Rad;
-                    wantPos = focus + new Vector3(0, Mathf.Sin(t), Mathf.Cos(t)) * dist;
+                    var f = focus + new Vector3(0, 0, 2.2f * Mathf.Clamp(zoom, .35f, 1)); // nudge so your tanks sit above the cards
+                    wantPos = f + new Vector3(0, Mathf.Sin(t), Mathf.Cos(t)) * dist;
                     wantRot = Quaternion.Euler(TILT, 180, 0);
                     wantFov = 30;
                     break;

@@ -70,12 +70,18 @@ namespace TankClash
             sun.color = U.C(0xfff4e0);
             sg.transform.rotation = Quaternion.Euler(58, 150, 0);
             QualitySettings.shadowDistance = 90;
+            QualitySettings.antiAliasing = 4;
+            QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
+            QualitySettings.shadowCascades = 2;
 
             BuildPreview();
             hud = new Hud();
             Sfx.Prewarm();
             ToMenu();
         }
+
+        Transform previewRoot;
+        Transform PreviewRoot => previewRoot != null ? previewRoot : (previewRoot = new GameObject("AimPreview").transform);
 
         void BuildPreview()
         {
@@ -84,6 +90,7 @@ namespace TankClash
             for (int i = 0; i < 40; i++)
             {
                 var go = new GameObject("dot");
+                go.transform.SetParent(PreviewRoot, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterial = mat;
@@ -94,6 +101,7 @@ namespace TankClash
             }
             // landing ring (flat annulus)
             var rg = new GameObject("landing");
+            rg.transform.SetParent(PreviewRoot, false);
             var m = new Mesh();
             int seg = 48;
             var v = new Vector3[seg * 2]; var tri = new int[seg * 6];
@@ -115,6 +123,7 @@ namespace TankClash
             rg.SetActive(false);
 
             var lg = new GameObject("airLine");
+            lg.transform.SetParent(PreviewRoot, false);
             airLine = lg.AddComponent<LineRenderer>();
             airLine.sharedMaterial = U.Fx(Color.white);
             airLine.widthMultiplier = .35f;

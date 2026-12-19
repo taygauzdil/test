@@ -114,11 +114,15 @@ namespace TankClash
 
         public static void Init()
         {
+            font = Resources.Load<Font>("LilitaOne"); // cartoon display font (SIL OFL), same as the HTML prototype
+            if (font == null)
+            {
 #if UNITY_2022_2_OR_NEWER
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 #else
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
 #endif
+            }
             var go = new GameObject("HUD");
             canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -205,7 +209,8 @@ namespace TankClash
             tx.fontSize = size;
             tx.color = c;
             tx.alignment = align;
-            tx.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            tx.fontStyle = FontStyle.Normal;
+            tx.fontSize = Mathf.RoundToInt(size * 1.15f);
             tx.horizontalOverflow = HorizontalWrapMode.Overflow;
             tx.verticalOverflow = VerticalWrapMode.Overflow;
             tx.raycastTarget = false;
@@ -213,7 +218,10 @@ namespace TankClash
             {
                 var o = rt.gameObject.AddComponent<Outline>();
                 o.effectColor = new Color(0, 0, 0, .55f);
-                o.effectDistance = new Vector2(2, -2);
+                o.effectDistance = new Vector2(3, -3);
+                var sh = rt.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0, 0, 0, .35f);
+                sh.effectDistance = new Vector2(0, -6);
             }
             return tx;
         }
