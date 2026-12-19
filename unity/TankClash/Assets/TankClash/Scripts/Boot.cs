@@ -10,7 +10,7 @@ namespace TankClash
         static void AutoStart()
         {
             if (SceneManager.GetActiveScene().name != "TankClash") return;
-            if (Object.FindObjectOfType<Game>() != null) return;
+            if (U.FindAny<Game>() != null) return;
             new GameObject("TankClash").AddComponent<Game>();
         }
     }

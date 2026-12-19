@@ -50,8 +50,8 @@ namespace TankClash
             I = this;
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            foreach (var c in FindObjectsOfType<Camera>()) if (c.gameObject.scene == gameObject.scene) c.gameObject.SetActive(false);
-            foreach (var l in FindObjectsOfType<Light>()) if (l.type == LightType.Directional) l.gameObject.SetActive(false);
+            foreach (var c in U.FindAll<Camera>()) if (c.gameObject.scene == gameObject.scene) c.gameObject.SetActive(false);
+            foreach (var l in U.FindAll<Light>()) if (l.type == LightType.Directional) l.gameObject.SetActive(false);
 
             var cg = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = cg.AddComponent<Camera>();
@@ -159,7 +159,7 @@ namespace TankClash
         {
             foreach (var t in Tank.All.ToArray()) Destroy(t.gameObject);
             Tank.All.Clear();
-            foreach (var p in FindObjectsOfType<Projectile>()) Destroy(p.gameObject);
+            foreach (var p in U.FindAll<Projectile>()) Destroy(p.gameObject);
             Projectile.Live = 0;
             hud?.ClearWorldUI();
             HidePreview();
@@ -311,7 +311,7 @@ namespace TankClash
                 safety -= Time.deltaTime;
                 if (Cam.mode == CameraRig.Mode.Chase && (Cam.chase == null || !Cam.chase.enabled))
                 {
-                    var next = FindObjectsOfType<Projectile>();
+                    var next = U.FindAll<Projectile>();
                     Projectile nx = null;
                     foreach (var q in next) if (q.enabled) { nx = q; break; }
                     if (nx != null) Cam.chase = nx;

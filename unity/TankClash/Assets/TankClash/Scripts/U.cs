@@ -195,6 +195,24 @@ namespace TankClash
 
         public static float AngDiff(float a, float b) => Mathf.Repeat(b - a + Mathf.PI, Mathf.PI * 2) - Mathf.PI;
 
+        public static T[] FindAll<T>() where T : Object
+        {
+#if UNITY_2023_1_OR_NEWER
+            return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+#else
+            return Object.FindObjectsOfType<T>();
+#endif
+        }
+
+        public static T FindAny<T>() where T : Object
+        {
+#if UNITY_2023_1_OR_NEWER
+            return Object.FindAnyObjectByType<T>();
+#else
+            return Object.FindObjectOfType<T>();
+#endif
+        }
+
         public static float Rand(float a, float b) => Random.Range(a, b);
 
         /// <summary>Deterministic small RNG (same as mulberry32 in the prototype).</summary>
