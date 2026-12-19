@@ -674,6 +674,43 @@ body,#app{color:var(--txt)}
 #stk .sic b.on{filter:none;border-color:#ffc21a;transform:translateY(50%) scale(1.12);box-shadow:0 0 1.6cqw rgba(255,200,40,.7)}
 #stk span{bottom:-4.4cqw!important;left:auto!important;right:-1cqw!important;transform:none!important}
 #stk.pop .sbar{animation:stkPop .5s}#stk.pop{animation:none}
+
+/* clan: vertical streak loadout (killstreak-style) */
+.ksBox{display:flex;flex-direction:column;min-height:0;flex:1}
+#clanScr:not(.hide){display:flex;flex-direction:column}
+.ksTop{display:flex;gap:2.2cqw;align-items:stretch}
+.ksDet{flex:1;min-width:0;background:rgba(10,16,16,.6);border:.35cqw solid #4c6157;border-radius:.8cqw;padding:2.2cqw}
+.ksBig{width:20cqw;height:20cqw;border-radius:1.2cqw;background:var(--camo) padding-box,var(--metal) border-box;border:.8cqw solid transparent;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .4cqw #0c1111;margin-bottom:1.6cqw}
+.ksBig svg{width:14cqw;height:14cqw;filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.45))}
+.ksBig.k-radar,.ksTile.k-radar{background:var(--camoB) padding-box,var(--metal) border-box}.ksBig.k-msl,.ksTile.k-msl{background:var(--camoR) padding-box,var(--metal) border-box}
+.ksBig.lock{background:repeating-linear-gradient(135deg,#1a2222 0 1.4cqw,#141b1b 1.4cqw 2.8cqw) padding-box,var(--metal) border-box;color:#5d6b68}.ksBig.lock svg{width:9cqw;height:9cqw}
+.ksDet b{display:block;font:800 5.2cqw 'Oxanium',sans-serif;color:var(--txt);letter-spacing:.05em}
+.ksDet small{display:block;font:500 2.8cqw/1.35 'Oxanium',sans-serif;color:#9db8a8;margin:.8cqw 0 1.6cqw}
+.ksMeta{display:flex;flex-direction:column;gap:.8cqw;font:600 2.8cqw 'Oxanium',sans-serif;color:#c9d6cf}
+.ksMeta span{display:flex;align-items:center;gap:1.2cqw}
+.ksHit{width:3.6cqw;height:3.6cqw;color:#c9d6cf;flex:none}
+.ksEq{flex:none;width:30cqw;background:rgba(10,16,16,.6);border:.35cqw solid #4c6157;border-radius:.8cqw;padding:1.8cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.ksEqH{font:600 2.6cqw 'Oxanium',sans-serif;color:#8fae9a;letter-spacing:.06em}.ksEqH em{font-style:normal;color:var(--txt);margin-left:1cqw}
+.ksEqR{display:flex;align-items:center;gap:1cqw;padding:1.2cqw;border-radius:.6cqw;cursor:pointer;border:.3cqw solid transparent;font:700 3.6cqw 'Oxanium',sans-serif;color:var(--txt)}
+.ksEqR svg:last-child{width:10cqw;height:10cqw;margin-left:auto}
+.ksEqR.on{border-color:var(--teal);background:rgba(111,179,191,.12)}
+.ksTrack{position:relative;margin-top:2.4cqw;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:1.4cqw;padding:0 .4cqw 1cqw 0}
+.ksRow{position:relative;display:flex;align-items:center;gap:2.4cqw;width:100%;padding:0 2cqw 0 0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.ksH{flex:none;width:17cqw;position:relative;padding-left:3.4cqw;font:600 3cqw 'Oxanium',sans-serif;color:#c9d6cf;white-space:nowrap}
+.ksH::before{content:"";position:absolute;left:1cqw;top:-3cqw;bottom:-3cqw;width:.35cqw;background:#4c5a57}
+.ksH::after{content:"";position:absolute;left:.2cqw;top:50%;width:2cqw;height:.35cqw;background:#8fa29e}
+.ksRow:first-child .ksH::before{top:50%}.ksRow:last-child .ksH::before{bottom:50%}
+.ksRow.on .ksH{color:var(--teal)}.ksRow.on .ksH::before{background:var(--teal);width:.8cqw;left:.8cqw}
+.ksTile{flex:none;position:relative;width:15cqw;height:13cqw;border-radius:.8cqw;background:var(--camo) padding-box,var(--metal) border-box;border:.6cqw solid transparent;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .3cqw #0c1111}
+.ksTile svg{width:10cqw;height:10cqw;filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.4))}
+.ksRow.locked .ksTile{background:repeating-linear-gradient(135deg,#1b2323 0 1cqw,#141a1a 1cqw 2cqw) padding-box,linear-gradient(#3a4443,#262e2d) border-box}
+.ksRow.locked .ksTile i{width:7cqw;height:5cqw;border-radius:50% 50% .6cqw .6cqw;background:#2b3433;box-shadow:0 2.2cqw 0 -1.2cqw #2b3433}
+.ksRow.on .ksTile{box-shadow:inset 0 0 0 .3cqw #0c1111,0 0 0 .5cqw var(--teal),0 0 2cqw rgba(111,179,191,.5)}
+.ksName{flex:1;font:800 3.6cqw 'Oxanium',sans-serif;color:var(--txt);letter-spacing:.05em}
+.ksRow.locked .ksName{color:#5f6e6b}
+.ksOk{font-style:normal;color:var(--lime);font:800 4cqw 'Oxanium',sans-serif}
+.ksLk{width:4.2cqw;height:4.2cqw;color:#6d7a78}
+.ksNote{margin:2cqw 0 0;font:500 2.6cqw/1.35 'Oxanium',sans-serif;color:#86a093}
 </style>
 </head>
 <body>
@@ -792,8 +829,10 @@ body,#app{color:var(--txt)}
     <div class="ubtns"><button class="ybtn sm" id="ppSave">SAVE</button></div></div></div>
   <div id="leagueScr" class="scr bg-red hide"><div class="hdr"><h2 class="stk">LEAGUE</h2></div><div class="soon"><svg ><use href="#i-tro"/></svg><b class="stk">COMING SOON...</b></div></div>
   <div id="clanScr" class="scr bg-clan hide"><div class="hdr"><h2 class="stk">CLAN</h2></div>
-    <div class="cream"><h3>STREAKS</h3><div class="skl" id="skList"></div><p>Damage the enemy on consecutive turns without missing. A miss resets the streak. Rewards are kept until you use them.</p></div>
-    <div class="cream"><h3>RECORD</h3><div class="skRec" id="skRec"></div></div></div>
+    <div class="cream ksBox"><h3>STREAKS</h3>
+      <div class="ksTop"><div class="ksDet" id="ksDet"></div><div class="ksEq" id="ksEq"></div></div>
+      <div class="ksTrack" id="ksTrack"></div>
+      <p class="ksNote">Hit the enemy on consecutive turns without missing. A miss resets the streak; earned rewards are kept until you use them.</p></div></div>
   <div id="shopScr" class="scr bg-orange hide"><div class="hdr"><h2 class="stk">SHOP</h2></div><div class="soon"><svg ><use href="#i-shop"/></svg><b class="stk">COMING SOON...</b></div></div>
   <nav id="tabs" aria-label="Menu">
     <button data-s="leagueScr" aria-label="League"><svg ><use href="#i-tro"/></svg><span>LEAGUE</span></button>
@@ -2465,8 +2504,16 @@ $('#upE').addEventListener('click',()=>{const k=$('#upE').dataset.u;if(!k||!PROF
   if(PROF.deck.length<4){PROF.deck.push(k);saveProf();sfx('turn');buildMenus();showTab('unitsScr');return;}showTab('unitsScr');setSwap(k);});
 $('#upop').addEventListener('click',e=>{if(e.target.id==='upop')$('#upop').classList.add('hide');});
 const MENU_SCR=['title','unitsScr','leagueScr','clanScr','shopScr','roadScr'];
-function renderStreaks(){const S=PROF.streaks||{},rows=[['radar','RADAR',3,'Shows every tank on a minimap for a turn.',S.radar,S.radarU],['jet','AIRSTRIKE',5,'Draw a line; three jets bomb along it.',S.air,S.airU],['msl','MISSILE',7,'Steer a guided missile from the sky.',S.msl,S.mslU]];
-  $('#skList').innerHTML=rows.map(([ic,n,h,d,e,u])=>`<div class="skr"><div class="skI k-${ic}"><svg viewBox="0 0 48 48"><use href="#i-${ic}"/></svg></div><div class="skT"><b>${n}</b><small>${d}</small><div class="skP">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=h?'on':''}"></i>`).join('')}<em>${h} HITS</em></div></div><div class="skN"><span>EARNED</span><b>${e||0}</b><span>USED</span><b>${u||0}</b></div></div>`).join('');
+let ksSel=7;
+const KS=[{h:3,ic:'radar',n:'RADAR',d:'Reveals every tank on a minimap until the end of the enemy turn.',k:'radar',u:'radarU'},{h:4},{h:5,ic:'jet',n:'AIRSTRIKE',d:'Draw a line on the field; three jets carpet-bomb along it.',k:'air',u:'airU'},{h:6},{h:7,ic:'msl',n:'GUIDED MISSILE',d:'Ride a missile down from the sky and swipe to steer it onto a tank.',k:'msl',u:'mslU'},{h:8},{h:10},{h:12},{h:15}];
+function renderStreaks(){const S=PROF.streaks||{},sel=KS.find(x=>x.h===ksSel)||KS[4],skull='<svg viewBox="0 0 24 24" class="ksHit"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke="currentColor" stroke-width="2"/></svg>';
+  $('#ksDet').innerHTML=sel.ic?`<div class="ksBig k-${sel.ic}"><svg viewBox="0 0 48 48"><use href="#i-${sel.ic}"/></svg></div><b>${sel.n}</b><small>${sel.d}</small><div class="ksMeta"><span>${skull}${sel.h} Hits</span><span>Earned ${S[sel.k]||0} · Used ${S[sel.u]||0}</span></div>`
+    :`<div class="ksBig lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/></svg></div><b>CLASSIFIED</b><small>A new streak reward will be deployed here in a future update.</small><div class="ksMeta"><span>${skull}${sel.h} Hits</span><span>🔒 Locked</span></div>`;
+  $('#ksEq').innerHTML=`<div class="ksEqH">EQUIPPED <em>3/3</em></div>`+KS.filter(x=>x.ic).reverse().map(x=>`<div class="ksEqR${x.h===ksSel?' on':''}" data-h="${x.h}">${skull}<span>${x.h}</span><svg viewBox="0 0 48 48"><use href="#i-${x.ic}"/></svg></div>`).join('');
+  $('#ksTrack').innerHTML=KS.map(x=>`<button class="ksRow${x.ic?'':' locked'}${x.h===ksSel?' on':''}" data-h="${x.h}"><span class="ksH">${x.h} HITS</span><span class="ksTile${x.ic?' k-'+x.ic:''}">${x.ic?`<svg viewBox="0 0 48 48"><use href="#i-${x.ic}"/></svg>`:'<i></i>'}</span><span class="ksName">${x.ic?x.n:'LOCKED'}</span>${x.ic?'<em class="ksOk">✓</em>':'<svg class="ksLk" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/></svg>'}</button>`).join('');}
+$('#clanScr').addEventListener('click',e=>{const r=e.target.closest('[data-h]');if(!r)return;ksSel=+r.dataset.h;sfx('blip');renderStreaks();});
+function renderStreaksOld(){const S=PROF.streaks||{},rows=[['radar','RADAR',3,'Shows every tank on a minimap for a turn.',S.radar,S.radarU],['jet','AIRSTRIKE',5,'Draw a line; three jets bomb along it.',S.air,S.airU],['msl','MISSILE',7,'Steer a guided missile from the sky.',S.msl,S.mslU]];
+  if(!$('#skList'))return;$('#skList').innerHTML=rows.map(([ic,n,h,d,e,u])=>`<div class="skr"><div class="skI k-${ic}"><svg viewBox="0 0 48 48"><use href="#i-${ic}"/></svg></div><div class="skT"><b>${n}</b><small>${d}</small><div class="skP">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=h?'on':''}"></i>`).join('')}<em>${h} HITS</em></div></div><div class="skN"><span>EARNED</span><b>${e||0}</b><span>USED</span><b>${u||0}</b></div></div>`).join('');
   $('#skRec').innerHTML=`<div><span>BEST STREAK</span><b>${S.best||0}</b></div><div><span>REWARDS EARNED</span><b>${(S.radar||0)+(S.air||0)+(S.msl||0)}</b></div><div><span>BATTLES</span><b>${PROF.battles||0}</b></div>`;}
 function showTab(id){if(id==='clanScr')renderStreaks();if(id!=='unitsScr')setSwap(null);if(id==='title')setTimeout(heroStart,30);MENU_SCR.forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;initAudio();sfx('blip');showTab(b.dataset.s);});
@@ -2686,7 +2733,7 @@ function syncUI(){
     else{bands.forEach(b=>b.visible=false);pouch.visible=false;}}
   else if(pw.style.display!=='none')pw.style.display='none';
 }
-$('#play').addEventListener('click',showVersus);
+$('#play').addEventListener('click',()=>{initAudio();sfx('fire',1.2);sfx('boom',.5);showVersus();});
 $('#menu').addEventListener('click',toLobby);
 buildMenus();musicWant='menu';heroStart();setTimeout(()=>autoClaim(),600);document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 // minimap
